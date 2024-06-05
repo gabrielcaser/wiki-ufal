@@ -15,7 +15,9 @@ select
 	tpbf.no_pessoa,
 	tpbf.nu_cpf_pessoa,
 	tpbf.nu_nis_pessoa,
-	tpbf.dt_nasc_pessoa
+	tpbf.dt_nasc_pessoa,
+	tpbf.marc_pbf,
+	tpbf.qt_membro_familia
 from pessoa.tb_pessoa tp
 join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa = tcc.co_pessoa
 join academico.tb_matricula tm on tp.co_pessoa = tm.co_pessoa
