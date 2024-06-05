@@ -189,7 +189,7 @@ order by sg_uf;
 ```
 <h3> Número de Estudantes no Programa </h3>
 
-````
+```
 select sg_uf,count(distinct tep.co_pessoa) 
 from programa.tb_estudante_programa tep
 join (
@@ -204,7 +204,3 @@ join institucional.tb_instituicao ti using(co_instituicao)
 join endereco.tb_uf te using(co_uf)
 group by sg_uf;
 ```
-
-
-
-
