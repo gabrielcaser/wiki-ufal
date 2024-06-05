@@ -141,6 +141,10 @@ from programa.tb_estudante_nao_elegivel_programa tnep
 left join programa.tb_estudante_programa tep using(co_pessoa) 
 where 
  co_estudante_programa is null
+ and tnep.dt_avaliacao_elegibilidade = (
+   select max(dt_avaliacao_elegibilidade) 
+   from programa.tb_estudante_nao_elegivel_programa tenep2 
+   where tnep.co_estudante_nao_elegivel_programa = tenep2.co_estudante_nao_elegivel_programa)
  and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10);
 ```
 
@@ -160,6 +164,10 @@ where
       left join programa.tb_estudante_programa tep using(co_pessoa)    
       where 
         co_estudante_programa is null 
+        and tnep.dt_avaliacao_elegibilidade = (
+           select max(dt_avaliacao_elegibilidade) 
+           from programa.tb_estudante_nao_elegivel_programa tenep2 
+           where tnep.co_estudante_nao_elegivel_programa = tenep2.co_estudante_nao_elegivel_programa)
         and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) 
     );
 ```
