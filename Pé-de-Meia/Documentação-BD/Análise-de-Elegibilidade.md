@@ -1,6 +1,6 @@
 <h1>Análise Geral</h1>
 
-**Árvore de Elegibilidade**
+<h3>Árvore de Elegibilidade</h3>
 
 ![arvore_elegibilidade](uploads/edca0dab41ea205898b545f9ed12decb/arvore_elegibilidade.png)
 
@@ -32,10 +32,95 @@ where co_matricula is null;
 select count(1) from programa.tb_estudante_programa;
 ```
 
-**Número de estudantes ativos no programa**
+<h3>Número de estudantes ativos no programa</h3>
 
 ```
 select count(distinct co_pessoa) 
 from programa.tb_estudante_programa tep 
 where co_tipo_status_estudante_programa = 1;
 ```
+
+<h3>Número de estudantes inativos no programa</h3>
+
+```
+select count(distinct co_pessoa) 
+from programa.tb_estudante_programa tep 
+where co_tipo_status_estudante_programa <> 1;
+```
+
+<h3>Número de estudantes no programa elegíveis </h3>
+
+```
+select count(distinct co_pessoa) 
+from programa.tb_estudante_programa tep
+join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
+where 
+  co_tipo_status_estudante_programa = 1  
+  and 
+  ( 
+    tpar.nu_ano_mes_competencia IN 
+    ( 
+      SELECT max(tp2.nu_ano_mes_competencia) AS max 
+      FROM programa.tb_parcela tp2
+      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante)  
+    )  
+    and st_atual_parcela in (1, 2, 3, 20, 22, 4);
+```
+
+<h3>Número de estudantes no programa elegíveis com pendência</h3>
+
+```
+select count(distinct co_pessoa) 
+from programa.tb_estudante_programa tep
+join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
+where   
+  co_tipo_status_estudante_programa = 1  
+  and 
+  (  
+    tpar.nu_ano_mes_competencia IN 
+    ( 
+      SELECT max(tp2.nu_ano_mes_competencia) AS max   
+      FROM programa.tb_parcela tp2   
+      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante) 
+    )  
+    and st_atual_parcela in (91, 488, 489, 1432, 152, 122);
+```
+
+<h3>Número de estudantes no programa com elegibilidade indefinida </h3>
+
+```
+select count(distinct co_pessoa)
+from programa.tb_estudante_programa tep
+join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
+where   
+  co_tipo_status_estudante_programa = 1  
+  and 
+  (  
+    tpar.nu_ano_mes_competencia IN 
+    ( 
+      SELECT max(tp2.nu_ano_mes_competencia) AS max   
+      FROM programa.tb_parcela tp2   
+      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante) 
+    )
+    and st_atual_parcela in (11, 29, 40, 99, 490);
+```
+
+<h3> Número de estudantes no programa inelegíveis por óbito identificado pela Caixa </h3>
+
+```
+select count(distinct co_pessoa)
+from programa.tb_estudante_programa tep
+join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
+where   
+  co_tipo_status_estudante_programa = 1  
+  and 
+  (  
+    tpar.nu_ano_mes_competencia IN 
+    ( 
+      SELECT max(tp2.nu_ano_mes_competencia) AS max   
+      FROM programa.tb_parcela tp2   
+      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante) 
+    )
+    and st_atual_parcela =12 ;
+```
+
