@@ -148,7 +148,7 @@ where
  and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10);
 ```
 
-<h3>Estudantes Fora do Programa Não Elegíveis<h3>
+<h3>Estudantes Fora do Programa Não Elegíveis</h3>
 
 ```
 select count(distinct co_pessoa) 
