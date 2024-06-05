@@ -11,14 +11,14 @@
 select count(co_pessoa) from pessoa.tb_estudante; 
 ```
 
-**Número de estudantes com matrícula**
+<h3>Número de estudantes com matrícula</h3>
 
 ```
 select count(distinct co_pessoa) 
 from pessoa.tb_estudante 
 join academico.tb_matricula using(co_pessoa);
 ```
-**Número de estudantes sem matrícula**
+<h3>Número de estudantes sem matrícula</h3>
 
 ```
 select count(distinct co_pessoa) 
@@ -123,4 +123,47 @@ where
     )
     and st_atual_parcela =12 ;
 ```
+
+<h3> Número de estudantes fora do programa </h3>
+
+```
+select count(distinct co_pessoa) 
+from programa.tb_estudante_nao_elegivel_programa tenep 
+left join programa.tb_estudante_programa tep using(co_pessoa) 
+where co_estudante_programa is null;
+```
+
+<h3> Estudantes fora do programa com elegibilidade indefinida </h3>
+
+```
+select count(distinct co_pessoa) 
+from programa.tb_estudante_nao_elegivel_programa tnep 
+left join programa.tb_estudante_programa tep using(co_pessoa) 
+where 
+ co_estudante_programa is null
+ and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10);
+```
+
+<h3>Estudantes Fora do Programa Não Elegíveis<h3>
+
+```
+select count(distinct co_pessoa) 
+from programa.tb_estudante_nao_elegivel_programa tnep
+left join programa.tb_estudante_programa tep using(co_pessoa) 
+where
+  co_estudante_programa is null  
+  and co_tipo_motivo_inelegibilidade in (1, 2, 3, 4, 8, 9)  
+  and co_pessoa not in 
+    (
+      select distinct co_pessoa 
+      from programa.tb_estudante_nao_elegivel_programa tnep 
+      left join programa.tb_estudante_programa tep using(co_pessoa)    
+      where 
+        co_estudante_programa is null 
+        and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) 
+    );
+```
+
+
+
 
