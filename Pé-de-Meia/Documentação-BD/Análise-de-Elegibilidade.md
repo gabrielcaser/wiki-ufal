@@ -6,4 +6,6 @@
 
 **Estudantes**
 
-```select count(distinct co_pessoa) from pessoa.tb_estudante;```
+``` 
+select count(co_pessoa) from pessoa.tb_estudante; 
+```
