@@ -1,0 +1,23 @@
+1. Motivo de inelegibilidade de um Aluno por CPF
+
+`select 
+	tp.co_pessoa,
+	tp.no_pessoa,
+	tp.nu_cpf,
+	nu_nis,
+	dt_nascimento,
+	tm.co_matricula,
+	tm.st_matricula_ativa,
+	tm.st_matricula_prazo_programa,
+	co_tipo_motivo_inelegibilidade,
+	dt_avaliacao_elegibilidade,
+	tpbf.no_pessoa,
+	tpbf.nu_cpf_pessoa,
+	tpbf.nu_nis_pessoa,
+	tpbf.dt_nasc_pessoa
+from pessoa.tb_pessoa tp
+join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa = tcc.co_pessoa
+join academico.tb_matricula tm on tp.co_pessoa = tm.co_pessoa
+join programa.tb_estudante_nao_elegivel_programa tnep on tp.co_pessoa = tnep.co_pessoa 
+join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
+where nu_cpf = '00000000000';`
