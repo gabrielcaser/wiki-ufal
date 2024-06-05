@@ -5,7 +5,7 @@
 ![arvore_elegibilidade](uploads/edca0dab41ea205898b545f9ed12decb/arvore_elegibilidade.png)
 
 
-**Número de estudantes**
+<h2>Número de estudantes</h2>
 
 ``` 
 select count(co_pessoa) from pessoa.tb_estudante; 
