@@ -1,4 +1,4 @@
-1. Motivo de inelegibilidade de um Aluno por CPF
+**1. Motivo de inelegibilidade de um Aluno por CPF**
 
 ```
 select 
