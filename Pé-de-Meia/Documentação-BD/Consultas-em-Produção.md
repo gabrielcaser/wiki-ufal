@@ -25,3 +25,13 @@ join programa.tb_estudante_nao_elegivel_programa tnep on tp.co_pessoa = tnep.co_
 join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
 where nu_cpf = '00000000000';
 ```
+
+<h3> 2. Matrículas ativas de uma pessoa </h3>
+
+```
+select co_pessoa,co_matricula,co_serie_ano,st_matricula_ativa,st_matricula_prazo_programa,co_instituicao 
+from academico.tb_matricula  
+where co_pessoa = 4819394
+order by co_pessoa,co_serie_ano;
+```
+
