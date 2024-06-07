@@ -31,6 +31,7 @@ where nu_cpf = '00000000000';
 ```
 select co_pessoa,co_matricula,co_serie_ano,st_matricula_ativa,st_matricula_prazo_programa,co_instituicao 
 from academico.tb_matricula  
+join institucional.tb_instituicao ti using(co_instituicao)
 where co_pessoa = 4819394
 order by co_pessoa,co_serie_ano;
 ```
