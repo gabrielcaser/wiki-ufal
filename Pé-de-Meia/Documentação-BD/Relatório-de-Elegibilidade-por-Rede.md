@@ -1,15 +1,18 @@
-<h3> Estudantes Matriculados por Rede </h3>
+<h3> Número de Estudantes Matriculados</h3>
 
 ```
-select sg_uf,count(1) from(
-	select distinct on(co_pessoa) co_pessoa,sg_uf
+select co_rede,count(1) from(
+	select distinct on(co_pessoa) co_pessoa,co_rede
 	from academico.tb_matricula tm 
-	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao
-	join endereco.tb_uf te using(co_uf)
+	join institucional.tb_unidade_ensino tue on tm.co_instituicao = tue.co_instituicao
 ) as subquery
-group by sg_uf
-order by sg_uf;
+group by co_rede
+order by co_rede;
 ```
+
+<h3> Número de Estudantes no Programa </h3>
+
+TODO ver Relatório de Elegibilidade por estado
 
 <h3> Estudantes Elegíveis sem Pendência </h3>
 
@@ -30,6 +33,6 @@ where
       WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante)  
     )  
     and st_atual_parcela in (1, 2, 3, 20, 22, 4)
-   group by co_rede;`
+   group by co_rede;
 ```
 
