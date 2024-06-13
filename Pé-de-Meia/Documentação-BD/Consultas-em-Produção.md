@@ -1,4 +1,42 @@
-<h3> 1. Motivo de inelegibilidade de um Aluno por CPF </h3>
+<h3> 1. Consutar Elegibilidade de uma Matrícula </h3>
+
+```
+select 
+	tp.co_pessoa,
+	tp.no_pessoa,
+	tp.nu_cpf,
+	nu_nis,
+	dt_nascimento,
+	tm.co_matricula,
+        tm.co_serie_ano,
+	tm.st_matricula_ativa,
+	tm.st_matricula_prazo_programa,
+	tpbf.no_pessoa,
+	tpbf.nu_cpf_pessoa,
+	tpbf.nu_nis_pessoa,
+	tpbf.dt_nasc_pessoa,
+	tpbf.marc_pbf,
+	tpbf.qt_membro_familia,
+	case
+		when 
+			tp.dt_nascimento between '1999-04-01' and '2010-03-31'
+			and co_serie_ano between 25 and 38
+			and st_matricula_ativa = true
+			and st_matricula_prazo_programa = true
+			and tp.no_pessoa = tpbf.no_pessoa 
+			and tp.nu_cpf = tpbf.nu_cpf_pessoa 
+			and tp.dt_nascimento = tpbf.dt_nasc_pessoa 
+			then true
+		else false
+	end as elegivel
+from pessoa.tb_pessoa tp
+left join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa = tcc.co_pessoa
+left join academico.tb_matricula tm on tp.co_pessoa = tm.co_pessoa
+left join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
+where co_matricula = 1;
+```
+
+<h3> 2. Motivo de inelegibilidade de um Aluno por CPF </h3>
 
 ```
 select 
