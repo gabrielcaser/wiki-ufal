@@ -8,6 +8,7 @@ select
 	nu_nis,
 	dt_nascimento,
 	tm.co_matricula,
+        tm.co_serie_ano,
 	tm.st_matricula_ativa,
 	tm.st_matricula_prazo_programa,
 	co_tipo_motivo_inelegibilidade,
@@ -19,10 +20,10 @@ select
 	tpbf.marc_pbf,
 	tpbf.qt_membro_familia
 from pessoa.tb_pessoa tp
-join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa = tcc.co_pessoa
-join academico.tb_matricula tm on tp.co_pessoa = tm.co_pessoa
-join programa.tb_estudante_nao_elegivel_programa tnep on tp.co_pessoa = tnep.co_pessoa 
-join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
+left join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa = tcc.co_pessoa
+left join academico.tb_matricula tm on tp.co_pessoa = tm.co_pessoa
+left join programa.tb_estudante_nao_elegivel_programa tnep on tp.co_pessoa = tnep.co_pessoa 
+left join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
 where nu_cpf = '00000000000';
 ```
 
