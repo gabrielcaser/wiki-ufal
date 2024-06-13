@@ -1,4 +1,21 @@
-<h3> 1. Consutar Elegibilidade de uma Matrícula </h3>
+
+<h3> Matrículas Ativas de uma Pessoa </h3>
+
+```
+select 
+	co_pessoa,
+	co_matricula,
+	co_serie_ano,
+	st_matricula_ativa,
+	st_matricula_prazo_programa,
+	co_instituicao 
+from academico.tb_matricula  
+join institucional.tb_instituicao ti using(co_instituicao)
+where co_pessoa = 4819394
+order by co_pessoa,co_serie_ano;
+```
+
+<h3> Consutar Elegibilidade de uma Matrícula </h3>
 
 ```
 select 
@@ -36,7 +53,7 @@ left join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
 where co_matricula = 1;
 ```
 
-<h3> 2. Motivo de inelegibilidade de um Aluno por CPF </h3>
+<h3> Motivos de inelegibilidade de um Aluno por CPF </h3>
 
 ```
 select 
@@ -64,14 +81,3 @@ left join programa.tb_estudante_nao_elegivel_programa tnep on tp.co_pessoa = tne
 left join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
 where nu_cpf = '00000000000';
 ```
-
-<h3> 2. Matrículas ativas de uma pessoa </h3>
-
-```
-select co_pessoa,co_matricula,co_serie_ano,st_matricula_ativa,st_matricula_prazo_programa,co_instituicao 
-from academico.tb_matricula  
-join institucional.tb_instituicao ti using(co_instituicao)
-where co_pessoa = 4819394
-order by co_pessoa,co_serie_ano;
-```
-
