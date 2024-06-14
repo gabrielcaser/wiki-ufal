@@ -117,15 +117,22 @@ WHERE
 - número de linhas sem cpf
 - número de linhas com com cpf com menos de 11 dígitos
 
-6. Gerar arquivo de atualização ATUALIZACAO_202406.csv, fazendo o download do resultado
+6. Crie um backup da tabela programa.tb_pessoa_pbf em produção
+
+````
+create table programa.tb_pessoa_pbf_bkp2024046 as
+select * from programa.tb_pessoa_pbf;
+```
+7. Gerar arquivo de atualização ATUALIZACAO_202406.csv, fazendo o download do resultado
  
-7. Criar tabela tb_pessoa_pbf_atualizacao
-8. Popular tabela tb_pessoa_pbf_atualizacao com o resultado da extração ATUALIZACAO_202405
+8. Criar tabela tb_pessoa_pbf_atualizacao
+
+9. Popular tabela tb_pessoa_pbf_atualizacao com o resultado da extração ATUALIZACAO_202405
 
 ```
 \copy programa.tb_pessoa_pbf_atualizacao(nu_nis_pessoa, no_pessoa, nu_cpf_pessoa, dt_nasc_pessoa) from 'ATUALIZACAO_202405.csv' delimiter ',' csv header;
 ```
-9. Verifique se existe CPFs com menos de 11 digitos e atualize, caso necessário
+10. Verifique se existe CPFs com menos de 11 digitos e atualize, caso necessário
 
 ```
 UPDATE programa.tb_pessoa_pbf_atualizacao 
@@ -133,7 +140,7 @@ SET nu_cpf_pessoa = LPAD(nu_cpf_pessoa, 11, '0')
 WHERE length(nu_cpf_pessoa)<11;
 ```
 
-10. Atualize a tabela tb_pessoa_pbf
+11. Atualize a tabela tb_pessoa_pbf
 
 ```
 BEGIN TRANSACTION;
