@@ -18,10 +18,10 @@ from programa.tb_estudante_programa tep
 join (
 	select distinct on (co_pessoa) * 
 	from (
-		select distinct on (co_pessoa,co_serie_ano) * 
+		select distinct on (co_pessoa,co_serie_ano,st_matricula_ativa,st_matricula_prazo_programa) * 
 		from academico.tb_matricula 
 		where co_serie_ano between 25 and 38 
-		order by co_serie_ano
+		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
 	) as subquery) tm on tep.co_pessoa = tm.co_pessoa
 join institucional.tb_instituicao ti using(co_instituicao)
 join endereco.tb_uf te using(co_uf)
@@ -33,7 +33,14 @@ group by sg_uf;
 ```
 select sg_uf,count(distinct tep.co_pessoa) 
 from programa.tb_estudante_programa tep 
-join (select distinct on (co_pessoa) * from (select distinct on (co_pessoa,co_serie_ano) * from academico.tb_matricula where co_serie_ano between 25 and 38 order by co_serie_ano) as subquery) tm on tep.co_pessoa = tm.co_pessoa
+join (
+	select distinct on (co_pessoa) * 
+	from (
+		select distinct on (co_pessoa,co_serie_ano,st_matricula_ativa,st_matricula_prazo_programa) * 
+		from academico.tb_matricula 
+		where co_serie_ano between 25 and 38 
+		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
+	) as subquery) tm on tep.co_pessoa = tm.co_pessoa
 join institucional.tb_instituicao ti using(co_instituicao)
 join endereco.tb_uf te using(co_uf)
 where co_tipo_status_estudante_programa = 1
@@ -46,7 +53,14 @@ group by sg_uf;
 select sg_uf,count(distinct tep.co_pessoa) 
 from programa.tb_estudante_programa tep
 join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-join (select distinct on (co_pessoa) * from (select distinct on (co_pessoa,co_serie_ano) * from academico.tb_matricula where co_serie_ano between 25 and 38 order by co_serie_ano) as subquery) tm on tep.co_pessoa = tm.co_pessoa
+join (
+	select distinct on (co_pessoa) * 
+	from (
+		select distinct on (co_pessoa,co_serie_ano,st_matricula_ativa,st_matricula_prazo_programa) * 
+		from academico.tb_matricula 
+		where co_serie_ano between 25 and 38 
+		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
+	) as subquery) tm on tep.co_pessoa = tm.co_pessoa
 join institucional.tb_instituicao ti using(co_instituicao)
 join endereco.tb_uf te using(co_uf)
 where 
@@ -69,7 +83,14 @@ where
 select no_uf,count(distinct tep.co_pessoa) 
 from programa.tb_estudante_programa tep
 join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-join (select distinct on (co_pessoa) * from (select distinct on (co_pessoa,co_serie_ano) * from academico.tb_matricula where co_serie_ano between 25 and 38 order by co_serie_ano) as subquery) tm on tep.co_pessoa = tm.co_pessoa
+join (
+	select distinct on (co_pessoa) * 
+	from (
+		select distinct on (co_pessoa,co_serie_ano,st_matricula_ativa,st_matricula_prazo_programa) * 
+		from academico.tb_matricula 
+		where co_serie_ano between 25 and 38 
+		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
+	) as subquery) tm on tep.co_pessoa = tm.co_pessoa
 join institucional.tb_instituicao ti using(co_instituicao)
 join endereco.tb_uf te using(co_uf)
 where   
@@ -92,7 +113,14 @@ where
 select no_uf,count(distinct co_pessoa)
 from programa.tb_estudante_programa tep
 join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-join (select distinct on (co_pessoa) * from (select distinct on (co_pessoa,co_serie_ano) * from academico.tb_matricula where co_serie_ano between 25 and 38 order by co_serie_ano) as subquery) tm on tep.co_pessoa = tm.co_pessoa
+join (
+	select distinct on (co_pessoa) * 
+	from (
+		select distinct on (co_pessoa,co_serie_ano,st_matricula_ativa,st_matricula_prazo_programa) * 
+		from academico.tb_matricula 
+		where co_serie_ano between 25 and 38 
+		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
+	) as subquery) tm on tep.co_pessoa = tm.co_pessoa
 join institucional.tb_instituicao ti using(co_instituicao)
 join endereco.tb_uf te using(co_uf)
 where   
@@ -115,7 +143,14 @@ where
 select no_uf,count(distinct co_pessoa)
 from programa.tb_estudante_programa tep
 join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-join (select distinct on (co_pessoa) * from (select distinct on (co_pessoa,co_serie_ano) * from academico.tb_matricula where co_serie_ano between 25 and 38 order by co_serie_ano) as subquery) tm on tep.co_pessoa = tm.co_pessoa
+join (
+	select distinct on (co_pessoa) * 
+	from (
+		select distinct on (co_pessoa,co_serie_ano,st_matricula_ativa,st_matricula_prazo_programa) * 
+		from academico.tb_matricula 
+		where co_serie_ano between 25 and 38 
+		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
+	) as subquery) tm on tep.co_pessoa = tm.co_pessoa
 join institucional.tb_instituicao ti using(co_instituicao)
 join endereco.tb_uf te using(co_uf)
 where   
