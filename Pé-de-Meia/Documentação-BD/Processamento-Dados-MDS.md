@@ -119,10 +119,11 @@ WHERE
 
 6. Crie um backup da tabela programa.tb_pessoa_pbf em produção
 
-````
+```
 create table programa.tb_pessoa_pbf_bkp2024046 as
 select * from programa.tb_pessoa_pbf;
 ```
+
 7. Gerar arquivo de atualização ATUALIZACAO_202406.csv, fazendo o download do resultado
  
 8. Criar tabela tb_pessoa_pbf_atualizacao
