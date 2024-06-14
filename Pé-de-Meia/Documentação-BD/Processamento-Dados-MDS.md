@@ -1,7 +1,8 @@
+<h3> Geração de dados de Referência </h3>
+
 1. Criar buckets 
 - 202402/pessoa
 - 202402/familia
-- 202405/pessoa
 
 2. Subir os arquivos de referência no bucket
 - ARQ_FAMILIA_202402.csv
@@ -9,7 +10,7 @@
 
 3. Criar as tabelas pessoa202402 e familia202402 no Athena
 
-4. Gerar o arquivo de extracao do MDS202402
+4. Gerar tabela de extracao do MDS202402
 
 ```
 create table mds202402 
@@ -23,16 +24,20 @@ join mds.pessoa202403 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM
 where p.dt_nasc_pessoa between DATE '1999-04-01' and DATE '2010-03-31';
 ```
 
-5. Adiciona o arquivo ARQ_PESSOA_202405 no bucket
+<h3> Gerar dados para atualização </h3>
+1. Crie uma nova pasta no bucket para os dados do mês
+- ex: 202406/pessoa
 
-6. Criar a tabela pessoa202405 no Athena
+2. Adiciona o arquivo ARQ_PESSOA_202406 no bucket
 
-7. Rodar o diff entre o ARQ_PESSOA_202405.csv e a extração MDS202402
+3. Criar a tabela pessoa202406 no Athena
+
+4. Rodar o diff entre o ARQ_PESSOA_202406.csv e a extração MDS202402
 
 ```
 SELECT DISTINCT 
   p.NU_NIS_PESSOA, p.NO_PESSOA, p.NU_CPF_PESSOA, p.DT_NASC_PESSOA
-FROM `ARQ_PESSOA_202404.csv` AS p
+FROM `ARQ_PESSOA_202406.csv` AS p
 JOIN `MDS202402` AS p_ant on p.nu_nis_pessoa = p_ant.NU_NIS_PESSOA
 WHERE 
  (p.no_pessoa IS DISTINCT FROM p_ant.no_pessoa
@@ -40,14 +45,20 @@ WHERE
   or p.dt_nasc_pessoa IS DISTINCT FROM p_ant.dt_nasc_pessoa);
 ```
 
-8. Gerar arquivo de atualização ATUALIZACAO_202405.csv, fazendo o download do resultado
-9. Criar tabela tb_pessoa_pbf_atualizacao
-10. Popular tabela tb_pessoa_pbf_atualizacao com o resultado da extração ATUALIZACAO_202405
+5. Validações de verificação
+- quantidade de linhas
+- número de linhas sem cpf
+- número de linhas com com cpf com menos de 11 dígitos
+
+6. Gerar arquivo de atualização ATUALIZACAO_202406.csv, fazendo o download do resultado
+ 
+7. Criar tabela tb_pessoa_pbf_atualizacao
+8. Popular tabela tb_pessoa_pbf_atualizacao com o resultado da extração ATUALIZACAO_202405
 
 ```
 \copy programa.tb_pessoa_pbf_atualizacao(nu_nis_pessoa, no_pessoa, nu_cpf_pessoa, dt_nasc_pessoa) from 'ATUALIZACAO_202405.csv' delimiter ',' csv header;
 ```
-11. Verifique se existe CPFs com menos de 11 digitos e atualize, caso necessário
+9. Verifique se existe CPFs com menos de 11 digitos e atualize, caso necessário
 
 ```
 UPDATE programa.tb_pessoa_pbf_atualizacao 
@@ -55,7 +66,7 @@ SET nu_cpf_pessoa = LPAD(nu_cpf_pessoa, 11, '0')
 WHERE length(nu_cpf_pessoa)<11;
 ```
 
-12. Atualize a tabela tb_pessoa_pbf
+10. Atualize a tabela tb_pessoa_pbf
 
 ```
 BEGIN TRANSACTION;
