@@ -15,7 +15,7 @@ where co_pessoa = 4819394
 order by co_pessoa,co_serie_ano;
 ```
 
-<h3> Consutar Elegibilidade de uma Matrícula </h3>
+<h3> Consutar Elegibilidade de aluno por CPF </h3>
 
 ```
 select 
@@ -40,9 +40,11 @@ select
 			and co_serie_ano between 25 and 38
 			and st_matricula_ativa = true
 			and st_matricula_prazo_programa = true
-			and tp.no_pessoa = tpbf.no_pessoa 
+			and split_part(tp.no_pessoa, ' ',1) = split_part(tpbf.no_pessoa,' ',1)
 			and tp.nu_cpf = tpbf.nu_cpf_pessoa 
 			and tp.dt_nascimento = tpbf.dt_nasc_pessoa 
+			and tpbf.marc_pbf = 1
+			and tpbf.qt_membro_familia > 1
 			then true
 		else false
 	end as elegivel
@@ -50,7 +52,7 @@ from pessoa.tb_pessoa tp
 left join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa = tcc.co_pessoa
 left join academico.tb_matricula tm on tp.co_pessoa = tm.co_pessoa
 left join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
-where co_matricula = 1;
+where tp.nu_cpf = '00000000000';
 ```
 
 <h3> Motivos de inelegibilidade de um Aluno por CPF </h3>
