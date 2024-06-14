@@ -98,14 +98,17 @@ where p.dt_nasc_pessoa between DATE '1999-04-01' and DATE '2010-03-31';
 4. Rodar o diff entre o ARQ_PESSOA_202406.csv e a extração MDS202402
 
 ```
-SELECT DISTINCT 
-  p.NU_NIS_PESSOA, p.NO_PESSOA, p.NU_CPF_PESSOA, p.DT_NASC_PESSOA
-FROM `ARQ_PESSOA_202406.csv` AS p
-JOIN `MDS202402` AS p_ant on p.nu_nis_pessoa = p_ant.NU_NIS_PESSOA
+SELECT 
+    DISTINCT p.NU_NIS_PESSOA, p.NO_PESSOA, p.NU_CPF_PESSOA, p.DT_NASC_PESSOA
+FROM mds.pessoa202406 AS p
+JOIN extracao202402 AS p_ant on p.nu_nis_pessoa = p_ant.NU_NIS_PESSOA
 WHERE 
- (p.no_pessoa IS DISTINCT FROM p_ant.no_pessoa
-  or p.nu_cpf_pessoa IS DISTINCT FROM p_ant.nu_cpf_pessoa
-  or p.dt_nasc_pessoa IS DISTINCT FROM p_ant.dt_nasc_pessoa);
+  p.nu_nis_pessoa <> '' and
+ (
+     p.no_pessoa IS DISTINCT FROM p_ant.no_pessoa or
+      p.nu_cpf_pessoa IS DISTINCT FROM p_ant.nu_cpf_pessoa or
+      p.dt_nasc_pessoa IS DISTINCT FROM p_ant.dt_nasc_pessoa
+  );
 ```
 
 5. Validações de verificação
