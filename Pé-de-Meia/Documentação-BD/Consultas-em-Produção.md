@@ -40,7 +40,7 @@ select
 			and co_serie_ano between 25 and 38
 			and st_matricula_ativa = true
 			and st_matricula_prazo_programa = true
-			and split_part(tp.no_pessoa, ' ',1) = split_part(tpbf.no_pessoa,' ',1)
+			and lower(split_part(tp.no_pessoa, ' ',1)) = lower(split_part(tpbf.no_pessoa,' ',1))
 			and tp.nu_cpf = tpbf.nu_cpf_pessoa 
 			and tp.dt_nascimento = tpbf.dt_nasc_pessoa 
 			and tpbf.marc_pbf = 1
