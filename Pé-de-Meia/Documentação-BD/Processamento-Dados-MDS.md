@@ -10,6 +10,25 @@
 
 3. Criar as tabelas pessoa202402 e familia202402 no Athena
 
+- Importar colunas em massa de Familia
+```
+CD_IBGE_CADASTRO varchar, 
+CO_FAMILIAR_FAM varchar, 
+MARC_PBF int, 
+DT_ATUALIZACAO_FAM date,
+NO_LOCALIDADE_FAM varchar, 
+NO_TIP_LOGRADOURO_FAM varchar, 
+NO_TIT_LOGRADOURO_FAM varchar,
+NO_LOGRADOURO_FAM varchar, 
+NU_LOGRADOURO_FAM varchar, 
+DS_COMPLEMENTO_FAM varchar,
+DS_COMPLEMENTO_ADIC_FAM varchar, 
+NU_CEP_LOGRADOURO_FAM varchar,
+NO_CENTRO_ASSIST_FAM varchar, 
+CO_CENTRO_ASSIST_FAM int, 
+QT_MEMBRO_FAMILIA int
+```
+
 - Importar colunas em massa de Pessoa
 ````
 CD_IBGE_CADASTRO varchar, 
