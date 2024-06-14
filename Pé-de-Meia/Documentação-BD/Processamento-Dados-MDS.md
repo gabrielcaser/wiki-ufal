@@ -128,6 +128,18 @@ select * from programa.tb_pessoa_pbf;
  
 8. Criar tabela tb_pessoa_pbf_atualizacao
 
+```
+CREATE TABLE programa.tb_pessoa_pbf_atualizacao20240614(
+	co_pessoa_pbf bigserial PRIMARY KEY ,
+	no_pessoa varchar(200),
+	nu_cpf_pessoa varchar(11),
+	nu_nis_pessoa varchar(11),
+	dt_nasc_pessoa date,
+);
+CREATE INDEX tb_pessoa_pbf_atualizacao20240614_nu_nis_pessoa_idx ON programa.tb_pessoa_pbf_atualizacao20240614USING btree (nu_nis_pessoa);
+);
+```
+
 9. Popular tabela tb_pessoa_pbf_atualizacao com o resultado da extração ATUALIZACAO_202405
 
 ```
