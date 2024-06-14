@@ -26,6 +26,7 @@ where p.dt_nasc_pessoa between DATE '1999-04-01' and DATE '2010-03-31';
 
 <h3> Gerar dados para atualização </h3>
 1. Crie uma nova pasta no bucket para os dados do mês
+
 - ex: 202406/pessoa
 
 2. Adiciona o arquivo ARQ_PESSOA_202406 no bucket
@@ -46,6 +47,7 @@ WHERE
 ```
 
 5. Validações de verificação
+
 - quantidade de linhas
 - número de linhas sem cpf
 - número de linhas com com cpf com menos de 11 dígitos
