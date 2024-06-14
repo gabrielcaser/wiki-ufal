@@ -22,7 +22,7 @@ join academico.tb_matricula using(co_pessoa);
 
 ```
 select count(distinct co_pessoa) 
-from pessoa.tb_estudanteleft join academico.tb_matricula using(co_pessoa) 
+from pessoa.tb_estudante left join academico.tb_matricula using(co_pessoa) 
 where co_matricula is null;
 ```
 
