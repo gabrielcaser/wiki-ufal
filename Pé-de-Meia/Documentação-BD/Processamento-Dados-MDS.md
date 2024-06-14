@@ -134,7 +134,7 @@ CREATE TABLE programa.tb_pessoa_pbf_atualizacao20240614(
 	no_pessoa varchar(200),
 	nu_cpf_pessoa varchar(11),
 	nu_nis_pessoa varchar(11),
-	dt_nasc_pessoa date,
+	dt_nasc_pessoa date
 );
 CREATE INDEX tb_pessoa_pbf_atualizacao20240614_nu_nis_pessoa_idx ON programa.tb_pessoa_pbf_atualizacao20240614USING btree (nu_nis_pessoa);
 );
@@ -143,17 +143,25 @@ CREATE INDEX tb_pessoa_pbf_atualizacao20240614_nu_nis_pessoa_idx ON programa.tb_
 9. Popular tabela tb_pessoa_pbf_atualizacao com o resultado da extração ATUALIZACAO_202405
 
 ```
-\copy programa.tb_pessoa_pbf_atualizacao(nu_nis_pessoa, no_pessoa, nu_cpf_pessoa, dt_nasc_pessoa) from 'ATUALIZACAO_202405.csv' delimiter ',' csv header;
+\copy programa.tb_pessoa_pbf_atualizacao20240614(nu_nis_pessoa, no_pessoa, nu_cpf_pessoa, dt_nasc_pessoa) from 'extracao202406.csv' delimiter ',' csv header;
 ```
-10. Verifique se existe CPFs com menos de 11 digitos e atualize, caso necessário
+10. Substitua CPF = '' por null
 
 ```
-UPDATE programa.tb_pessoa_pbf_atualizacao 
+UPDATE programa.tb_pessoa_pbf_atualizacao20240614 
+SET nu_cpf_pessoa = null 
+WHERE nu_cpf_pessoa = '';
+```
+
+11. Verifique se existe CPFs com menos de 11 digitos e atualize, caso necessário
+
+```
+UPDATE programa.tb_pessoa_pbf_atualizacao20240614 
 SET nu_cpf_pessoa = LPAD(nu_cpf_pessoa, 11, '0') 
 WHERE length(nu_cpf_pessoa)<11;
 ```
 
-11. Atualize a tabela tb_pessoa_pbf
+12. Atualize a tabela tb_pessoa_pbf
 
 ```
 BEGIN TRANSACTION;
@@ -162,7 +170,7 @@ SET
     no_pessoa = pa.no_pessoa,
     nu_cpf_pessoa = pa.nu_cpf_pessoa,
     dt_nasc_pessoa = pa.dt_nasc_pessoa
-FROM programa.tb_pessoa_pbf_atualizacao AS pa
+FROM programa.tb_pessoa_pbf_atualizacao20240614 AS pa
 WHERE
     p.nu_nis_pessoa = pa.nu_nis_pessoa;
 COMMIT ;
