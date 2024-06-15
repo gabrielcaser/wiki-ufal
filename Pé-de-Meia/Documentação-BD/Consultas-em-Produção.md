@@ -83,3 +83,31 @@ left join programa.tb_estudante_nao_elegivel_programa tnep on tp.co_pessoa = tne
 left join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
 where nu_cpf = '00000000000';
 ```
+
+<h3> Matrículas elegíveis de um aluno </h3>
+
+```
+select 
+	co_pessoa, 
+        co_matricula,
+        co_serie_ano, 
+        st_matricula_ativa,
+        st_matricula_prazo_programa 
+from programa.tb_estudante_programa tep
+join academico.tb_matricula tm using(co_pessoa)
+where  
+	co_pessoa = 17484 and
+	co_tipo_status_estudante_programa = 1 and
+	exists (
+		select
+			co_pessoa
+		from
+			academico.tb_matricula tm
+		where
+			tm.co_pessoa = tep.co_pessoa
+			and st_matricula_ativa = true
+			and co_serie_ano between 25 and 38
+			and st_matricula_prazo_programa = true
+		)
+	and st_matricula_ativa = true and co_serie_ano between 25 and 38 and st_matricula_prazo_programa = true;
+```
