@@ -1,4 +1,6 @@
-<h1> Novo modelo de dados de Elegibilidade e Pagamento</h1>
+<h1> Esquema SGP </h1>
+
+![image](uploads/6e8eb2f9c1ccfaac9e176716d9c51fbc/image.png)
 
 ```
 create schema sgp;
@@ -104,10 +106,13 @@ CREATE TABLE sgp.tb_matricula_sgp(
   	foreign key(co_serie_ano) references sgp.tb_serie_ano(co_serie_ano)
 );
 
+```
 
---------
+<h1> Esquema Elegibilidade </h1>
 
+![esquema_elegibilidade](uploads/c20f343720095470ab7039c7695e53f7/esquema_elegibilidade.png)
 
+```
 CREATE SCHEMA elegibilidade;
 
 CREATE TABLE elegibilidade.tb_grupo_criterio_inelegibilidade (
@@ -193,8 +198,14 @@ CREATE TABLE elegibilidade.tb_avaliacao_elegibilidade_matricula_criterio_inelegi
   foreign key(co_tipo_criterio_inelegibilidade) references elegibilidade.tb_tipo_criterio_inelegibilidade(co_tipo_criterio_inelegibilidade)
 );
 
+```
 
-----------
+<h1> Esquema Pagamento </h1>
+
+![esquema_pagamento](uploads/735a6a299e052db662a1e22a648b222d/esquema_pagamento.png)
+
+```
+
 create schema pagamento;
 
 
@@ -375,7 +386,10 @@ CREATE TABLE pagamento.lg_status_parcela (
   foreign key (co_arquivo_retorno) references pagamento.tb_arquivo_retorno(co_arquivo_retorno)
 );
 
------------------------------
+```
+<h1>Tabelas de Domínio </h1>
+
+```
 
 insert into sgp.tb_dependencia_administrativa (co_dependencia_administrativa, no_dependencia_administrativa)
 values (1, 'Federal'),(2, 'Estadual'),(3,'Municipal'),(4,'Privada');
