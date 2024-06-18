@@ -259,3 +259,43 @@ select sg_uf, count(1) from (
 group by sg_uf
 order by sg_uf;
 ```
+
+<h3> Estudantes por motivo de inelegibilidade Etapa Ensino não contemplada </h3>
+
+```
+select sg_uf, count(1) 
+from programa.tb_estudante_nao_elegivel_programa tnep
+left join programa.tb_estudante_programa tep using(co_pessoa)
+join (
+		select distinct on (co_pessoa) * from academico.tb_matricula 
+		where co_serie_ano not between 25 and 38
+	)tm on tnep.co_pessoa = tm.co_pessoa
+join institucional.tb_instituicao ti on ti.co_instituicao = tm.co_instituicao
+join endereco.tb_uf te using(co_uf)
+where co_estudante_programa is null
+and co_tipo_motivo_inelegibilidade = 2
+group by sg_uf
+order by sg_uf;
+```
+
+<h3> Estudantes por motivo de inelegibilidade idade </h3>
+
+```
+select sg_uf, count(1) from(
+	select distinct on(tenep.co_pessoa) tenep.co_pessoa,sg_uf
+	from programa.tb_estudante_nao_elegivel_programa tenep
+	left join programa.tb_estudante_programa tep using(co_pessoa)
+	join (
+		select * 
+		from academico.tb_matricula 
+		order by co_pessoa,co_serie_ano
+		) tm on tenep.co_pessoa = tm.co_pessoa
+	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao 
+	join endereco.tb_uf tuf on ti.co_uf = tuf.co_uf
+	where co_estudante_programa is null
+	and co_tipo_motivo_inelegibilidade = 1
+) as subquery
+group by sg_uf
+order by sg_uf;
+```
+
