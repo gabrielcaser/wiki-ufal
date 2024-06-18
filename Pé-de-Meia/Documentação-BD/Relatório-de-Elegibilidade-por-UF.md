@@ -58,7 +58,7 @@ group by sg_uf
 order by sg_uf;
 ```
 
-<h3> Número de Estudantes Elegíveis sem pendência </h3>
+<h3> Número de Estudantes no programa Elegíveis sem pendência </h3>
 
 ```
 select sg_uf,count(distinct tep.co_pessoa) 
@@ -85,13 +85,14 @@ where
       WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante)  
     )  
     and st_atual_parcela in (1, 2, 3, 20, 22, 4)
-   group by sg_uf;
+   group by sg_uf
+   order by sg_uf;
 ```
 
-<h3> Número de Estudantes Elegíveis com pendência </h3>
+<h3> Número de Estudantes no programa Elegíveis com pendência </h3>
 
 ```
-select no_uf,count(distinct tep.co_pessoa) 
+select sg_uf,count(distinct tep.co_pessoa) 
 from programa.tb_estudante_programa tep
 join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
 join (
@@ -104,21 +105,23 @@ join (
 	) as subquery) tm on tep.co_pessoa = tm.co_pessoa
 join institucional.tb_instituicao ti using(co_instituicao)
 join endereco.tb_uf te using(co_uf)
-where   
-  co_tipo_status_estudante_programa = 1 
+where 
+  co_tipo_status_estudante_programa = 1  
   and 
-  (  
+  ( 
     tpar.nu_ano_mes_competencia IN 
     ( 
-      SELECT max(tp2.nu_ano_mes_competencia) AS max   
-      FROM programa.tb_parcela tp2   
-      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante) 
+      SELECT max(tp2.nu_ano_mes_competencia) AS max 
+      FROM programa.tb_parcela tp2
+      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante)  
     )  
     and st_atual_parcela in (91, 488, 489, 1432, 152, 122)
-   group by no_uf;
+   group by sg_uf
+   order by sg_uf;
 ```
 
-<h3> Número de Estudantes com Elegibilidade Indefinida </h3>
+
+<h3> Número de Estudantes no programa com Elegibilidade Indefinida </h3>
 
 ```
 select no_uf,count(distinct co_pessoa)
@@ -148,7 +151,7 @@ where
    group by no_uf;
 ```
 
-<h3> Número de Estudantes Inelegíveis por Óbito </h3>
+<h3> Número de Estudantes no programa Inelegíveis por Óbito </h3>
 
 ```
 select no_uf,count(distinct co_pessoa)
@@ -225,7 +228,7 @@ group by sg_uf
 order by sg_uf;
 ``` 
 
-<h3> Estudantes fora do programa inelegíveis </h3>
+<h3> Estudantes fora do programa com elegibilidade indefinida</h3>
 
 ```
 select sg_uf, count(1) from (
