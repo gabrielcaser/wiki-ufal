@@ -1,3 +1,12 @@
+<h3> Número de Matrículas Ativas </h3>
+```
+select count(1) from academico.tb_matricula tm where st_matricula_ativa;
+```
+
+<h3> Número de estudantes com matrícula ativa </h3>
+```
+select count(distinct co_pessoa) from academico.tb_matricula tm where st_matricula_ativa;
+```
 
 <h3> Matrículas Ativas de uma Pessoa </h3>
 
