@@ -1,3 +1,49 @@
+<h1> Redes </h1>
+
+<h3> Rede municipal pelo nome do município e estado </h3>
+
+```
+SELECT 
+  i.co_instituicao,i.no_instituicao,m.co_municipio,m.no_municipio,u.co_uf,u.no_uf 
+FROM
+  institucional.tb_instituicao i join endereco.tb_municipio m on(i.co_municipio = m.co_municipio) 
+INNER JOIN endereco.tb_uf u on(i.co_uf = u.co_uf) 
+WHERE co_tipo_instituicao = 2 and co_dependencia_administrativa = 4 and no_municipio = 'Paratinga' and sg_uf = 'BA';
+```
+
+<h3> Rede Estadual pela sigla do estado </h3>
+
+```
+SELECT 
+  i.co_instituicao,i.no_instituicao,u.co_uf,u.no_uf 
+FROM institucional.tb_instituicao i 
+INNER JOIN endereco.tb_uf u on(i.co_uf = u.co_uf) 
+WHERE co_tipo_instituicao = 2 and co_dependencia_administrativa = 3 and sg_uf = 'PI';
+```
+
+<h3>Rede Federal pelo nome da instituição</h3>
+
+```
+SELECT 
+  i.co_instituicao,i.no_instituicao,u.co_uf,u.no_uf 
+FROM institucional.tb_instituicao i
+INNER JOIN endereco.tb_uf u on(i.co_uf = u.co_uf) 
+WHERE no_instituicao ilike 'Instituto Federal do Triângulo Mineiro' and co_tipo_instituicao = 2 and co_dependencia_administrativa = 2;
+```
+
+<h3>Escolas pelo código da rede</h3>
+
+```
+SELECT
+    i.co_instituicao, ue.nu_inep, i.no_instituicao, r.co_instituicao as co_rede, r.no_instituicao as rede, m.no_municipio, uf.no_uf
+FROM institucional.tb_instituicao i
+INNER JOIN institucional.tb_unidade_ensino ue on (i.co_instituicao = ue.co_instituicao)
+LEFT JOIN institucional.tb_instituicao as r on(ue.co_rede = r.co_instituicao) 
+LEFT JOIN endereco.tb_uf uf on(i.co_uf = uf.co_uf)
+LEFT JOIN endereco.tb_municipio m on(i.co_municipio = m.co_municipio)
+WHERE ue.co_rede = 25;
+```
+
 <h3> Número de Matrículas Ativas </h3>
 
 ```
