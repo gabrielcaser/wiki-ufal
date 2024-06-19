@@ -1,3 +1,5 @@
+obs: estudante sem repetição dentro do estado, porém repete em caso de matrícula em dois estados diferentes.
+
 <h3> CTE para consulta </h3>
 
 ```
