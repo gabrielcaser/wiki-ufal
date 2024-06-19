@@ -1,38 +1,244 @@
-<h3> Número de Estudantes Matriculados</h3>
+obs: estudante sem repetição dentro da rede, porém repete em caso de matrícula em duas redes diferentes.
+
+<h3> CTE para consulta </h3>
 
 ```
-select co_rede,count(1) from(
-	select distinct on(co_pessoa) co_pessoa,co_rede
-	from academico.tb_matricula tm 
-	join institucional.tb_unidade_ensino tue on tm.co_instituicao = tue.co_instituicao
-) as subquery
-group by co_rede
-order by co_rede;
+with 
+estudantes_nao_elegiveis as(
+	select distinct on(co_pessoa)
+		co_pessoa,
+		co_tipo_motivo_inelegibilidade,
+		dt_avaliacao_elegibilidade,
+		case 
+			when co_tipo_motivo_inelegibilidade in (1, 2, 3, 4, 8, 9) then 1
+			when co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) then 2
+		end as prioridade
+	from programa.tb_estudante_nao_elegivel_programa tenep
+	order by co_pessoa,dt_avaliacao_elegibilidade desc, prioridade asc
+),
+parcelas as (
+	select distinct on (co_estudante_programa) co_estudante_programa,st_atual_parcela,nu_ano_mes_competencia
+	from programa.tb_parcela
+	order by co_estudante_programa,nu_ano_mes_competencia desc
+),
+matriculas as (
+	select 
+		tm.co_pessoa,
+		tm.co_matricula,
+		tm.co_serie_ano,
+		tm.st_matricula_ativa,
+		tm.co_instituicao,
+		ti.no_instituicao,
+		tue.co_rede as co_rede,
+		tue.nu_inep,
+		tr.no_instituicao as no_rede,
+		tmun.co_municipio,
+		tmun.no_municipio,
+		tuf.sg_uf,
+		case 
+			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (1, 2, 3, 20, 22, 4) then 'elegível'
+			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (91, 488, 489, 1432, 152, 122) then 'elegível com pendência'
+			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (11, 29, 40, 99, 490) then 'elegibilidade indefinida'
+			when co_tipo_status_estudante_programa is not null and st_atual_parcela = 12 then 'não elegível'
+			when co_tipo_status_estudante_programa <> 1 then 'não elegível'
+			when tep.co_estudante_programa is null and co_tipo_motivo_inelegibilidade in (1, 2, 3, 4, 8, 9) then 'não elegível'
+			when tep.co_estudante_programa is null and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) then 'elegibilidade indefinida'
+			else ''
+		end as status,
+		co_tipo_status_estudante_programa,
+		co_tipo_motivo_inelegibilidade,
+		dt_avaliacao_elegibilidade
+	from academico.tb_matricula tm
+	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao 
+	join institucional.tb_unidade_ensino tue on tm.co_instituicao = tue.co_instituicao  
+	join institucional.tb_instituicao tr on tue.co_rede = tr.co_instituicao
+	left join endereco.tb_municipio tmun on tr.co_municipio = tmun.co_municipio
+	left join endereco.tb_uf tuf on tr.co_uf = tuf.co_uf
+	left join programa.tb_estudante_programa tep on tm.co_pessoa = tep.co_pessoa
+	left join estudantes_nao_elegiveis tenep on tm.co_pessoa = tenep.co_pessoa
+	left join parcelas p on tep.co_estudante_programa = p.co_estudante_programa
+)
 ```
 
-<h3> Número de Estudantes no Programa </h3>
-
-TODO ver Relatório de Elegibilidade por estado
-
-<h3> Estudantes Elegíveis sem Pendência </h3>
+<h3> Número de matrículas por rede</h3>
 
 ```
-select co_rede,count(distinct tep.co_pessoa) 
-from programa.tb_estudante_programa tep
-join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-join (select distinct on (co_pessoa) * from (select distinct on (co_pessoa,co_serie_ano) * from academico.tb_matricula where co_serie_ano between 25 and 38 order by co_serie_ano) as subquery) tm on tep.co_pessoa = tm.co_pessoa
-join institucional.tb_unidade_ensino tue on tm.co_instituicao = tue.co_instituicao
-where 
-  co_tipo_status_estudante_programa <> 99  
-  and 
-  ( 
-    tpar.nu_ano_mes_competencia IN 
-    ( 
-      SELECT max(tp2.nu_ano_mes_competencia) AS max 
-      FROM programa.tb_parcela tp2
-      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante)  
-    )  
-    and st_atual_parcela in (1, 2, 3, 20, 22, 4)
-   group by co_rede;
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf,no_municipio,co_rede,no_rede, count(1) from matriculas m
+group by sg_uf,no_municipio,co_rede,no_rede;
 ```
+
+<h3> Número de matrículas ativas por rede</h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf,no_municipio,co_rede,no_rede, count(1) from matriculas m
+where m.st_matricula_ativa=true
+group by sg_uf,no_municipio,co_rede,no_rede;
+```
+
+<h3> Número de estudantes únicos matriculados por rede</h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf,no_municipio,co_rede,no_rede, count(distinct co_pessoa) from matriculas m
+group by sg_uf,no_municipio,co_rede,no_rede;
+```
+
+<h3> Número de estudantes únicos com matrícula ativa por rede</h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf,no_municipio,co_rede,no_rede, count(distinct co_pessoa) from matriculas m
+where m.st_matricula_ativa=true
+group by sg_uf,no_municipio,co_rede,no_rede;
+```
+
+<h3> Número de estudantes elegíveis </h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf,no_municipio,co_rede,no_rede, count(distinct co_pessoa) from matriculas m
+where m.status = 'elegível'
+group by sg_uf,no_municipio,co_rede,no_rede;
+```
+
+<h3> Número de estudantes não elegíveis </h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf,no_municipio,co_rede,no_rede, count(distinct co_pessoa) from matriculas m
+where m.status = 'não elegível'
+group by sg_uf,no_municipio,co_rede,no_rede;
+```
+
+<h3> Número de estudantes com elegibilidade indefinida</h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf,no_municipio,co_rede,no_rede, count(distinct co_pessoa) from matriculas m
+where m.status = 'elegibilidade indefinida'
+group by sg_uf,no_municipio,co_rede,no_rede;
+```
+
+<h3> Número de estudantes elegíveis com pendência </h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf,no_municipio,co_rede,no_rede, count(distinct co_pessoa) from matriculas m
+where m.status = 'elegível com pendência'
+group by sg_uf,no_municipio,co_rede,no_rede;
+```
+
+<h3> Número de estudantes por motivo de inelegibilidade </h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf,no_municipio,co_rede,no_rede, count(distinct co_pessoa) from matriculas m
+where m.status = 'não elegível' and co_tipo_motivo_inelegibilidade = 4
+group by sg_uf,no_municipio,co_rede,no_rede
+```
+
+<h3> Para emparelhar resultados englobando resultados 0 </h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select * from (
+	consulta
+) as m 
+right join unnest(array[codigos das entidades])
+as val(id) using(id)
+```
+
+
 
