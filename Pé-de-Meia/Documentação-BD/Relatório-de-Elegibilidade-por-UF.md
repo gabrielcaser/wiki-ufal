@@ -1,301 +1,202 @@
-<h3> Número de matrículas ativas por estado </h3>
+<h3> CTE para consulta </h3>
 
 ```
-select sg_uf,count(1)
-from academico.tb_matricula tm 
-join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao
-join endereco.tb_uf te using(co_uf)
-where st_matricula_ativa = true
-group by sg_uf
-order by sg_uf;
+with 
+estudantes_nao_elegiveis as(
+	select distinct on(co_pessoa)
+		co_pessoa,
+		co_tipo_motivo_inelegibilidade,
+		dt_avaliacao_elegibilidade,
+		case 
+			when co_tipo_motivo_inelegibilidade in (1, 2, 3, 4, 8, 9) then 1
+			when co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) then 2
+		end as prioridade
+	from programa.tb_estudante_nao_elegivel_programa tenep
+	order by co_pessoa,dt_avaliacao_elegibilidade desc, prioridade asc
+),
+parcelas as (
+	select distinct on (co_estudante_programa) co_estudante_programa,st_atual_parcela,nu_ano_mes_competencia
+	from programa.tb_parcela
+	order by co_estudante_programa,nu_ano_mes_competencia desc
+),
+matriculas as (
+	select 
+		tm.co_pessoa,
+		tm.co_matricula,
+		tm.co_serie_ano,
+		tm.st_matricula_ativa,
+		tm.co_instituicao,
+		ti.no_instituicao,
+		tue.co_rede as co_rede,
+		tue.nu_inep,
+		tr.no_instituicao as no_rede,
+		tmun.co_municipio,
+		tmun.no_municipio,
+		tuf.sg_uf,
+		case 
+			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (1, 2, 3, 20, 22, 4) then 'elegível'
+			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (91, 488, 489, 1432, 152, 122) then 'elegível com pendência'
+			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (11, 29, 40, 99, 490) then 'elegibilidade indefinida'
+			when co_tipo_status_estudante_programa is not null and st_atual_parcela = 12 then 'não elegível'
+			when co_tipo_status_estudante_programa <> 1 then 'não elegível'
+			when tep.co_estudante_programa is null and co_tipo_motivo_inelegibilidade in (1, 2, 3, 4, 8, 9) then 'não elegível'
+			when tep.co_estudante_programa is null and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) then 'elegibilidade indefinida'
+			else ''
+		end as status,
+		co_tipo_status_estudante_programa,
+		co_tipo_motivo_inelegibilidade,
+		dt_avaliacao_elegibilidade
+	from academico.tb_matricula tm
+	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao 
+	join institucional.tb_unidade_ensino tue on tm.co_instituicao = tue.co_instituicao  
+	join institucional.tb_instituicao tr on tue.co_rede = tr.co_instituicao
+	left join endereco.tb_municipio tmun on ti.co_municipio = tmun.co_municipio
+	left join endereco.tb_uf tuf on ti.co_uf = tuf.co_uf
+	left join programa.tb_estudante_programa tep on tm.co_pessoa = tep.co_pessoa
+	left join estudantes_nao_elegiveis tenep on tm.co_pessoa = tenep.co_pessoa
+	left join parcelas p on tep.co_estudante_programa = p.co_estudante_programa
+)
 ```
 
-<h3> Número de Estudantes Matriculados</h3>
+<h3> Número de matrículas por estado</h3>
 
 ```
-select sg_uf,count(1) from(
-	select distinct on(co_pessoa) co_pessoa,sg_uf
-	from academico.tb_matricula tm 
-	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao
-	join endereco.tb_uf te using(co_uf)
-	where st_matricula_ativa = True
-) as subquery
-group by sg_uf
-order by sg_uf;
-```
-
-<h3> Número de Estudantes no Programa </h3>
-
-```
-select sg_uf,count(distinct tep.co_pessoa) 
-from programa.tb_estudante_programa tep
-join (
-	select distinct on (co_pessoa) * 
-	from (
-		select distinct on (co_pessoa,co_serie_ano,st_matricula_ativa,st_matricula_prazo_programa) * 
-		from academico.tb_matricula 
-		where co_serie_ano between 25 and 38 
-		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
-	) as subquery) tm on tep.co_pessoa = tm.co_pessoa
-join institucional.tb_instituicao ti using(co_instituicao)
-join endereco.tb_uf te using(co_uf)
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf, count(1) from matriculas m
 group by sg_uf;
 ```
 
-<h3> Número de Estudantes Ativos no Programa </h3>
+<h3> Número de matrículas por estado</h3>
 
 ```
-select sg_uf,count(distinct tep.co_pessoa) 
-from programa.tb_estudante_programa tep 
-join (
-	select distinct on (co_pessoa) * 
-	from (
-		select * 
-		from academico.tb_matricula 
-		where co_serie_ano between 25 and 38 
-		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
-	) as subquery) 
-	tm on tep.co_pessoa = tm.co_pessoa
-join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao 
-join endereco.tb_uf tuf on ti.co_uf = tuf.co_uf
-where co_tipo_status_estudante_programa = 1
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf, count(1) from matriculas m
+where m.st_matricula_ativa=true
 group by sg_uf
-order by sg_uf;
 ```
 
-<h3> Número de Estudantes no programa Elegíveis sem pendência </h3>
+<h3> Número de estudantes únicos matriculados por estado</h3>
 
 ```
-select sg_uf,count(distinct tep.co_pessoa) 
-from programa.tb_estudante_programa tep
-join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-join (
-	select distinct on (co_pessoa) * 
-	from (
-		select * 
-		from academico.tb_matricula 
-		where co_serie_ano between 25 and 38 
-		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
-	) as subquery) 
-	tm on tep.co_pessoa = tm.co_pessoa
-join institucional.tb_instituicao ti using(co_instituicao)
-join endereco.tb_uf te using(co_uf)
-where 
-  co_tipo_status_estudante_programa = 1  
-  and 
-  ( 
-    tpar.nu_ano_mes_competencia IN 
-    ( 
-      SELECT max(tp2.nu_ano_mes_competencia) AS max 
-      FROM programa.tb_parcela tp2
-      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante)  
-    )  
-    and st_atual_parcela in (1, 2, 3, 20, 22, 4)
-   group by sg_uf
-   order by sg_uf;
-```
-
-<h3> Número de Estudantes no programa Elegíveis com pendência </h3>
-
-```
-select sg_uf,count(distinct tep.co_pessoa) 
-from programa.tb_estudante_programa tep
-join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-join (
-	select distinct on (co_pessoa) * 
-	from (
-		select * 
-		from academico.tb_matricula 
-		where co_serie_ano between 25 and 38 
-		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
-	) as subquery) 
-	tm on tep.co_pessoa = tm.co_pessoa
-join institucional.tb_instituicao ti using(co_instituicao)
-join endereco.tb_uf te using(co_uf)
-where 
-  co_tipo_status_estudante_programa = 1  
-  and 
-  ( 
-    tpar.nu_ano_mes_competencia IN 
-    ( 
-      SELECT max(tp2.nu_ano_mes_competencia) AS max 
-      FROM programa.tb_parcela tp2
-      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante)  
-    )  
-    and st_atual_parcela in (91, 488, 489, 1432, 152, 122)
-   group by sg_uf
-   order by sg_uf;
-```
-
-
-<h3> Número de Estudantes no programa com Elegibilidade Indefinida </h3>
-
-```
-select sg_uf,count(distinct tep.co_pessoa) 
-from programa.tb_estudante_programa tep
-join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-join (
-	select distinct on (co_pessoa) * 
-	from (
-		select * 
-		from academico.tb_matricula 
-		where co_serie_ano between 25 and 38 
-		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
-	) as subquery) 
-	tm on tep.co_pessoa = tm.co_pessoa
-join institucional.tb_instituicao ti using(co_instituicao)
-join endereco.tb_uf te using(co_uf)
-where   
-  co_tipo_status_estudante_programa = 1 
-  and 
-  (  
-    tpar.nu_ano_mes_competencia IN 
-    ( 
-      SELECT max(tp2.nu_ano_mes_competencia) AS max   
-      FROM programa.tb_parcela tp2   
-      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante) 
-    )
-    and st_atual_parcela in (11, 29, 40, 99, 490)
-   group by sg_uf
-   order by sg_uf;
-```
-
-<h3> Número de Estudantes no programa Inelegíveis por Óbito </h3>
-
-```
-select no_uf,count(distinct tep.co_pessoa)
-from programa.tb_estudante_programa tep
-join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-join (
-	select distinct on (co_pessoa) * 
-	from (
-		select * 
-		from academico.tb_matricula 
-		where co_serie_ano between 25 and 38 
-		order by st_matricula_ativa desc, st_matricula_prazo_programa desc, co_serie_ano
-	) as subquery) 
-	tm on tep.co_pessoa = tm.co_pessoa
-join institucional.tb_instituicao ti using(co_instituicao)
-join endereco.tb_uf te using(co_uf)
-where   
-  co_tipo_status_estudante_programa = 1 
-  and 
-  (  
-    tpar.nu_ano_mes_competencia IN 
-    ( 
-      SELECT max(tp2.nu_ano_mes_competencia) AS max   
-      FROM programa.tb_parcela tp2   
-      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante) 
-    )
-    and st_atual_parcela = 12 
-  group by no_uf;
-
-```
-
-<h3> Estudantes no programa Inelegíveis </h3>
-
-```
-select sg_uf, count(1) from (
-	select distinct on (tep.co_pessoa) tep.co_pessoa,sg_uf
-	from programa.tb_estudante_programa tep
-	join academico.tb_matricula tm on (tep.co_pessoa = tm.co_pessoa)
-	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao 
-	join endereco.tb_uf tuf on ti.co_uf = tuf.co_uf
-	where co_tipo_status_estudante_programa <> 1
-) as suquery
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf, count(distinct co_pessoa) from matriculas m
 group by sg_uf
-order by sg_uf;
 ```
 
-<h3> Estudantes fora do programa inelegíveis </h3>
+<h3> Número de estudantes únicos com matrícula ativa por estado</h3>
 
 ```
-select sg_uf, count(1) from (
-	select distinct on (tnep.co_pessoa) tnep.co_pessoa, sg_uf
-	from programa.tb_estudante_nao_elegivel_programa tnep
-	join academico.tb_matricula tm on (tnep.co_pessoa = tm.co_pessoa)
-	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao 
-	join endereco.tb_uf tuf on ti.co_uf = tuf.co_uf
-	left join programa.tb_estudante_programa tep on tep.co_pessoa = tnep.co_pessoa 
-	where
-	  co_estudante_programa is null  
-	  and co_tipo_motivo_inelegibilidade in (1, 2, 3, 4, 8, 9)  
-	  and tnep.co_pessoa not in 
-	    (
-	      select distinct tnep.co_pessoa 
-	      from programa.tb_estudante_nao_elegivel_programa tnep 
-	      left join programa.tb_estudante_programa tep using(co_pessoa)    
-	      where 
-	        co_estudante_programa is null 
-	        and tnep.dt_avaliacao_elegibilidade = (
-	           select max(dt_avaliacao_elegibilidade) 
-	           from programa.tb_estudante_nao_elegivel_programa tenep2 
-	           where tnep.co_estudante_nao_elegivel_programa = tenep2.co_estudante_nao_elegivel_programa)
-	        and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) 
-	    )
-) as subquery
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf, count(distinct co_pessoa) from matriculas m
+where m.st_matricula_ativa=true
 group by sg_uf
-order by sg_uf;
-``` 
+```
 
-<h3> Estudantes fora do programa com elegibilidade indefinida</h3>
+<h3> Número de estudantes elegíveis </h3>
 
 ```
-select sg_uf, count(1) from (
-	select distinct on (tnep.co_pessoa) tnep.co_pessoa, sg_uf
-	from programa.tb_estudante_nao_elegivel_programa tnep 
-	join academico.tb_matricula tm on (tnep.co_pessoa = tm.co_pessoa)
-	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao 
-	join endereco.tb_uf tuf on ti.co_uf = tuf.co_uf
-	left join programa.tb_estudante_programa tep on tep.co_pessoa = tnep.co_pessoa 
-	where 
-	 co_estudante_programa is null
-	 and tnep.dt_avaliacao_elegibilidade = (
-	   select max(dt_avaliacao_elegibilidade) 
-	   from programa.tb_estudante_nao_elegivel_programa tenep2 
-	   where tnep.co_estudante_nao_elegivel_programa = tenep2.co_estudante_nao_elegivel_programa)
-	 and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10)
-) as subquery
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf, count(distinct co_pessoa) from matriculas m
+where m.status = 'elegível'
 group by sg_uf
-order by sg_uf;
 ```
 
-<h3> Estudantes por motivo de inelegibilidade Etapa Ensino não contemplada </h3>
+<h3> Número de estudantes não elegíveis </h3>
 
 ```
-select sg_uf, count(1) 
-from programa.tb_estudante_nao_elegivel_programa tnep
-left join programa.tb_estudante_programa tep using(co_pessoa)
-join (
-		select distinct on (co_pessoa) * from academico.tb_matricula 
-		where co_serie_ano not between 25 and 38
-	)tm on tnep.co_pessoa = tm.co_pessoa
-join institucional.tb_instituicao ti on ti.co_instituicao = tm.co_instituicao
-join endereco.tb_uf te using(co_uf)
-where co_estudante_programa is null
-and co_tipo_motivo_inelegibilidade = 2
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf, count(distinct co_pessoa) from matriculas m
+where m.status = 'não elegível'
 group by sg_uf
-order by sg_uf;
 ```
 
-<h3> Estudantes por motivo de inelegibilidade idade </h3>
+<h3> Número de estudantes com elegibilidade indefinida</h3>
 
 ```
-select sg_uf, count(1) from(
-	select distinct on(tenep.co_pessoa) tenep.co_pessoa,sg_uf
-	from programa.tb_estudante_nao_elegivel_programa tenep
-	left join programa.tb_estudante_programa tep using(co_pessoa)
-	join (
-		select * 
-		from academico.tb_matricula 
-		order by co_pessoa,co_serie_ano
-		) tm on tenep.co_pessoa = tm.co_pessoa
-	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao 
-	join endereco.tb_uf tuf on ti.co_uf = tuf.co_uf
-	where co_estudante_programa is null
-	and co_tipo_motivo_inelegibilidade = 1
-) as subquery
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf, count(distinct co_pessoa) from matriculas m
+where m.status = 'elegibilidade indefinida'
 group by sg_uf
-order by sg_uf;
+```
+
+<h3> Número de estudantes elegíveis com pendência </h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf, count(distinct co_pessoa) from matriculas m
+where m.status = 'elegível com pendência'
+group by sg_uf
 ```
 
