@@ -200,3 +200,21 @@ where m.status = 'elegível com pendência'
 group by sg_uf
 ```
 
+<h3> Número de estudantes por motivo de inelegibilidade </h3>
+
+```
+with 
+estudantes_nao_elegiveis as(
+	...
+),
+parcelas as (
+	...	
+),
+matriculas as (
+	...
+)
+select sg_uf, count(distinct co_pessoa) from matriculas m
+where m.status = 'não elegível' and co_tipo_motivo_inelegibilidade = 1
+group by sg_uf
+```
+
