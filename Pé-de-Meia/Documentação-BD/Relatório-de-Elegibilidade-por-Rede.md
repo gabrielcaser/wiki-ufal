@@ -47,7 +47,15 @@ matriculas as (
 		end as status,
 		co_tipo_status_estudante_programa,
 		co_tipo_motivo_inelegibilidade,
-		dt_avaliacao_elegibilidade
+		dt_avaliacao_elegibilidade,
+		case 
+			when tep.co_estudante_programa is not null and co_serie_ano between 25 and 38 and st_matricula_prazo_programa = true and (co_tipo_justificativa_desmatricula is null or co_tipo_justificativa_desmatricula <> 1) then true
+			else false
+		end as st_matricula_elegivel,
+		case
+			when (co_tipo_justificativa_desmatricula is null or co_tipo_justificativa_desmatricula <> 1) then true
+			else  false
+		end as st_matricula_valida
 	from academico.tb_matricula tm
 	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao 
 	join institucional.tb_unidade_ensino tue on tm.co_instituicao = tue.co_instituicao  
