@@ -241,14 +241,18 @@ parcelas as (
 matriculas as (
 	...
 )
-select * from (
-	consulta
-) as m 
-indices as(
-	select unnest(array[indices]) as no_indice,
-	generate_series(1,len(indices)) as ordem
+,
+indices as (
+	select unnest(array[1,2,3,14,15,16,17,18,19,20,21,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,43,45,62,67,69,70,71,74]) as co_serie_ano,
+	generate_series(1,37) as ordem
 )
-select * from indices 
+select * from indices
+left join (
+	select co_serie_ano,count(1) from matriculas
+	where st_matricula_elegivel 
+	group by co_serie_ano
+) as subquery using(co_serie_ano)
+order by ordem
 ```
 
 
