@@ -7,6 +7,7 @@ with
 estudantes_nao_elegiveis as(
 	select distinct on(co_pessoa)
 		co_pessoa,
+		co_estudante_nao_elegivel_programa,
 		co_tipo_motivo_inelegibilidade,
 		dt_avaliacao_elegibilidade,
 		case 
@@ -35,27 +36,29 @@ matriculas as (
 		tmun.co_municipio,
 		tmun.no_municipio,
 		tuf.sg_uf,
+		tuf.co_uf,
 		case 
-			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (1, 2, 3, 20, 22, 4) then 'elegível'
-			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (91, 488, 489, 1432, 152, 122) then 'elegível com pendência'
-			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (11, 29, 40, 99, 490) then 'elegibilidade indefinida'
-			when co_tipo_status_estudante_programa is not null and st_atual_parcela = 12 then 'não elegível'
-			when co_tipo_status_estudante_programa <> 1 then 'não elegível'
-			when tep.co_estudante_programa is null and co_tipo_motivo_inelegibilidade in (1, 2, 3, 4, 8, 9) then 'não elegível'
-			when tep.co_estudante_programa is null and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) then 'elegibilidade indefinida'
-			else ''
+			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (1, 2, 3, 20, 22, 4) then 1 --'elegível'
+			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (91, 488, 489, 1432, 152, 122) then 3--'elegível com pendência'
+			when co_tipo_status_estudante_programa = 1 and st_atual_parcela in (11, 29, 40, 99, 490) then 4--'elegibilidade indefinida'
+			when co_tipo_status_estudante_programa is not null and st_atual_parcela = 12 then 2 --'não elegível'
+			when co_tipo_status_estudante_programa <> 1 then 2 --'não elegível'
+			when tep.co_estudante_programa is null and co_tipo_motivo_inelegibilidade in (1, 2, 3, 4, 8, 9) then 2--'não elegível'
+			when tep.co_estudante_programa is null and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) then 4--'elegibilidade indefinida'
+			when tep.co_estudante_programa is null and co_estudante_nao_elegivel_programa is null then 5
+			else 0
 		end as status,
 		co_tipo_status_estudante_programa,
 		co_tipo_motivo_inelegibilidade,
 		dt_avaliacao_elegibilidade,
 		case 
-			when tep.co_estudante_programa is not null and co_serie_ano between 25 and 38 and st_matricula_prazo_programa = true and (co_tipo_justificativa_desmatricula is null or co_tipo_justificativa_desmatricula <> 1) then true
+			when tep.co_estudante_programa is not null and co_serie_ano between 25 and 38 and st_matricula_prazo_programa = true and st_matricula_ativa = true and (co_tipo_justificativa_desmatricula is null or co_tipo_justificativa_desmatricula <> 1) then true
 			else false
 		end as st_matricula_elegivel,
 		case
 			when (co_tipo_justificativa_desmatricula is null or co_tipo_justificativa_desmatricula <> 1) then true
 			else  false
-		end as st_matricula_valida
+		end as st_matricula_valida -- matricula que nao foi cancelada por motivo 1
 	from academico.tb_matricula tm
 	join institucional.tb_instituicao ti on tm.co_instituicao = ti.co_instituicao 
 	join institucional.tb_unidade_ensino tue on tm.co_instituicao = tue.co_instituicao  
@@ -65,6 +68,7 @@ matriculas as (
 	left join programa.tb_estudante_programa tep on tm.co_pessoa = tep.co_pessoa
 	left join estudantes_nao_elegiveis tenep on tm.co_pessoa = tenep.co_pessoa
 	left join parcelas p on tep.co_estudante_programa = p.co_estudante_programa
+	order by co_pessoa,status
 )
 ```
 
