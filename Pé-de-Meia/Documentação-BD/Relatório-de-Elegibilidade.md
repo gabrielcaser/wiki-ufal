@@ -244,8 +244,11 @@ matriculas as (
 select * from (
 	consulta
 ) as m 
-right join unnest(array[codigos das entidades])
-as val(id) using(id)
+indices as(
+	select unnest(array[indices]) as no_indice,
+	generate_series(1,len(indices)) as ordem
+)
+select * from indices 
 ```
 
 
