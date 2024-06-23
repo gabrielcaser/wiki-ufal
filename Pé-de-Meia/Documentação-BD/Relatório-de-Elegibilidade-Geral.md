@@ -53,6 +53,9 @@ situacao_bancaria as (
 		tm.co_instituicao,
 		ti.no_instituicao,
 		tfmm.co_frequencia_mensal_matricula,
+		qt_horas_letivas_ofertadas_periodo,
+		qt_horas_letivas_presentes_periodo,
+		(100*(qt_horas_letivas_presentes_periodo/NULLIF(tfmm.qt_horas_letivas_ofertadas_periodo, 0))) as pc_frequencia,
 		tfmm.nu_ano_mes_referencia,
 		tue.co_rede as co_rede,
 		tue.nu_inep,
@@ -113,9 +116,20 @@ where st_matricula_valida = True;
 ```
 
 <h3> Número de Estudantes com Matrículas Válidas </h3>
+
 ```
 select count(distinct co_pessoa) from programa.vw_matricula_programa vmp 
 where st_matricula_valida = True;
+```
+
+<h3> Número de Estudantes com n Matrículas Válidas </h3>
+
+```
+select count(1) from (
+	select co_pessoa, count(distinct co_matricula) from programa.vw_matricula_programa vmp 
+	where st_matricula_valida = true group by co_pessoa 
+	having count(distinct co_matricula) = 1
+)as subquery;
 ```
 
 <h3>Número de Estudantes sem Matrícula</h3>
@@ -127,7 +141,8 @@ where co_matricula is null;
 ```
 
 
-<h3> Número de Estudantes com Matrícula Válida </h3>
+
+
 
 
 
