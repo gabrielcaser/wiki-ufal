@@ -141,25 +141,28 @@ where co_matricula is null;
 ```
 
 
-
-
-
-
-
-
-<h3>Número de estudantes no programa </h3>
-
-```
-select count(1) from programa.tb_estudante_programa;
-```
-
 <h3>Número de estudantes ativos no programa</h3>
 
 ```
 select count(distinct co_pessoa) 
-from programa.tb_estudante_programa tep 
-where co_tipo_status_estudante_programa = 1;
+from programa.vw_matricula_programa vmp where co_tipo_status_estudante_programa = 1;
 ```
+
+<h3>Número de matrículas válidas de estudantes ativos no programa</h3>
+
+```
+select count(distinct co_matricula) 
+from programa.vw_matricula_programa vmp 
+where co_tipo_status_estudante_programa = 1
+and st_matricula_valida;
+```
+
+<!--
+
+
+
+
+
 
 <h3>Número de estudantes inativos no programa</h3>
 
@@ -292,4 +295,4 @@ where
         and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) 
     );
 ```
-
+-->
