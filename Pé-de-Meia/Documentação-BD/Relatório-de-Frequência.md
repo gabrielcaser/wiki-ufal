@@ -1,3 +1,40 @@
+<h3> Número de Frequências Registradas </h3>
+
+```
+select count(co_frequencia_mensal_matricula) 
+from programa.vw_matricula_programa vmp;
+```
+
+<h3> Número de Frequências Registradas de Matrículas Válidas</h3>
+
+```
+select count(co_frequencia_mensal_matricula) 
+from programa.vw_matricula_programa vmp
+where st_matricula_valida = true;
+```
+
+<h3> Número de Frequências Registradas de Matrículas Válidas por Mês de Referência</h3>
+
+```
+select nu_ano_mes_referencia, count(co_frequencia_mensal_matricula) 
+from programa.vw_matricula_programa vmp 
+where st_matricula_valida = true
+group by nu_ano_mes_referencia;
+```
+
+<h3> Número de Frequências Registradas de Matrículas Válidas com Frequência acima de 80%</h3>
+
+```
+select nu_ano_mes_referencia, count(co_frequencia_mensal_matricula) 
+from programa.vw_matricula_programa vmp 
+where st_matricula_valida = true
+and pc_frequencia >= 80
+group by nu_ano_mes_referencia;
+````
+
+
+
+<!--
 ```
 with
 frequencias as (
@@ -49,3 +86,4 @@ left join (
 )  as subquery using (co_rede)
 order by ordem
 ```
+-->
