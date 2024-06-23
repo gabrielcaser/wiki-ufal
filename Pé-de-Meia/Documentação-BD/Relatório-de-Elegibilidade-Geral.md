@@ -166,6 +166,7 @@ select count(1) from (
         group by co_pessoa 
 	having count(distinct co_matricula) = 1
 )as subquery;
+```
 
 <h3>Número de Estudantes no Programa Elegíveis Ativos e sem Pendência </h3>
 
