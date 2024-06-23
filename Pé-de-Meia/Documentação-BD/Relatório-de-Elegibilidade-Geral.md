@@ -193,3 +193,9 @@ where st_elegibilidade = 3;
 ```
 
 <h3>Número de Estudantes com Inelegíveis</h3>
+
+```
+select count(distinct co_pessoa) 
+from programa.vw_matricula_programa
+where st_elegibilidade = 2;
+```
