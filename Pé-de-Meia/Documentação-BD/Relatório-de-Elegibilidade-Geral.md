@@ -148,7 +148,7 @@ select count(distinct co_pessoa)
 from programa.vw_matricula_programa vmp where co_tipo_status_estudante_programa = 1;
 ```
 
-<h3>Número de matrículas válidas de estudantes ativos no programa</h3>
+<h3>Número de Matrículas Válidas de Estudantes Elegíveis Ativos no Programa</h3>
 
 ```
 select count(distinct co_matricula) 
@@ -157,142 +157,38 @@ where co_tipo_status_estudante_programa = 1
 and st_matricula_valida;
 ```
 
-<!--
+<h3> Número de Estudantes Ativos no Programa com n Matrículas Válidas </h3>
 
+```
+select count(1) from (
+	select co_pessoa, count(distinct co_matricula) from programa.vw_matricula_programa vmp 
+	where  co_tipo_status_estudante_programa = 1 and st_matricula_valida = true 
+        group by co_pessoa 
+	having count(distinct co_matricula) = 1
+)as subquery;
 
-
-
-
-
-<h3>Número de estudantes inativos no programa</h3>
+<h3>Número de Estudantes no Programa Elegíveis Ativos e sem Pendência </h3>
 
 ```
 select count(distinct co_pessoa) 
-from programa.tb_estudante_programa tep 
-where co_tipo_status_estudante_programa <> 1;
+from programa.mv_matricula_programa
+where st_elegibilidade = 1;
 ```
 
-<h3>Número de estudantes no programa elegíveis </h3>
-
-```
-select count(distinct co_pessoa) 
-from programa.tb_estudante_programa tep
-join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-where 
-  co_tipo_status_estudante_programa = 1  
-  and 
-  ( 
-    tpar.nu_ano_mes_competencia IN 
-    ( 
-      SELECT max(tp2.nu_ano_mes_competencia) AS max 
-      FROM programa.tb_parcela tp2
-      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante)  
-    )  
-    and st_atual_parcela in (1, 2, 3, 20, 22, 4);
-```
-
-<h3>Número de estudantes no programa elegíveis com pendência</h3>
+<h3>Número de Estudantes no Programa Elegíveis Ativos e com Pendência</h3>
 
 ```
 select count(distinct co_pessoa) 
-from programa.tb_estudante_programa tep
-join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-where   
-  co_tipo_status_estudante_programa = 1  
-  and 
-  (  
-    tpar.nu_ano_mes_competencia IN 
-    ( 
-      SELECT max(tp2.nu_ano_mes_competencia) AS max   
-      FROM programa.tb_parcela tp2   
-      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante) 
-    )  
-    and st_atual_parcela in (91, 488, 489, 1432, 152, 122);
+from programa.mv_matricula_programa
+where st_elegibilidade = 3;
 ```
 
-<h3>Número de estudantes no programa com elegibilidade indefinida </h3>
-
-```
-select count(distinct co_pessoa)
-from programa.tb_estudante_programa tep
-join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-where   
-  co_tipo_status_estudante_programa = 1  
-  and 
-  (  
-    tpar.nu_ano_mes_competencia IN 
-    ( 
-      SELECT max(tp2.nu_ano_mes_competencia) AS max   
-      FROM programa.tb_parcela tp2   
-      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante) 
-    )
-    and st_atual_parcela in (11, 29, 40, 99, 490);
-```
-
-<h3> Número de estudantes no programa inelegíveis por óbito identificado pela Caixa </h3>
-
-```
-select count(distinct co_pessoa)
-from programa.tb_estudante_programa tep
-join programa.tb_parcela tpar ON tep.co_estudante_programa = tpar.co_estudante_programa
-where   
-  co_tipo_status_estudante_programa = 1  
-  and 
-  (  
-    tpar.nu_ano_mes_competencia IN 
-    ( 
-      SELECT max(tp2.nu_ano_mes_competencia) AS max   
-      FROM programa.tb_parcela tp2   
-      WHERE tpar.nu_cpf_estudante = tp2.nu_cpf_estudante) 
-    )
-    and st_atual_parcela =12 ;
-```
-
-<h3> Número de estudantes fora do programa </h3>
+<h3>Número de Estudantes com Elegibilidade Indefinida</h3>
 
 ```
 select count(distinct co_pessoa) 
-from programa.tb_estudante_nao_elegivel_programa tenep 
-left join programa.tb_estudante_programa tep using(co_pessoa) 
-where co_estudante_programa is null;
+from programa.mv_matricula_programa
+where st_elegibilidade = 3;
 ```
 
-<h3> Estudantes fora do programa com elegibilidade indefinida </h3>
-
-```
-select count(distinct co_pessoa) 
-from programa.tb_estudante_nao_elegivel_programa tnep 
-left join programa.tb_estudante_programa tep using(co_pessoa) 
-where 
- co_estudante_programa is null
- and tnep.dt_avaliacao_elegibilidade = (
-   select max(dt_avaliacao_elegibilidade) 
-   from programa.tb_estudante_nao_elegivel_programa tenep2 
-   where tnep.co_estudante_nao_elegivel_programa = tenep2.co_estudante_nao_elegivel_programa)
- and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10);
-```
-
-<h3>Estudantes Fora do Programa Não Elegíveis</h3>
-
-```
-select count(distinct co_pessoa) 
-from programa.tb_estudante_nao_elegivel_programa tnep
-left join programa.tb_estudante_programa tep using(co_pessoa) 
-where
-  co_estudante_programa is null  
-  and co_tipo_motivo_inelegibilidade in (1, 2, 3, 4, 8, 9)  
-  and co_pessoa not in 
-    (
-      select distinct co_pessoa 
-      from programa.tb_estudante_nao_elegivel_programa tnep 
-      left join programa.tb_estudante_programa tep using(co_pessoa)    
-      where 
-        co_estudante_programa is null 
-        and tnep.dt_avaliacao_elegibilidade = (
-           select max(dt_avaliacao_elegibilidade) 
-           from programa.tb_estudante_nao_elegivel_programa tenep2 
-           where tnep.co_estudante_nao_elegivel_programa = tenep2.co_estudante_nao_elegivel_programa)
-        and co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) 
-    );
-```
--->
+<h3>Número de Estudantes com Inelegíveis</h3>
