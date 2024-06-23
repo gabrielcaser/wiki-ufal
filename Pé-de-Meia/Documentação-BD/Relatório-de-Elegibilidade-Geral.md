@@ -89,28 +89,48 @@ situacao_bancaria as (
 	left join estudantes_nao_elegiveis tenep on tm.co_pessoa = tenep.co_pessoa
 	left join situacao_bancaria p on tep.co_estudante_programa = p.co_estudante_programa
 	left join academico.tb_frequencia_mensal_matricula tfmm on tm.co_matricula = tfmm.co_matricula
-	order by co_pessoa,st_elegibilidade;```
+	order by co_pessoa,st_elegibilidade;
+```
+<h3> Número de Matrículas </h3>
 
-<h2>Número de estudantes</h2>
+```
+select count(distinct co_matricula) from programa.vw_matricula_programa vmp;
+```
+
+<h3>Número de Estudantes</h3>
 
 ``` 
-select count(co_pessoa) from pessoa.tb_estudante; 
+select count(distinct co_pessoa) from programa.vw_matricula_programa vmp;
 ```
 
-<h3>Número de estudantes com matrícula</h3>
+<h3> Número de Matrículas Válidas </h3>
+
+<p> matrículas não canceladas por informação incorreta (co_tipo_justificativa_desmatricula = 1) </p>
 
 ```
-select count(distinct co_pessoa) 
-from pessoa.tb_estudante 
-join academico.tb_matricula using(co_pessoa);
+select count(distinct co_matricula) from programa.vw_matricula_programa vmp 
+where st_matricula_valida = True;
 ```
-<h3>Número de estudantes sem matrícula</h3>
+
+<h3> Número de Estudantes com Matrículas Válidas </h3>
+```
+select count(distinct co_pessoa) from programa.vw_matricula_programa vmp 
+where st_matricula_valida = True;
+```
+
+<h3>Número de Estudantes sem Matrícula</h3>
 
 ```
 select count(distinct co_pessoa) 
 from pessoa.tb_estudante left join academico.tb_matricula using(co_pessoa) 
 where co_matricula is null;
 ```
+
+
+<h3> Número de Estudantes com Matrícula Válida </h3>
+
+
+
 
 <h3>Número de estudantes no programa </h3>
 
