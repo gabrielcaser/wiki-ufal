@@ -2,8 +2,7 @@
 
 <h3>Árvore de Elegibilidade</h3>
 
-![arvore_elegibilidade](uploads/edca0dab41ea205898b545f9ed12decb/arvore_elegibilidade.png)
-
+![elegibilidade](uploads/afcba92e8dcac1290577fa7cdaa01d06/elegibilidade.png)
 
 <h2>Número de estudantes</h2>
 
