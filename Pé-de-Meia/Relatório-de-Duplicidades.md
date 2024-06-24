@@ -12,7 +12,7 @@ group by sg_uf
 order by sg_uf
 ```
 
-<h3> quantidade de estudatnes duplicados por rede</h3>
+<h3> Número de estudantes duplicados por rede</h3>
 
 ```
 with 
