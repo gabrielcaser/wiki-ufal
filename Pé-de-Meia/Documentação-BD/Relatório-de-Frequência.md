@@ -32,7 +32,16 @@ and pc_frequencia >= 80
 group by nu_ano_mes_referencia;
 ````
 
+<h3> Número de Frequências Registradas de Estudantes Elegíveis com Matrículas Válidas com Frequência acima de 80%</h3>
 
+```
+select nu_ano_mes_referencia, count(co_frequencia_mensal_matricula) 
+from programa.vw_matricula_programa vmp 
+where st_matricula_valida = true
+and st_elegibilidade = 1
+and pc_frequencia >= 80
+group by nu_ano_mes_referencia;
+````
 
 <!--
 ```
