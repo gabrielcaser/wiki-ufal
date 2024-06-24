@@ -12,6 +12,27 @@ group by sg_uf
 order by sg_uf
 ```
 
+<h3> Número de estudantes duplicados por UF com apenas uma matrícula elegível </h3>
+```
+with 
+duplicados as (
+	select co_pessoa,count(distinct co_matricula) from programa.vw_matricula_programa vmp 
+	where st_matricula_valida 
+	group by co_pessoa
+	having count(distinct co_matricula)>1
+)
+select sg_uf, count(co_pessoa) from (
+	select vmp.co_pessoa,sg_uf,count(distinct co_matricula)
+	from programa.vw_matricula_programa vmp
+	join duplicados d on vmp.co_pessoa = d.co_pessoa
+	where st_matricula_valida and st_elegibilidade = 1 and st_matricula_elegivel
+	group by vmp.co_pessoa,sg_uf
+	having count(distinct co_matricula) = 1
+) as subquery
+group by sg_uf
+order by sg_uf
+```
+
 <h3> Número de estudantes duplicados por rede</h3>
 
 ```
