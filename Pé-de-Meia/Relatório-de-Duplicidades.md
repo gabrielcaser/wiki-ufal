@@ -4,7 +4,7 @@
 select sg_uf, count(co_pessoa) from (
 	select co_pessoa,sg_uf,count(distinct co_matricula)
 	from programa.vw_matricula_programa vmp
-	where st_matricula_valida --and st_elegibilidade = 1
+	where st_matricula_valida --and st_elegibilidade = 1 and st_matricula_elegivel = True
 	group by co_pessoa,sg_uf
 	having count(distinct co_matricula) > 1
 ) as subquery
@@ -25,7 +25,7 @@ left join (
 	select sg_uf,no_municipio,co_rede,no_rede, count(co_pessoa) from (
 		select co_pessoa,sg_uf,no_municipio,co_rede,no_rede,count(distinct co_matricula)
 		from programa.vw_matricula_programa vmp
-		where st_matricula_valida --and st_elegibilidade = 1
+		where st_matricula_valida --and st_elegibilidade = 1 and st_matricula_elegivel = True
 		group by co_pessoa,sg_uf,no_municipio,co_rede,no_rede
 		having count(distinct co_matricula) > 1
 	)as subquery
