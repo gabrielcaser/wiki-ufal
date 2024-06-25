@@ -48,6 +48,7 @@ LEFT JOIN institucional.tb_instituicao as r on(ue.co_rede = r.co_instituicao)
 LEFT JOIN endereco.tb_uf uf on(i.co_uf = uf.co_uf)
 LEFT JOIN endereco.tb_municipio m on(i.co_municipio = m.co_municipio)
 WHERE ue.co_rede = 25;
+```
 
 <h3> Número de escolas de uma rede </h3>
 
@@ -78,7 +79,6 @@ INNER JOIN pessoa.tb_pessoa USING(co_pessoa)
 INNER JOIN institucional.tb_instituicao USING(co_instituicao) 
 INNER JOIN endereco.tb_uf USING(co_uf) 
 LEFT JOIN endereco.tb_municipio using (co_municipio) where co_instituicao = 223299;
-
 ```
 
 <h3> Alunos de uma Rede </h3>
