@@ -4,9 +4,15 @@
 
 ```
 SELECT 
-  i.co_instituicao,i.no_instituicao,m.co_municipio,m.no_municipio,u.co_uf,u.no_uf 
+  i.co_instituicao,
+  i.no_instituicao,
+  m.co_municipio,
+  m.no_municipio,
+  u.co_uf,
+  u.no_uf 
 FROM
-  institucional.tb_instituicao i join endereco.tb_municipio m on(i.co_municipio = m.co_municipio) 
+  institucional.tb_instituicao i 
+INNER JOIN endereco.tb_municipio m on(i.co_municipio = m.co_municipio) 
 INNER JOIN endereco.tb_uf u on(i.co_uf = u.co_uf) 
 WHERE co_tipo_instituicao = 2 and co_dependencia_administrativa = 4 and no_municipio = 'Paratinga' and sg_uf = 'BA';
 ```
@@ -42,6 +48,52 @@ LEFT JOIN institucional.tb_instituicao as r on(ue.co_rede = r.co_instituicao)
 LEFT JOIN endereco.tb_uf uf on(i.co_uf = uf.co_uf)
 LEFT JOIN endereco.tb_municipio m on(i.co_municipio = m.co_municipio)
 WHERE ue.co_rede = 25;
+
+<h3> Número de escolas de uma rede </h3>
+
+SELECT 
+    count(1)
+FROM institucional.tb_instituicao i
+INNER JOIN institucional.tb_unidade_ensino ue on (i.co_instituicao = ue.co_instituicao)
+INNER JOIN institucional.tb_instituicao as r on(ue.co_rede = r.co_instituicao) 
+WHERE ue.co_rede = 25;
+
+<h3> Número de escolas de uma rede </h3>
+
+```
+SELECT count(1) 
+FROM academico.tb_matricula m
+INNER JOIN institucional.tb_unidade_ensino ue on m.co_instituicao = ue.co_instituicao
+INNER JOIN institucional.tb_instituicao i on (ue.co_rede = i.co_instituicao)
+where ue.co_rede = 223265;
+```
+
+<h3> Gestores de uma Rede <h3>
+
+```
+SELECT 
+  co_pessoa, no_pessoa,nu_cpf, no_funcao_keycloak as funcao, co_instituicao,  no_instituicao, no_municipio, no_uf 
+FROM funcao.tb_profissional_educacao_funcao 
+INNER JOIN pessoa.tb_pessoa USING(co_pessoa) 
+INNER JOIN institucional.tb_instituicao USING(co_instituicao) 
+INNER JOIN endereco.tb_uf USING(co_uf) 
+LEFT JOIN endereco.tb_municipio using (co_municipio) where co_instituicao = 223299;
+
+```
+
+<h3> Alunos de uma Rede </h3>
+
+```
+SELECT p.co_pessoa,p.no_pessoa,p.nu_cpf,c.nu_nis,c.nu_rg, e.no_logradouro,e.co_municipio,e.co_uf
+FROM academico.tb_matricula m
+INNER JOIN pessoa.tb_pessoa p on(m.co_pessoa = p.co_pessoa)
+LEFT JOIN pessoa.tb_complemento_cadastro c on(p.co_pessoa = c.co_pessoa)
+LEFT JOIN endereco.tb_endereco e on (p.co_endereco = e.co_endereco)
+INNER JOIN institucional.tb_unidade_ensino ue on m.co_instituicao = ue.co_instituicao
+INNER JOIN institucional.tb_instituicao i on (ue.co_rede = i.co_instituicao)
+WHERE ue.co_rede = 21 LIMIT 100;
+```
+
 ```
 <h1> Matrículas </h1>
 
