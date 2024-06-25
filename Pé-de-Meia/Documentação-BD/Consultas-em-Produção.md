@@ -43,6 +43,7 @@ LEFT JOIN endereco.tb_uf uf on(i.co_uf = uf.co_uf)
 LEFT JOIN endereco.tb_municipio m on(i.co_municipio = m.co_municipio)
 WHERE ue.co_rede = 25;
 ```
+<h1> Matrículas </h1>
 
 <h3> Número de Matrículas Ativas </h3>
 
@@ -71,6 +72,7 @@ join institucional.tb_instituicao ti using(co_instituicao)
 where co_pessoa = 4819394
 order by co_pessoa,co_serie_ano;
 ```
+<h1> Elegibilidade </h1>
 
 <h3> Consutar Elegibilidade de aluno por CPF </h3>
 
@@ -167,4 +169,24 @@ where
 			and st_matricula_prazo_programa = true
 		)
 	and st_matricula_ativa = true and co_serie_ano between 25 and 38 and st_matricula_prazo_programa = true;
+```
+
+<h3> Match entre pessoa SGP e MDS </h3>
+
+```
+select 
+	tp.co_pessoa,tp.no_pessoa,tp.nu_cpf,tcc.nu_nis,tp.dt_nascimento,
+	tpbf.no_pessoa,tpbf.nu_cpf_pessoa,tpbf.nu_nis_pessoa,tpbf.dt_nasc_pessoa
+from pessoa.tb_pessoa tp
+left join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa=tcc.co_pessoa
+join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
+
+union 
+
+select 
+	tp.co_pessoa,tp.no_pessoa,tp.nu_cpf,tcc.nu_nis,tp.dt_nascimento,
+	tpbf.no_pessoa,tpbf.nu_cpf_pessoa,tpbf.nu_nis_pessoa,tpbf.dt_nasc_pessoa
+from pessoa.tb_pessoa tp
+left join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa=tcc.co_pessoa
+join programa.tb_pessoa_pbf tpbf on tcc.nu_nis = tpbf.nu_nis_pessoa;
 ```
