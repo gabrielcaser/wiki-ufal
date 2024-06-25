@@ -94,7 +94,6 @@ INNER JOIN institucional.tb_instituicao i on (ue.co_rede = i.co_instituicao)
 WHERE ue.co_rede = 21 LIMIT 100;
 ```
 
-```
 <h1> Matrículas </h1>
 
 <h3> Número de Matrículas Ativas </h3>
