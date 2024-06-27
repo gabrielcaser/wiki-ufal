@@ -152,6 +152,7 @@ select
 			and st_matricula_prazo_programa = true
 			and lower(split_part(tp.no_pessoa, ' ',1)) = lower(split_part(tpbf.no_pessoa,' ',1))
 			and tp.nu_cpf = tpbf.nu_cpf_pessoa 
+                        and tcc.nu_nis = tpbf.nu_nis_pessoa
 			and tp.dt_nascimento = tpbf.dt_nasc_pessoa 
 			and tpbf.marc_pbf = 1
 			and tpbf.qt_membro_familia > 1
