@@ -150,7 +150,7 @@ select
 			and co_serie_ano between 25 and 38
 			and st_matricula_ativa = true
 			and st_matricula_prazo_programa = true
-			and translate(lower(split_part(tp.no_pessoa, ' ',1)),,'áéíóúâêîôûàèìòùäëïöüãõçý','aeiouaeiouaeiouaeiouaocy') = translate(lower(split_part(tpbf.no_pessoa,' ',1)),'áéíóúâêîôûàèìòùäëïöüãõçý','aeiouaeiouaeiouaeiouaocy') 
+			and translate(lower(split_part(tp.no_pessoa, ' ',1)),'áéíóúâêîôûàèìòùäëïöüãõçý','aeiouaeiouaeiouaeiouaocy') = translate(lower(split_part(tpbf.no_pessoa,' ',1)),'áéíóúâêîôûàèìòùäëïöüãõçý','aeiouaeiouaeiouaeiouaocy') 
 			and tp.nu_cpf = tpbf.nu_cpf_pessoa 
                         and tcc.nu_nis = tpbf.nu_nis_pessoa
 			and tp.dt_nascimento = tpbf.dt_nasc_pessoa 
