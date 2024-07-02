@@ -75,6 +75,7 @@ situacao_bancaria as (
 			when tep.co_estudante_programa is null and co_estudante_nao_elegivel_programa is null then 5 -- matrícula não avaliada
 			else 0
 		end as st_elegibilidade,
+                st_bancaria,
 		co_tipo_status_estudante_programa,
 		co_tipo_motivo_inelegibilidade,
 		dt_avaliacao_elegibilidade,
