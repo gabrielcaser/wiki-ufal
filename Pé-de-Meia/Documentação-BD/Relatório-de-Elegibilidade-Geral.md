@@ -291,3 +291,21 @@ left join (
 )as subquery using(co_uf)
 order by ordem;
 ```
+
+<h3> Número de Estudantes por Motivo de Inelegibilidade </h3>
+
+```
+with 
+indices as (
+	select unnest(array[12,27,13,16,29,23,53,32,52,21,31,50,51,15,25,26,22,41,33,24,11,14,43,42,28,35,17]) as co_uf,
+	generate_series(1,27) as ordem
+)
+select sg_uf, qtd from indices
+left join (
+	select sg_uf,co_uf, count(distinct co_pessoa) as qtd
+	from programa.mv_matricula_programa
+	where st_elegibilidade = 2 and co_tipo_motivo_inelegibilidade = 2
+	group by sg_uf,co_uf
+)as subquery using(co_uf)
+order by ordem;
+```
