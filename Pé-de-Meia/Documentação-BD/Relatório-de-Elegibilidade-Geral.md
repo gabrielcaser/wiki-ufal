@@ -32,7 +32,7 @@ situacao_bancaria as (
 		st_atual_parcela,
 		case 
 			when st_atual_parcela in (1, 2, 3, 20, 22, 4) then 'sem pendência'
-			when st_atual_parcela in (91, 488, 489, 1432, 152, 122) then 'com pendencia'
+			when st_atual_parcela in (91,123, 488, 489, 1432, 152, 122) then 'com pendencia'
 			when st_atual_parcela in (11, 29, 40, 99, 490) then 'indefinida'
 			when st_atual_parcela = 12 then 'óbito'
 		end as st_bancaria,
