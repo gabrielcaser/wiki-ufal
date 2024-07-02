@@ -189,7 +189,7 @@ where st_elegibilidade = 3;
 ```
 select count(distinct co_pessoa) 
 from programa.mv_matricula_programa
-where st_elegibilidade = 3;
+where st_elegibilidade = 4;
 ```
 
 <h3>Número de Estudantes com Inelegíveis</h3>
