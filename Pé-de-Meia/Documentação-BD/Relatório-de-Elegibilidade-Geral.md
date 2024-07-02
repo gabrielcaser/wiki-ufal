@@ -7,7 +7,7 @@
 <h1> View Matrícula Programa </h1>
 
 ```
-create view programa.vw_matricula_programa as 
+create materialized view programa.mv_matricula_programa as 
 with 
 estudantes_nao_elegiveis as(
 	select distinct on(co_pessoa)
@@ -97,13 +97,13 @@ situacao_bancaria as (
 <h3> Número de Matrículas </h3>
 
 ```
-select count(distinct co_matricula) from programa.vw_matricula_programa vmp;
+select count(distinct co_matricula) from programa.mv_matricula_programa vmp;
 ```
 
 <h3>Número de Estudantes</h3>
 
 ``` 
-select count(distinct co_pessoa) from programa.vw_matricula_programa vmp;
+select count(distinct co_pessoa) from programa.mv_matricula_programa vmp;
 ```
 
 <h3> Número de Matrículas Válidas </h3>
@@ -111,14 +111,14 @@ select count(distinct co_pessoa) from programa.vw_matricula_programa vmp;
 <p> matrículas não canceladas por informação incorreta (co_tipo_justificativa_desmatricula = 1) </p>
 
 ```
-select count(distinct co_matricula) from programa.vw_matricula_programa vmp 
+select count(distinct co_matricula) from programa.mv_matricula_programa vmp 
 where st_matricula_valida = True;
 ```
 
 <h3> Número de Estudantes com Matrículas Válidas </h3>
 
 ```
-select count(distinct co_pessoa) from programa.vw_matricula_programa vmp 
+select count(distinct co_pessoa) from programa.mv_matricula_programa vmp 
 where st_matricula_valida = True;
 ```
 
@@ -126,7 +126,7 @@ where st_matricula_valida = True;
 
 ```
 select count(1) from (
-	select co_pessoa, count(distinct co_matricula) from programa.vw_matricula_programa vmp 
+	select co_pessoa, count(distinct co_matricula) from programa.mv_matricula_programa vmp 
 	where st_matricula_valida = true group by co_pessoa 
 	having count(distinct co_matricula) = 1
 )as subquery;
@@ -145,14 +145,14 @@ where co_matricula is null;
 
 ```
 select count(distinct co_pessoa) 
-from programa.vw_matricula_programa vmp where co_tipo_status_estudante_programa = 1;
+from programa.mv_matricula_programa vmp where co_tipo_status_estudante_programa = 1;
 ```
 
 <h3>Número de Matrículas Válidas de Estudantes Elegíveis Ativos no Programa</h3>
 
 ```
 select count(distinct co_matricula) 
-from programa.vw_matricula_programa vmp 
+from programa.mv_matricula_programa vmp 
 where co_tipo_status_estudante_programa = 1
 and st_matricula_valida;
 ```
@@ -161,7 +161,7 @@ and st_matricula_valida;
 
 ```
 select count(1) from (
-	select co_pessoa, count(distinct co_matricula) from programa.vw_matricula_programa vmp 
+	select co_pessoa, count(distinct co_matricula) from programa.mv_matricula_programa vmp 
 	where  co_tipo_status_estudante_programa = 1 and st_matricula_valida = true 
         group by co_pessoa 
 	having count(distinct co_matricula) = 1
@@ -172,7 +172,7 @@ select count(1) from (
 
 ```
 select count(distinct co_pessoa) 
-from programa.vw_matricula_programa
+from programa.mv_matricula_programa
 where st_elegibilidade = 1;
 ```
 
@@ -180,7 +180,7 @@ where st_elegibilidade = 1;
 
 ```
 select count(distinct co_pessoa) 
-from programa.vw_matricula_programa
+from programa.mv_matricula_programa
 where st_elegibilidade = 3;
 ```
 
@@ -188,7 +188,7 @@ where st_elegibilidade = 3;
 
 ```
 select count(distinct co_pessoa) 
-from programa.vw_matricula_programa
+from programa.mv_matricula_programa
 where st_elegibilidade = 4;
 ```
 
@@ -196,6 +196,6 @@ where st_elegibilidade = 4;
 
 ```
 select count(distinct co_pessoa) 
-from programa.vw_matricula_programa
+from programa.mv_matricula_programa
 where st_elegibilidade = 2;
 ```
