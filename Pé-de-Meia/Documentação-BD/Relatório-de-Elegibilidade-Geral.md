@@ -172,7 +172,7 @@ select count(1) from (
 
 ```
 select count(distinct co_pessoa) 
-from programa.mv_matricula_programa
+from programa.vw_matricula_programa
 where st_elegibilidade = 1;
 ```
 
@@ -180,7 +180,7 @@ where st_elegibilidade = 1;
 
 ```
 select count(distinct co_pessoa) 
-from programa.mv_matricula_programa
+from programa.vw_matricula_programa
 where st_elegibilidade = 3;
 ```
 
@@ -188,7 +188,7 @@ where st_elegibilidade = 3;
 
 ```
 select count(distinct co_pessoa) 
-from programa.mv_matricula_programa
+from programa.vw_matricula_programa
 where st_elegibilidade = 4;
 ```
 
