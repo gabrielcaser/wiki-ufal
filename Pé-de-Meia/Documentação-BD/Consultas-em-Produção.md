@@ -128,42 +128,41 @@ order by co_pessoa,co_serie_ano;
 <h3> Consutar Elegibilidade de aluno por CPF </h3>
 
 ```
-select 
-	tp.co_pessoa,
-	tp.no_pessoa,
-	tp.nu_cpf,
-	nu_nis,
-	dt_nascimento,
-	tm.co_matricula,
-        tm.co_serie_ano,
-	tm.st_matricula_ativa,
-	tm.st_matricula_prazo_programa,
-	tpbf.no_pessoa,
-	tpbf.nu_cpf_pessoa,
-	tpbf.nu_nis_pessoa,
-	tpbf.dt_nasc_pessoa,
-	tpbf.marc_pbf,
-	tpbf.qt_membro_familia,
-	case
-		when 
-			tp.dt_nascimento between '1999-04-01' and '2010-03-31'
-			and co_serie_ano between 25 and 38
-			and st_matricula_ativa = true
-			and st_matricula_prazo_programa = true
-			and translate(lower(split_part(tp.no_pessoa, ' ',1)),'áéíóúâêîôûàèìòùäëïöüãõçý','aeiouaeiouaeiouaeiouaocy') = translate(lower(split_part(tpbf.no_pessoa,' ',1)),'áéíóúâêîôûàèìòùäëïöüãõçý','aeiouaeiouaeiouaeiouaocy') 
-			and tp.nu_cpf = tpbf.nu_cpf_pessoa 
-                        and tcc.nu_nis = tpbf.nu_nis_pessoa
-			and tp.dt_nascimento = tpbf.dt_nasc_pessoa 
-			and tpbf.marc_pbf = 1
-			and tpbf.qt_membro_familia > 1
-			then true
-		else false
-	end as elegivel
-from pessoa.tb_pessoa tp
-left join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa = tcc.co_pessoa
-left join academico.tb_matricula tm on tp.co_pessoa = tm.co_pessoa
-left join programa.tb_pessoa_pbf tpbf on tp.nu_cpf = tpbf.nu_cpf_pessoa
-where tp.nu_cpf = '00000000000';
+CREATE OR REPLACE VIEW programa.vw_elegibilidade_estudante
+AS SELECT tp.co_pessoa,
+    tp.no_pessoa,
+    tp.nu_cpf,
+    tcc.nu_nis,
+    tp.dt_nascimento,
+    tm.co_matricula,
+    tm.co_serie_ano,
+    tm.st_matricula_ativa,
+    tm.st_matricula_prazo_programa,
+    tpbf.no_pessoa AS no_pessoa_pbf,
+    tpbf.nu_cpf_pessoa,
+    tpbf.nu_nis_pessoa,
+    tpbf.dt_nasc_pessoa,
+    tpbf.marc_pbf,
+    tpbf.qt_membro_familia,
+        CASE
+            WHEN tp.dt_nascimento >= '1999-04-01'::date 
+	            AND tp.dt_nascimento <= '2010-03-31'::date 
+	            AND tm.co_serie_ano >= 25 AND tm.co_serie_ano <= 38 
+	            AND tm.st_matricula_ativa = true 
+	            AND tm.st_matricula_prazo_programa = true 
+	            AND translate(lower(split_part(tp.no_pessoa::text, ' '::text, 1)), 'áéíóúâêîôûàèìòùäëïöüãõçý'::text, 'aeiouaeiouaeiouaeiouaocy'::text) = translate(lower(split_part(tpbf.no_pessoa::text, ' '::text, 1)), 'áéíóúâêîôûàèìòùäëïöüãõçý'::text, 'aeiouaeiouaeiouaeiouaocy'::text) 
+	            AND tp.nu_cpf::text = tpbf.nu_cpf_pessoa::text AND (tcc.nu_nis::text = tpbf.nu_nis_pessoa::text OR tcc.nu_nis IS NULL OR tpbf.nu_nis_pessoa IS NULL) 
+	            AND tp.dt_nascimento = tpbf.dt_nasc_pessoa 
+	            AND tpbf.marc_pbf = 1 
+	            AND tpbf.qt_membro_familia > 1 THEN true
+            ELSE false
+        END AS elegivel
+   FROM pessoa.tb_pessoa tp
+     LEFT JOIN pessoa.tb_complemento_cadastro tcc ON tp.co_pessoa = tcc.co_pessoa
+     LEFT JOIN academico.tb_matricula tm ON tp.co_pessoa = tm.co_pessoa
+     LEFT JOIN programa.tb_pessoa_pbf tpbf ON tp.nu_cpf::text = tpbf.nu_cpf_pessoa::text;
+
+select * from programa.vw_elegibilidade_estudante where tp.nu_cpf = '00000000000';
 ```
 
 <h3> Motivos de inelegibilidade de um Aluno por CPF </h3>
