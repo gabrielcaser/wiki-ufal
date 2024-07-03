@@ -100,9 +100,21 @@ when co_tipo_status_estudante_programa = 1 and st_bancaria = 'sem pendência' th
 <h3> Estudantes por status </h3>
 
 ```
-select st_elegibilidade, count(distinct co_pessoa) 
-from programa.mv_matricula_programa
-group by st_elegibilidade;
+select 
+	case
+		when st_elegibilidade = 1 then 'óbito'
+		when st_elegibilidade = 2 then 'elegível'
+		when st_elegibilidade = 3 then 'pendência'
+		when st_elegibilidade = 4 then 'indefinida'
+		when st_elegibilidade = 5 then 'inelegível'
+		else 'não avaliada'
+	end as situcao,
+	qtd 
+from (
+	select st_elegibilidade, count(distinct co_pessoa) as qtd
+	from programa.mv_matricula_programa
+	group by st_elegibilidade
+) as subquery;
 ```
 
 <h3> Número de Matrículas </h3>
