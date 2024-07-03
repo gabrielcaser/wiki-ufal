@@ -198,7 +198,7 @@ where st_elegibilidade = 4;
 ```
 select count(distinct co_pessoa) 
 from programa.mv_matricula_programa
-where st_elegibilidade = 5;
+where st_elegibilidade in (1,5);
 ```
 
 <h3>Número de Estudantes Inelegíveis por Óbito Informado pela Caixa</h3>
@@ -241,7 +241,7 @@ select sg_uf, qtd from indices
 left join (
 	select sg_uf,co_uf, count(distinct co_pessoa) as qtd
 	from programa.mv_matricula_programa
-	where st_elegibilidade = 1
+	where st_elegibilidade = 2
 	group by sg_uf,co_uf
 )as subquery using(co_uf)
 order by ordem;
@@ -295,13 +295,13 @@ select sg_uf, qtd from indices
 left join (
 	select sg_uf,co_uf, count(distinct co_pessoa) as qtd
 	from programa.mv_matricula_programa
-	where st_elegibilidade = 2
+	where st_elegibilidade (1,5)
 	group by sg_uf,co_uf
 )as subquery using(co_uf)
 order by ordem;
 ```
 
-<h3> Número de Estudantes por Motivo de Inelegibilidade </h3>
+<h3> Número de Estudantes Inelegíveis por Motivo de Inelegibilidade </h3>
 
 ```
 with 
@@ -313,7 +313,8 @@ select sg_uf, qtd from indices
 left join (
 	select sg_uf,co_uf, count(distinct co_pessoa) as qtd
 	from programa.mv_matricula_programa
-	where st_elegibilidade = 2 and co_tipo_motivo_inelegibilidade = 2
+	where st_elegibilidade = 5
+        and co_tipo_motivo_inelegibilidade = 2
 	group by sg_uf,co_uf
 )as subquery using(co_uf)
 order by ordem;
@@ -331,7 +332,7 @@ select sg_uf, qtd from indices
 left join (
 	select sg_uf,co_uf, count(distinct co_pessoa) as qtd
 	from programa.mv_matricula_programa mv
-	where st_elegibilidade = 2 and st_bancaria = 'óbito'
+	where st_elegibilidade = 1
 	group by sg_uf,co_uf
 )as subquery using(co_uf)
 order by ordem;
