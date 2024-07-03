@@ -20,9 +20,9 @@ estudantes_nao_elegiveis as(
 			when co_tipo_motivo_inelegibilidade in (1, 2, 3, 4, 8, 9) then 'não elegível'
 		end as st_inelegibilidade,
 		case 
-			when co_tipo_motivo_inelegibilidade in (1, 2, 3, 4) then 1
+			when co_tipo_motivo_inelegibilidade in (1, 3, 4) then 1
                         when co_tipo_motivo_inelegibilidade in (5, 6, 7, 10) then 2
-			when co_tipo_motivo_inelegibilidade in (8, 9) then 3
+			when co_tipo_motivo_inelegibilidade in (2, 8, 9) then 3
 		end as prioridade
 	from programa.tb_estudante_nao_elegivel_programa tenep
 	order by co_pessoa,dt_avaliacao_elegibilidade desc, prioridade asc
