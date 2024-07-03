@@ -65,14 +65,14 @@ situacao_bancaria as (
 		tuf.sg_uf,
 		tuf.co_uf,
 		case 
-			when co_tipo_status_estudante_programa = 1 and st_bancaria = 'sem pendência' then 1 --'elegível'
+			when co_tipo_status_estudante_programa is not null and st_bancaria = 'óbito' then 1 --'não elegível'
+when co_tipo_status_estudante_programa = 1 and st_bancaria = 'sem pendência' then 2 --'elegível'
 			when co_tipo_status_estudante_programa = 1 and st_bancaria = 'com pendência' then 3--'elegível com pendência'
 			when co_tipo_status_estudante_programa = 1 and st_bancaria = 'indefinida' then 4--'elegibilidade indefinida'
-			when co_tipo_status_estudante_programa is not null and st_bancaria = 'óbito' then 2 --'não elegível'
-			when co_tipo_status_estudante_programa <> 1 then 2 --'não elegível'
-			when tep.co_estudante_programa is null and st_inelegibilidade = 'não elegível' then 2--'não elegível'
+			when co_tipo_status_estudante_programa <> 1 then 5 --'não elegível'
+			when tep.co_estudante_programa is null and st_inelegibilidade = 'não elegível' then 5--'não elegível'
 			when tep.co_estudante_programa is null and st_inelegibilidade = 'elegibilidade indefinida' then 4--'elegibilidade indefinida'
-			when tep.co_estudante_programa is null and co_estudante_nao_elegivel_programa is null then 5 -- matrícula não avaliada
+			when tep.co_estudante_programa is null and co_estudante_nao_elegivel_programa is null then 6 -- matrícula não avaliada
 			else 0
 		end as st_elegibilidade,
                 st_bancaria,
