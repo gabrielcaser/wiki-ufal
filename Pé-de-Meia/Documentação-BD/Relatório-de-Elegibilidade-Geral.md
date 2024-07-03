@@ -174,7 +174,7 @@ select count(1) from (
 ```
 select count(distinct co_pessoa) 
 from programa.mv_matricula_programa
-where st_elegibilidade = 1;
+where st_elegibilidade = 2;
 ```
 
 <h3>Número de Estudantes no Programa Elegíveis Ativos e com Pendência</h3>
@@ -193,12 +193,20 @@ from programa.mv_matricula_programa
 where st_elegibilidade = 4;
 ```
 
-<h3>Número de Estudantes com Inelegíveis</h3>
+<h3>Número de Estudantes Inelegíveis</h3>
 
 ```
 select count(distinct co_pessoa) 
 from programa.mv_matricula_programa
-where st_elegibilidade = 2;
+where st_elegibilidade = 5;
+```
+
+<h3>Número de Estudantes Inelegíveis por Óbito Informado pela Caixa</h3>
+
+```
+select count(distinct co_pessoa) 
+from programa.mv_matricula_programa
+where st_elegibilidade = 1;
 ```
 
 <h1> Agrupamento por UF </h1>
