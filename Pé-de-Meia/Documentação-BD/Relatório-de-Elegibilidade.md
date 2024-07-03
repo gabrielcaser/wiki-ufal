@@ -96,6 +96,15 @@ when co_tipo_status_estudante_programa = 1 and st_bancaria = 'sem pendência' th
 	left join academico.tb_frequencia_mensal_matricula tfmm on tm.co_matricula = tfmm.co_matricula
 	order by co_pessoa,st_elegibilidade;
 ```
+
+<h3> Estudantes por status </h3>
+
+```
+select st_elegibilidade, count(distinct co_pessoa) 
+from programa.mv_matricula_programa
+group by st_elegibilidade;
+```
+
 <h3> Número de Matrículas </h3>
 
 ```
