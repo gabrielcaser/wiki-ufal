@@ -274,3 +274,15 @@ from pessoa.tb_pessoa tp
 left join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa=tcc.co_pessoa
 join programa.tb_pessoa_pbf tpbf on tcc.nu_nis = tpbf.nu_nis_pessoa;
 ```
+
+<h3> Relatório de Frequência para CGU </h3>
+
+```
+select nu_cpf,nu_nis,nu_inep,co_serie_ano,nu_ano_mes_referencia,qt_horas_letivas_ofertadas_periodo,qt_horas_letivas_presentes_periodo
+from pessoa.tb_pessoa tp
+left join pessoa.tb_complemento_cadastro tcc on tp.co_pessoa = tcc.co_pessoa
+join academico.tb_matricula tm on tp.co_pessoa = tm.co_pessoa
+join academico.tb_frequencia_mensal_matricula tfmm on tm.co_matricula = tfmm.co_matricula 
+join institucional.tb_unidade_ensino tue on tue.co_instituicao = tm.co_instituicao 
+order by tp.co_pessoa,nu_ano_mes_referencia;
+```
