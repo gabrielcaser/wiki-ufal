@@ -1,5 +1,3 @@
-<h1> Divergências entre SGP e MDS </h1>
-
 
 <h3> Divergências na data de nascimento </h3>
 
