@@ -3,6 +3,8 @@ Sumário
 
 # Processamento da Base de Referência
 
+![processo_inicial](uploads/38a3c88721f0868decaf8d1c78e39c9e/processo_inicial.png)
+
 1. Criar pastas
 - arquivosmds/
 - arquivosmds/202402/pessoa
