@@ -132,4 +132,4 @@ where em.nu_nis <> ''
 
 # Processamento Mensal
 
-- código aqui
+![processo_atualizacao](uploads/f517af8c151e3a423f0b9bf1d3c2339c/processo_atualizacao.png)
