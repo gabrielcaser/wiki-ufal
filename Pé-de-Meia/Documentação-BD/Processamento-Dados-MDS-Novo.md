@@ -125,14 +125,65 @@ dt_fim_matricula date,
 co_justificativa_desmatricula int 
 ```
 
-## 8. Join entre extração e estudantes_matriculas202402 
+## 8. Criar tabela resultante do join entre extração e estudantes_matriculas202402 
 
 ```
-select * from estudantes_matriculas202402 em
+create table tuplas202402 
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://tuplas/202402/'
+) AS 
+select 
+    co_matricula_sgp as rede_co_matricula_sgp,
+    co_serie_ano as rede_co_serie_ano,
+    co_unidade_ensino as rede_co_unidade_ensino,
+    st_matricula_ativa as rede_st_matricula_ativa,
+    st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
+    dt_inicio_matricula as rede_dt_inicio_matricula,
+    dt_fim_matricula as rede_dt_fim_matricula,
+    co_justificativa_desmatricula,
+    co_pessoa as rede_co_pessoa,
+    em.no_pessoa as rede_no_pessoa,
+    nu_cpf as rede_nu_cpf,
+    nu_nis as rede_nu_nis,
+    dt_nascimento as rede_dt_nascimento,
+    cd_ibge_cadastro as MDS_CD_IBGE_CADASTRO,
+    co_familiar_fam as MDS_CO_FAMILIAR_FAM,
+    marc_pbf as MDS_MARC_PBF,
+    co_chv_natural_pessoa as MDS_CO_CHV_NATURAL_PESSOA,
+    e.no_pessoa as MDS_NO_PESSOA_MDS,
+    nu_cpf_pessoa as MDS_NU_CPF,
+    nu_nis_pessoa as MDS_NU_NIS,
+    dt_nasc_pessoa as MDS_DT_NASCIMENTO,
+    qt_membro_familia as MDS_QT_MEMBRO_FAMILIA
+from estudantes_matriculas202402 em
 join extracao202402 e on em.nu_cpf = e.nu_cpf_pessoa
 where em.nu_cpf <> ''
 union
-select * from estudantes_matriculas202402 em
+select 
+    co_matricula_sgp as rede_co_matricula_sgp,
+    co_serie_ano as rede_co_serie_ano,
+    co_unidade_ensino as rede_co_unidade_ensino,
+    st_matricula_ativa as rede_st_matricula_ativa,
+    st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
+    dt_inicio_matricula as rede_dt_inicio_matricula,
+    dt_fim_matricula as rede_dt_fim_matricula,
+    co_justificativa_desmatricula,
+    co_pessoa as rede_co_pessoa,
+    em.no_pessoa as rede_no_pessoa,
+    nu_cpf as rede_nu_cpf,
+    nu_nis as rede_nu_nis,
+    dt_nascimento as rede_dt_nascimento,
+    cd_ibge_cadastro as MDS_CD_IBGE_CADASTRO,
+    co_familiar_fam as MDS_CO_FAMILIAR_FAM,
+    marc_pbf as MDS_MARC_PBF,
+    co_chv_natural_pessoa as MDS_CO_CHV_NATURAL_PESSOA,
+    e.no_pessoa as MDS_NO_PESSOA_MDS,
+    nu_cpf_pessoa as MDS_NU_CPF,
+    nu_nis_pessoa as MDS_NU_NIS,
+    dt_nasc_pessoa as MDS_DT_NASCIMENTO,
+    qt_membro_familia as MDS_QT_MEMBRO_FAMILIA
+from estudantes_matriculas202402 em
 join extracao202402 e on em.nu_nis = e.nu_nis_pessoa
 where em.nu_nis <> ''
 ```
@@ -204,3 +255,126 @@ CO_CENSO_INEP_MEMB varchar,
 CO_CURSO_FREQUENTA_MEMB tinyint, 
 CO_ANO_SERIE_FREQUENTA_MEMB tinyint
 ```
+## 4. Criar a pasta para dadados de estudante e matrícula sgp do mês
+- arquivossgp/202403
+
+## 5. Subir arquivo estudantes_matriculas.csv para a pasta criada
+
+## 6. Criar tabela estudantes_matriculas202403 no Athena
+
+```
+co_pessoa int,
+no_pessoa varchar, 
+nu_cpf varchar, 
+nu_nis varchar,
+dt_nascimento date, 
+co_matricula_sgp int, 
+co_serie_ano int, 
+co_unidade_ensino int, 
+st_matricula_ativa boolean, 
+st_matricula_prazo_programa boolean, 
+dt_inicio_matricula date, 
+dt_fim_matricula date, 
+co_justificativa_desmatricula int 
+```
+
+## 7. Criar tabela resultante do join entre ARQ_PESSOA202402 e estudantes_matriculas202403
+
+```
+create table tuplas202403_desatualizadas 
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://tuplas/202403/'
+) AS 
+select 
+    co_matricula_sgp as rede_co_matricula_sgp,
+    co_serie_ano as rede_co_serie_ano,
+    co_unidade_ensino as rede_co_unidade_ensino,
+    st_matricula_ativa as rede_st_matricula_ativa,
+    st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
+    dt_inicio_matricula as rede_dt_inicio_matricula,
+    dt_fim_matricula as rede_dt_fim_matricula,
+    co_justificativa_desmatricula,
+    co_pessoa as rede_co_pessoa,
+    em.no_pessoa as rede_no_pessoa,
+    nu_cpf as rede_nu_cpf,
+    nu_nis as rede_nu_nis,
+    dt_nascimento as rede_dt_nascimento,
+    p.cd_ibge_cadastro as MDS_CD_IBGE_CADASTRO,
+    p.co_familiar_fam as MDS_CO_FAMILIAR_FAM,
+    p.marc_pbf as MDS_MARC_PBF,
+    p.co_chv_natural_pessoa as MDS_CO_CHV_NATURAL_PESSOA,
+    p.no_pessoa as MDS_NO_PESSOA_MDS,
+    nu_cpf_pessoa as MDS_NU_CPF,
+    nu_nis_pessoa as MDS_NU_NIS,
+    dt_nasc_pessoa as MDS_DT_NASCIMENTO,
+    qt_membro_familia as MDS_QT_MEMBRO_FAMILIA
+from estudantes_matriculas202403 em
+join pessoa202402 p on em.nu_cpf = p.nu_cpf_pessoa
+join familia202402 f on f.co_familiar_fam = p.co_familiar_fam
+where em.nu_cpf <> ''
+union
+select 
+    co_matricula_sgp as rede_co_matricula_sgp,
+    co_serie_ano as rede_co_serie_ano,
+    co_unidade_ensino as rede_co_unidade_ensino,
+    st_matricula_ativa as rede_st_matricula_ativa,
+    st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
+    dt_inicio_matricula as rede_dt_inicio_matricula,
+    dt_fim_matricula as rede_dt_fim_matricula,
+    co_justificativa_desmatricula,
+    co_pessoa as rede_co_pessoa,
+    em.no_pessoa as rede_no_pessoa,
+    nu_cpf as rede_nu_cpf,
+    nu_nis as rede_nu_nis,
+    dt_nascimento as rede_dt_nascimento,
+    p.cd_ibge_cadastro as MDS_CD_IBGE_CADASTRO,
+    p.co_familiar_fam as MDS_CO_FAMILIAR_FAM,
+    p.marc_pbf as MDS_MARC_PBF,
+    p.co_chv_natural_pessoa as MDS_CO_CHV_NATURAL_PESSOA,
+    p.no_pessoa as MDS_NO_PESSOA_MDS,
+    nu_cpf_pessoa as MDS_NU_CPF,
+    nu_nis_pessoa as MDS_NU_NIS,
+    dt_nasc_pessoa as MDS_DT_NASCIMENTO,
+    qt_membro_familia as MDS_QT_MEMBRO_FAMILIA
+from estudantes_matriculas202403 em
+join pessoa202402 p on em.nu_nis = p.nu_nis_pessoa
+join familia202402 f on f.co_familiar_fam = p.co_familiar_fam
+where em.nu_nis <> ''
+```
+
+## 8. Criar tuplas202403 com novos dados do MDS do mês
+
+```
+create table tuplas202403
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://tuplas/202403/'
+) AS 
+select 
+    rede_co_matricula_sgp,
+    rede_co_serie_ano,
+    rede_co_unidade_ensino,
+    rede_st_matricula_ativa,
+    rede_st_matricula_prazo_programa,
+    rede_dt_inicio_matricula,
+    rede_dt_fim_matricula,
+    co_justificativa_desmatricula,
+    rede_co_pessoa,
+    rede_no_pessoa,
+    rede_nu_cpf,
+    rede_nu_nis,
+    rede_dt_nascimento,
+    mds_cd_ibge_cadastro,
+    mds_co_familiar_fam,
+    mds_co_chv_natural_pessoa,
+    mds_marc_pbf,
+    no_pessoa,
+    nu_nis_pessoa,
+    dt_nasc_pessoa,
+    nu_cpf_pessoa,
+    nu_nis_pessoa
+from tuplas202403 t
+join pessoa202403 p on t.MDS_CO_CHV_NATURAL_PESSOA = p.co_chv_natural_pessoa;
+```
+## 9. Gerar arquivo Tuplas_202402.csv e inserir no bucket para ser consumido pela elegibilidade
