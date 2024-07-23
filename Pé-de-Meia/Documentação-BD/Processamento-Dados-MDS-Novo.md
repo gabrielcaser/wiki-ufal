@@ -17,10 +17,10 @@ O processo de tratamento da base de referência é ilustrado pela figura a segui
 ![processo_inicial](uploads/2ba78d1958f0352aa89d0ee7f9590992/processo_inicial.png)
 
 ## 1. Criar pastas
-- arquivosmds/
-- arquivosmds/202402/pessoa
-- arquivosmds/202402/familia
-- arquivosmds/202402/referencia
+- mds/arquivosmds/
+- mds/arquivosmds/202402/pessoa
+- mds/arquivosmds/202402/familia
+- mds/arquivosmds/202402/referencia
 
 ## 2. Subir os arquivos de referência nas respectivas pastas
 - ARQ_FAMILIA_202402.csv
@@ -34,17 +34,8 @@ CD_IBGE_CADASTRO varchar,
 CO_FAMILIAR_FAM varchar, 
 MARC_PBF int, 
 DT_ATUALIZACAO_FAM date,
-NO_LOCALIDADE_FAM varchar, 
-NO_TIP_LOGRADOURO_FAM varchar, 
-NO_TIT_LOGRADOURO_FAM varchar,
-NO_LOGRADOURO_FAM varchar, 
-NU_LOGRADOURO_FAM varchar, 
-DS_COMPLEMENTO_FAM varchar,
-DS_COMPLEMENTO_ADIC_FAM varchar, 
-NU_CEP_LOGRADOURO_FAM varchar,
-NO_CENTRO_ASSIST_FAM varchar, 
-CO_CENTRO_ASSIST_FAM int, 
-QT_MEMBRO_FAMILIA int
+QT_MEMBRO_FAMILIA int,
+VL_RENDA_MEDIA_FAM decimal
 ```
 
 - Importar colunas em massa de Pessoa
@@ -53,60 +44,41 @@ CD_IBGE_CADASTRO varchar,
 CO_FAMILIAR_FAM varchar, 
 MARC_PBF int,
 CO_CHV_NATURAL_PESSOA varchar, 
+DT_CADASTRAMENTO_MEMB date,
 NO_PESSOA varchar, 
 NU_NIS_PESSOA varchar, 
-CO_SEXO_PESSOA int,
 DT_NASC_PESSOA date, 
-CO_PARENTESCO_RF_PESSOA int, 
-CO_RACA_COR_PESSOA int,
-NO_COMPLETO_MAE_PESSOA varchar, 
-NO_COMPLETO_PAI_PESSOA varchar,
-CO_CERTIDAO_CIVIL_PESSOA int, 
-CO_LIVRO_CERTIDAO varchar, 
-CO_FOLHA_CERTIDAO varchar, 
-CO_MATRICULA_CERTIDAO varchar, 
-DT_EMISSAO_CERTIDAO date, 
-SG_UF_CERTIDAO varchar,
-NU_CPF_PESSOA varchar, 
-NU_IDENTIDADE_PESSOA varchar, 
-CO_COMPLEMENTO_PESSOA varchar,
-DT_EMISSAO_IDENT_PESSOA date, 
-SG_UF_IDENT_PESSOA  varchar,
-SG_ORGAO_EMISSOR_PESSOA  varchar, 
-CO_DEFICIENCIA_MEMB tinyint,
-IN_DEF_CEGUEIRA_MEMB tinyint, 
-IN_DEF_BAIXA_VISAO_MEMB tinyint,
-IN_DEF_SURDEZ_PROFUNDA_MEMB tinyint, 
-IN_DEF_SURDEZ_LEVE_MEMB tinyint,
-IN_DEF_FISICA_MEMB tinyint, 
-IN_DEF_MENTAL_MEMB tinyint, 
-IN_DEF_SINDROME_DOWN_MEMB tinyint,
-IN_DEF_TRANSTORNO_MENTAL_MEMB tinyint, 
-IN_FREQUENTA_ESCOLA_MEMB tinyint,
-NO_ESCOLA_MEMB varchar, 
-CO_IBGE_MUNIC_ESCOLA_MEMB varchar, 
-CO_CENSO_INEP_MEMB varchar,
-CO_CURSO_FREQUENTA_MEMB tinyint, 
-CO_ANO_SERIE_FREQUENTA_MEMB tinyint
+NU_CPF_PESSOA varchar,
 ````
 
 ## 4. Gerar tabela de referencia
-- referencia_mds_2024
+- referencia_mds2024
 
 ```
-create table referencia_mds_2024
+create table referencia_mds2024
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://arquivosmds/202402/referencia/'
+    external_location = 's3://mds/arquivosmds/202402/referencia/'
 ) AS 
-select distinct p.*, f.qt_membro_familia, f.vl_renda_media_fam
+select 
+    distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.DT_CADASTRAMENTO_MEMB,p.NO_PESSOA,
+    case 
+        when p.NU_NIS_PESSOA =  '' then null
+        else p.nu_nis_pessoa
+    end as NU_NIS_PESSOA,
+    p.DT_NASC_PESSOA,
+    case 
+        when NU_CPF_PESSOA = '' then null 
+        else lpad(p.NU_CPF_PESSOA,11,'0')
+    end as NU_CPF_PESSOA, 
+    f.qt_membro_familia, f.vl_renda_media_fam
 from mds.familia202402 f
 join mds.pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 ```
 
 ## 5. Criar pasta para dados de estudante e matrícula sgp
 
-- arquivossgp/202402
+- mds/arquivossgp/202402
 
 ## 6. Subir arquivo estudante_matricula.csv para a pasta criada
 
@@ -130,13 +102,13 @@ co_justificativa_desmatricula int
 
 ## 8. Criar tabela resultante do join entre extração e estudantes_matriculas202402 
 
-- elegibilidade/202402
+- mds/elegibilidade/202402
 
 ```
 create table elegibilidade202402 
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://elegibilidade/202402/'
+    external_location = 's3://mds/elegibilidade/202402/'
 ) AS 
 select 
     co_matricula_sgp as rede_co_matricula_sgp,
@@ -156,14 +128,15 @@ select
     co_familiar_fam as MDS_CO_FAMILIAR_FAM,
     marc_pbf as MDS_MARC_PBF,
     co_chv_natural_pessoa as MDS_CO_CHV_NATURAL_PESSOA,
-    e.no_pessoa as MDS_NO_PESSOA_MDS,
+    r.no_pessoa as MDS_NO_PESSOA_MDS,
     nu_cpf_pessoa as MDS_NU_CPF,
     nu_nis_pessoa as MDS_NU_NIS,
     dt_nasc_pessoa as MDS_DT_NASCIMENTO,
-    qt_membro_familia as MDS_QT_MEMBRO_FAMILIA
+    qt_membro_familia as MDS_QT_MEMBRO_FAMILIA,
+    vl_renda_media_fam as MDS_VL_RENDA_MEDIA_FAM
 from estudantes_matriculas202402 em
-join extracao202402 e on em.nu_cpf = e.nu_cpf_pessoa
-where em.nu_cpf <> ''
+left join referencia_mds2024 r on nu_cpf = nu_cpf_pessoa
+where nu_cpf_pessoa is not null
 union
 select 
     co_matricula_sgp as rede_co_matricula_sgp,
@@ -183,14 +156,15 @@ select
     co_familiar_fam as MDS_CO_FAMILIAR_FAM,
     marc_pbf as MDS_MARC_PBF,
     co_chv_natural_pessoa as MDS_CO_CHV_NATURAL_PESSOA,
-    e.no_pessoa as MDS_NO_PESSOA_MDS,
+    r.no_pessoa as MDS_NO_PESSOA_MDS,
     nu_cpf_pessoa as MDS_NU_CPF,
     nu_nis_pessoa as MDS_NU_NIS,
     dt_nasc_pessoa as MDS_DT_NASCIMENTO,
-    qt_membro_familia as MDS_QT_MEMBRO_FAMILIA
+    qt_membro_familia as MDS_QT_MEMBRO_FAMILIA,
+    vl_renda_media_fam as MDS_VL_RENDA_MEDIA_FAM
 from estudantes_matriculas202402 em
-join extracao202402 e on em.nu_nis = e.nu_nis_pessoa
-where em.nu_nis <> ''
+left join referencia_mds2024 r on nu_nis = nu_nis_pessoa
+where nu_nis_pessoa is not null;
 ```
 ## 9. Gerar arquivo Tuplas_202402.csv e inserir no bucket para ser consumido pela elegibilidade
 
@@ -209,7 +183,7 @@ where em.nu_nis <> ''
  
 A figura a seguir ilustra o processo mensal: 
 
-![processo_atualizacao](uploads/86cca2c08ea7e9c8f3e698ae68ff6101/processo_atualizacao.png)
+![processo_atualizacao](uploads/2372289246a596ab9058bb4e21190fb8/processo_atualizacao.png)
 
 ## 1. Criar pastas
 - arquivosmds/202403/pessoa
