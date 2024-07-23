@@ -3,6 +3,15 @@ Sumário
 
 # Processamento da Base de Referência
 
+- O processamento da base de referência para o ano letivo é o primeiro processamento de dados do MDS
+- Os dados de pessoa e família do MDS são concatenados para que se obtenha a quantidade de membros da família de cada pessoa
+  - a concatenação é feita usando o atributo co_familiar_fam
+- Em seguida é feito um left join entre os estudantes da base do sgp e as pessoas do MDS, resultando em um conjunto de dados contendo os dados de aluno e matrícula e seus dados correspondentes no MDS
+  - essa junção é feita pelo CPF ou NIS do estudante
+  - o arquivo resultante é um conjunto de tuplas onde cada tupla contém todos os dados necessários para a avaliação de elegibilidade de uma matrícula
+
+O processo de tratamento da base de referência é ilustrado pela figura a seguir:
+
 ![processo_inicial](uploads/0cfc510b39eb6c2996bada77ecfd5165/processo_inicial.png)
 
 1. Criar pastas
@@ -131,5 +140,17 @@ where em.nu_nis <> ''
 
 
 # Processamento Mensal
+
+- Após o primeiro mês é necessário tratar as mudanças tanto na base do MDS quanto na base do SGP
+- Os dados dos estudantes e das matrículas advindos do SGP já atualizados são extraídos para um arquivo csv
+  - nestes dados podem haver novos alunos que não estavam na base original do SGP
+  - é preciso verificar se novos alunos estavam na base de referência do MDS para o ano
+  - realiza-se um join entre os estudantes e suas matrículas e a base de referência do MDS
+  - esse processo gera um conjunto de tuplas contendo os alunos que podem ter direito ao programa
+- Esse conjunto de tuplas precisa agora incorporar as atualizações advindas do MDS no mês
+  - realiza-se um join entre as tuplas e o arquivo do MDS do mês corrente, calculando as atualizações realizadas
+  - um novo arquivo é gerado, contendo atualizações tanto do SGP quanto do MDS, e será usado como entrada para elegibilidade.
+ 
+A figura a seguir ilustra o processo mensal: 
 
 ![processo_atualizacao](uploads/144b19b435d3eea231df83aa0c61739b/processo_atualizacao.png)
