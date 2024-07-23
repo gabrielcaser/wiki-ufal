@@ -14,17 +14,17 @@ O processo de tratamento da base de referência é ilustrado pela figura a segui
 
 ![processo_inicial](uploads/0cfc510b39eb6c2996bada77ecfd5165/processo_inicial.png)
 
-1. Criar pastas
+## 1. Criar pastas
 - arquivosmds/
 - arquivosmds/202402/pessoa
 - arquivosmds/202402/familia
 - arquivosmds/202402/extracao
 
-2. Subir os arquivos de referência nas respectivas pastas
+## 2. Subir os arquivos de referência nas respectivas pastas
 - ARQ_FAMILIA_202402.csv
 - ARQ_PESSOA_202402.csv
 
-3. Criar as tabelas pessoa202402 e familia202402 no Athena
+## 3. Criar as tabelas pessoa202402 e familia202402 no Athena
 
 - Importar colunas em massa de Familia
 ```
@@ -88,7 +88,7 @@ CO_CURSO_FREQUENTA_MEMB tinyint,
 CO_ANO_SERIE_FREQUENTA_MEMB tinyint
 ````
 
-4. Gerar tabela de extracao EXTRACAO202402
+## 4. Gerar tabela de extracao EXTRACAO202402
 
 ```
 create table extracao202402 
@@ -101,13 +101,13 @@ from mds.familia202402 f
 join mds.pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 ```
 
-5. Criar pasta para dados de estudante e matrícula sgp
+## 5. Criar pasta para dados de estudante e matrícula sgp
 
 - arquivossgp/202402
 
-6. Subir arquivo estudante_matricula.csv para a pasta criada
+## 6. Subir arquivo estudante_matricula.csv para a pasta criada
 
-7. Criar tabela estudantes_matriculas202402 no Athena
+## 7. Criar tabela estudantes_matriculas202402 no Athena
 
 ```
 co_pessoa int,
@@ -125,7 +125,7 @@ dt_fim_matricula date,
 co_justificativa_desmatricula int 
 ```
 
-8. Join entre extração e estudantes_matriculas202402 
+## 8. Join entre extração e estudantes_matriculas202402 
 
 ```
 select * from estudantes_matriculas202402 em
@@ -136,7 +136,7 @@ select * from estudantes_matriculas202402 em
 join extracao202402 e on em.nu_nis = e.nu_nis_pessoa
 where em.nu_nis <> ''
 ```
-9. Gerar arquivo Tuplas_202402.csv e inserir no bucket para ser consumido pela elegibilidade
+## 9. Gerar arquivo Tuplas_202402.csv e inserir no bucket para ser consumido pela elegibilidade
 
 
 # Processamento Mensal
@@ -154,3 +154,9 @@ where em.nu_nis <> ''
 A figura a seguir ilustra o processo mensal: 
 
 ![processo_atualizacao](uploads/144b19b435d3eea231df83aa0c61739b/processo_atualizacao.png)
+
+## 1. Criar pastas
+- arquivosmds/202403/pessoa
+
+## 2. Subir o arquivo de pessoa do mês
+- ARQ_PESSOA_202403.csv
