@@ -5,21 +5,22 @@ Sumário
 # Processamento da Base de Referência
 
 - O processamento da base de referência para o ano letivo é o primeiro processamento de dados do MDS
-- Os dados de pessoa e família do MDS são concatenados para que se obtenha a quantidade de membros da família de cada pessoa
+- Os dados de pessoa e família do MDS são concatenados para que se obtenha a quantidade de membros da família e a renda média de cada pessoa
   - a concatenação é feita usando o atributo co_familiar_fam
+  - essa concatenação gera a base de referência do ano, contendo atributos que não serão atualizados ao longo do ano
 - Em seguida é feito um left join entre os estudantes da base do sgp e as pessoas do MDS, resultando em um conjunto de dados contendo os dados de aluno e matrícula e seus dados correspondentes no MDS
   - essa junção é feita pelo CPF ou NIS do estudante
   - o arquivo resultante é um conjunto de tuplas onde cada tupla contém todos os dados necessários para a avaliação de elegibilidade de uma matrícula
 
 O processo de tratamento da base de referência é ilustrado pela figura a seguir:
 
-![processo_inicial](uploads/65d68edc3f4259377356d8621780aeca/processo_inicial.png)
+![processo_inicial](uploads/2ba78d1958f0352aa89d0ee7f9590992/processo_inicial.png)
 
 ## 1. Criar pastas
 - arquivosmds/
 - arquivosmds/202402/pessoa
 - arquivosmds/202402/familia
-- arquivosmds/202402/extracao
+- arquivosmds/202402/referencia
 
 ## 2. Subir os arquivos de referência nas respectivas pastas
 - ARQ_FAMILIA_202402.csv
@@ -89,15 +90,16 @@ CO_CURSO_FREQUENTA_MEMB tinyint,
 CO_ANO_SERIE_FREQUENTA_MEMB tinyint
 ````
 
-## 4. Gerar tabela de extracao EXTRACAO202402
+## 4. Gerar tabela de referencia
+- referencia_mds_2024
 
 ```
-create table extracao202402 
+create table referencia_mds_2024
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://arquivosmds/202402/extracao/'
+    external_location = 's3://arquivosmds/202402/referencia/'
 ) AS 
-select distinct p.*, f.qt_membro_familia 
+select distinct p.*, f.qt_membro_familia, f.vl_renda_media_fam
 from mds.familia202402 f
 join mds.pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 ```
@@ -128,11 +130,13 @@ co_justificativa_desmatricula int
 
 ## 8. Criar tabela resultante do join entre extração e estudantes_matriculas202402 
 
+- elegibilidade/202402
+
 ```
-create table tuplas202402 
+create table elegibilidade202402 
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://tuplas/202402/'
+    external_location = 's3://elegibilidade/202402/'
 ) AS 
 select 
     co_matricula_sgp as rede_co_matricula_sgp,
