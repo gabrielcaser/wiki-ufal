@@ -12,7 +12,7 @@ Sumário
 
 O processo de tratamento da base de referência é ilustrado pela figura a seguir:
 
-![processo_inicial](uploads/0cfc510b39eb6c2996bada77ecfd5165/processo_inicial.png)
+![processo_inicial](uploads/65d68edc3f4259377356d8621780aeca/processo_inicial.png)
 
 ## 1. Criar pastas
 - arquivosmds/
