@@ -48,7 +48,7 @@ DT_CADASTRAMENTO_MEMB date,
 NO_PESSOA varchar, 
 NU_NIS_PESSOA varchar, 
 DT_NASC_PESSOA date, 
-NU_CPF_PESSOA varchar,
+NU_CPF_PESSOA varchar
 ````
 
 ## 4. Gerar tabela de referencia
@@ -135,9 +135,80 @@ select
     qt_membro_familia as MDS_QT_MEMBRO_FAMILIA,
     vl_renda_media_fam as MDS_VL_RENDA_MEDIA_FAM
 from estudantes_matriculas202402 em
-left join referencia_mds2024 r on nu_cpf = nu_cpf_pessoa
-where nu_cpf_pessoa is not null
-union
+left join referencia_mds2024 r on nu_cpf = nu_cpf_pessoa or nu_nis = nu_nis_pessoa;
+```
+## 9. Gerar arquivo Tuplas_202402.csv e inserir no bucket para ser consumido pela elegibilidade
+
+
+# Processamento Mensal
+
+- Após o primeiro mês é necessário tratar as mudanças tanto na base do MDS quanto na base do SGP
+- Os dados dos estudantes e das matrículas advindos do SGP já atualizados são extraídos para um arquivo csv
+  - nestes dados podem haver novos alunos que não estavam na base original do SGP
+  - é preciso verificar se novos alunos estavam na base de referência do MDS para o ano
+  - realiza-se um join entre os estudantes e suas matrículas e a base de referência do MDS
+  - esse processo gera um conjunto de tuplas contendo os alunos que podem ter direito ao programa
+- Esse conjunto de tuplas precisa agora incorporar as atualizações advindas do MDS no mês
+  - realiza-se um join entre as tuplas e o arquivo do MDS do mês corrente, calculando as atualizações realizadas
+  - um novo arquivo é gerado, contendo atualizações tanto do SGP quanto do MDS, e será usado como entrada para elegibilidade.
+ 
+A figura a seguir ilustra o processo mensal: 
+
+![processo_atualizacao](uploads/2372289246a596ab9058bb4e21190fb8/processo_atualizacao.png)
+
+## 1. Criar pastas
+- mds/arquivosmds/202403/pessoa/
+
+## 2. Subir o arquivo de pessoa do mês
+- ARQ_PESSOA_202403.csv
+
+## 3. Criar a tabela pessoa202403 no Athena
+
+```
+CD_IBGE_CADASTRO varchar, 
+CO_FAMILIAR_FAM varchar, 
+MARC_PBF int,
+CO_CHV_NATURAL_PESSOA varchar, 
+DT_CADASTRAMENTO_MEMB date,
+NO_PESSOA varchar, 
+NU_NIS_PESSOA varchar, 
+DT_NASC_PESSOA date, 
+NU_CPF_PESSOA varchar
+```
+## 4. Criar a pasta para dadados de estudante e matrícula sgp do mês
+- mds/arquivossgp/202403/
+
+## 5. Subir arquivo estudantes_matriculas.csv para a pasta criada
+
+## 6. Criar tabela estudantes_matriculas202403 no Athena
+
+```
+co_pessoa int,
+no_pessoa varchar, 
+nu_cpf varchar, 
+nu_nis varchar,
+dt_nascimento date, 
+co_matricula_sgp int, 
+co_serie_ano int, 
+co_unidade_ensino int, 
+st_matricula_ativa boolean, 
+st_matricula_prazo_programa boolean, 
+dt_inicio_matricula date, 
+dt_fim_matricula date, 
+co_justificativa_desmatricula int 
+```
+
+## 7. Criar pasta para guardar elegibilidade 202403 temporária
+- mds/elegibilidade_temp/202403
+
+## 8. Criar tabela resultante do join entre referencia_mds2024 e estudantes_matriculas202403
+
+```
+create table elegibilidade202403_temp
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://mds/elegibilidade_temp/202403/'
+) AS 
 select 
     co_matricula_sgp as rede_co_matricula_sgp,
     co_serie_ano as rede_co_serie_ano,
@@ -162,174 +233,20 @@ select
     dt_nasc_pessoa as MDS_DT_NASCIMENTO,
     qt_membro_familia as MDS_QT_MEMBRO_FAMILIA,
     vl_renda_media_fam as MDS_VL_RENDA_MEDIA_FAM
-from estudantes_matriculas202402 em
-left join referencia_mds2024 r on nu_nis = nu_nis_pessoa
-where nu_nis_pessoa is not null;
+from estudantes_matriculas202403 em
+left join referencia_mds2024 r on nu_cpf = nu_cpf_pessoa or nu_nis = nu_nis_pessoa;
 ```
-## 9. Gerar arquivo Tuplas_202402.csv e inserir no bucket para ser consumido pela elegibilidade
+## 9. Criar pasta de elegibilidade
+- mds/elegiblidade/202403/
 
-
-# Processamento Mensal
-
-- Após o primeiro mês é necessário tratar as mudanças tanto na base do MDS quanto na base do SGP
-- Os dados dos estudantes e das matrículas advindos do SGP já atualizados são extraídos para um arquivo csv
-  - nestes dados podem haver novos alunos que não estavam na base original do SGP
-  - é preciso verificar se novos alunos estavam na base de referência do MDS para o ano
-  - realiza-se um join entre os estudantes e suas matrículas e a base de referência do MDS
-  - esse processo gera um conjunto de tuplas contendo os alunos que podem ter direito ao programa
-- Esse conjunto de tuplas precisa agora incorporar as atualizações advindas do MDS no mês
-  - realiza-se um join entre as tuplas e o arquivo do MDS do mês corrente, calculando as atualizações realizadas
-  - um novo arquivo é gerado, contendo atualizações tanto do SGP quanto do MDS, e será usado como entrada para elegibilidade.
- 
-A figura a seguir ilustra o processo mensal: 
-
-![processo_atualizacao](uploads/2372289246a596ab9058bb4e21190fb8/processo_atualizacao.png)
-
-## 1. Criar pastas
-- arquivosmds/202403/pessoa
-
-## 2. Subir o arquivo de pessoa do mês
-- ARQ_PESSOA_202403.csv
-
-## 3. Criar a tabela pessoa202403 no Athena
+## 10. Criar elegibilidade202403 com novos dados do MDS do mês
 
 ```
-CD_IBGE_CADASTRO varchar, 
-CO_FAMILIAR_FAM varchar, 
-MARC_PBF int,
-CO_CHV_NATURAL_PESSOA varchar, 
-NO_PESSOA varchar, 
-NU_NIS_PESSOA varchar, 
-CO_SEXO_PESSOA int,
-DT_NASC_PESSOA date, 
-CO_PARENTESCO_RF_PESSOA int, 
-CO_RACA_COR_PESSOA int,
-NO_COMPLETO_MAE_PESSOA varchar, 
-NO_COMPLETO_PAI_PESSOA varchar,
-CO_CERTIDAO_CIVIL_PESSOA int, 
-CO_LIVRO_CERTIDAO varchar, 
-CO_FOLHA_CERTIDAO varchar, 
-CO_MATRICULA_CERTIDAO varchar, 
-DT_EMISSAO_CERTIDAO date, 
-SG_UF_CERTIDAO varchar,
-NU_CPF_PESSOA varchar, 
-NU_IDENTIDADE_PESSOA varchar, 
-CO_COMPLEMENTO_PESSOA varchar,
-DT_EMISSAO_IDENT_PESSOA date, 
-SG_UF_IDENT_PESSOA  varchar,
-SG_ORGAO_EMISSOR_PESSOA  varchar, 
-CO_DEFICIENCIA_MEMB tinyint,
-IN_DEF_CEGUEIRA_MEMB tinyint, 
-IN_DEF_BAIXA_VISAO_MEMB tinyint,
-IN_DEF_SURDEZ_PROFUNDA_MEMB tinyint, 
-IN_DEF_SURDEZ_LEVE_MEMB tinyint,
-IN_DEF_FISICA_MEMB tinyint, 
-IN_DEF_MENTAL_MEMB tinyint, 
-IN_DEF_SINDROME_DOWN_MEMB tinyint,
-IN_DEF_TRANSTORNO_MENTAL_MEMB tinyint, 
-IN_FREQUENTA_ESCOLA_MEMB tinyint,
-NO_ESCOLA_MEMB varchar, 
-CO_IBGE_MUNIC_ESCOLA_MEMB varchar, 
-CO_CENSO_INEP_MEMB varchar,
-CO_CURSO_FREQUENTA_MEMB tinyint, 
-CO_ANO_SERIE_FREQUENTA_MEMB tinyint
-```
-## 4. Criar a pasta para dadados de estudante e matrícula sgp do mês
-- arquivossgp/202403
-
-## 5. Subir arquivo estudantes_matriculas.csv para a pasta criada
-
-## 6. Criar tabela estudantes_matriculas202403 no Athena
-
-```
-co_pessoa int,
-no_pessoa varchar, 
-nu_cpf varchar, 
-nu_nis varchar,
-dt_nascimento date, 
-co_matricula_sgp int, 
-co_serie_ano int, 
-co_unidade_ensino int, 
-st_matricula_ativa boolean, 
-st_matricula_prazo_programa boolean, 
-dt_inicio_matricula date, 
-dt_fim_matricula date, 
-co_justificativa_desmatricula int 
-```
-
-## 7. Criar tabela resultante do join entre ARQ_PESSOA202402 e estudantes_matriculas202403
-
-```
-create table tuplas202403_desatualizadas 
+create table elegibilidade202403
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://tuplas/202403/'
-) AS 
-select 
-    co_matricula_sgp as rede_co_matricula_sgp,
-    co_serie_ano as rede_co_serie_ano,
-    co_unidade_ensino as rede_co_unidade_ensino,
-    st_matricula_ativa as rede_st_matricula_ativa,
-    st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
-    dt_inicio_matricula as rede_dt_inicio_matricula,
-    dt_fim_matricula as rede_dt_fim_matricula,
-    co_justificativa_desmatricula,
-    co_pessoa as rede_co_pessoa,
-    em.no_pessoa as rede_no_pessoa,
-    nu_cpf as rede_nu_cpf,
-    nu_nis as rede_nu_nis,
-    dt_nascimento as rede_dt_nascimento,
-    p.cd_ibge_cadastro as MDS_CD_IBGE_CADASTRO,
-    p.co_familiar_fam as MDS_CO_FAMILIAR_FAM,
-    p.marc_pbf as MDS_MARC_PBF,
-    p.co_chv_natural_pessoa as MDS_CO_CHV_NATURAL_PESSOA,
-    p.no_pessoa as MDS_NO_PESSOA_MDS,
-    nu_cpf_pessoa as MDS_NU_CPF,
-    nu_nis_pessoa as MDS_NU_NIS,
-    dt_nasc_pessoa as MDS_DT_NASCIMENTO,
-    qt_membro_familia as MDS_QT_MEMBRO_FAMILIA
-from estudantes_matriculas202403 em
-join pessoa202402 p on em.nu_cpf = p.nu_cpf_pessoa
-join familia202402 f on f.co_familiar_fam = p.co_familiar_fam
-where em.nu_cpf <> ''
-union
-select 
-    co_matricula_sgp as rede_co_matricula_sgp,
-    co_serie_ano as rede_co_serie_ano,
-    co_unidade_ensino as rede_co_unidade_ensino,
-    st_matricula_ativa as rede_st_matricula_ativa,
-    st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
-    dt_inicio_matricula as rede_dt_inicio_matricula,
-    dt_fim_matricula as rede_dt_fim_matricula,
-    co_justificativa_desmatricula,
-    co_pessoa as rede_co_pessoa,
-    em.no_pessoa as rede_no_pessoa,
-    nu_cpf as rede_nu_cpf,
-    nu_nis as rede_nu_nis,
-    dt_nascimento as rede_dt_nascimento,
-    p.cd_ibge_cadastro as MDS_CD_IBGE_CADASTRO,
-    p.co_familiar_fam as MDS_CO_FAMILIAR_FAM,
-    p.marc_pbf as MDS_MARC_PBF,
-    p.co_chv_natural_pessoa as MDS_CO_CHV_NATURAL_PESSOA,
-    p.no_pessoa as MDS_NO_PESSOA_MDS,
-    nu_cpf_pessoa as MDS_NU_CPF,
-    nu_nis_pessoa as MDS_NU_NIS,
-    dt_nasc_pessoa as MDS_DT_NASCIMENTO,
-    qt_membro_familia as MDS_QT_MEMBRO_FAMILIA
-from estudantes_matriculas202403 em
-join pessoa202402 p on em.nu_nis = p.nu_nis_pessoa
-join familia202402 f on f.co_familiar_fam = p.co_familiar_fam
-where em.nu_nis <> ''
-```
-
-## 8. Criar tuplas202403 com novos dados do MDS do mês
-
-```
-create table tuplas202403
-WITH (
-    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://tuplas/202403/'
-) AS 
+    external_location = 's3://mds/elegibilidade/202403/'
+) AS
 select 
     rede_co_matricula_sgp,
     rede_co_serie_ano,
@@ -348,12 +265,11 @@ select
     mds_co_familiar_fam,
     mds_co_chv_natural_pessoa,
     mds_marc_pbf,
-    no_pessoa,
-    nu_nis_pessoa,
-    dt_nasc_pessoa,
-    nu_cpf_pessoa,
-    nu_nis_pessoa
-from tuplas202403 t
-join pessoa202403 p on t.MDS_CO_CHV_NATURAL_PESSOA = p.co_chv_natural_pessoa;
+    no_pessoa as mds_no_pessoa,
+    nu_nis_pessoa as mds_nu_nis,
+    dt_nasc_pessoa as mds_dt_nascimento,
+    nu_cpf_pessoa as mds_cpf_pessoa
+from elegibilidade202403_temp e
+left join pessoa202403 p on e.MDS_CO_CHV_NATURAL_PESSOA = p.co_chv_natural_pessoa;
 ```
-## 9. Gerar arquivo Tuplas_202402.csv e inserir no bucket para ser consumido pela elegibilidade
+## 10. Gerar arquivo elegiblidade202403.csv e inserir no bucket para ser consumido pela elegibilidade
