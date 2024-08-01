@@ -2,6 +2,7 @@
 title: Analise de Performance
 ---
 
+
 ### pg_stat_statments
 
 Para poder usar essa extensão é necessário cria-la no banco que se deseja monitorar, para isso é necessário que extensão esteja configurada no parâmetro do Postgresql: 
