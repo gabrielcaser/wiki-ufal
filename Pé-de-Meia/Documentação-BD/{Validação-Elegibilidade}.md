@@ -1,9 +1,19 @@
+---
+title: Validação Elegibilidade
+---
 <h1> Dados de Referência </h1>
+- view criada no SGP com os dados do CSV: `programa.mv_pessoa_matricula_temp`
 
 |Descrição|Quantidade|
 |--|--|
-|Número de matrículas||
-|1101 Idade| |
+|Número de matrículas|8.291.951|
+|1101 Idade| 263.585|
+|1108 Prazo | 103.413|
+|1102 Série ano| 635.090|
+|1201 CPF | 2.430 |
+|1202 Não encontrado | 3.089.965 |
+|1207 Data de nascimento | 42.857 |
+|1210 NIS | 41.093 |
 
 <h1> Validação de Quantitativo de TCIs Resultantes do Processo</h1>
 
