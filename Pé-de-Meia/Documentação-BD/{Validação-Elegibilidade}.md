@@ -1,8 +1,22 @@
 ---
 title: Validação Elegibilidade
 ---
+
 <h1> Dados de Referência </h1>
-- view criada no SGP com os dados do CSV: `programa.mv_pessoa_matricula_temp`
+
+- view criada no SGP com os dados do CSV: 
+
+```
+select count(1) from programa.mv_pessoa_matricula_temp
+where 
+--rede_dt_nascimento not between '1999-04-01' and '2010-03-31' --1101
+--rede_co_serie_ano not between 25 and 38 1102 --1102
+--rede_st_matricula_prazo_programa = False --1108
+--rede_nu_cpf <> "MDS_NU_CPF"; --1201
+--rede_dt_nascimento <> "MDS_DT_NASCIMENTO" -- 1207
+--rede_nu_nis <> "MDS_NU_NIS" -- 1210
+"MDS_QT_MEMBRO_FAMILIA" = 1 and "MDS_MARC_PBF" = 1 --1213
+```
 
 |Descrição|Quantidade|
 |--|--|
@@ -14,6 +28,7 @@ title: Validação Elegibilidade
 |1202 Não encontrado | 3.089.965 |
 |1207 Data de nascimento | 42.857 |
 |1210 NIS | 41.093 |
+|1213 Familia uni e marc pbf | 18.498 |
 
 <h1> Validação de Quantitativo de TCIs Resultantes do Processo</h1>
 
