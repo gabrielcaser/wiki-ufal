@@ -109,7 +109,7 @@ and nu_cpf is null;
 
 <h2> NIS </h2>
 
-<h3> Matrículas que receberam TCI 1210, mas com CPF nulo no SGP <h3>
+<h3> Matrículas que receberam TCI 1210, mas com CPF nulo no SGP </h3>
 
 ```
 select 
