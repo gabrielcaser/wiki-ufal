@@ -1,0 +1,122 @@
+<h1> Dados de Referência </h1>
+
+|Descrição|Quantidade|
+|--|--|
+|Número de matrículas||
+|1101 Idade| |
+
+<h1> Validação de Quantitativo de TCIs Resultantes do Processo</h1>
+
+<h3> Quantitativo de Critérios </h3>
+
+```
+select co_tipo_criterio_inelegibilidade,no_tipo_criterio_inelegibilidade,count(1)
+from elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade temci 
+join elegibilidade.tb_tipo_criterio_inelegibilidade ttci using(co_tipo_criterio_inelegibilidade)
+group by co_tipo_criterio_inelegibilidade,no_tipo_criterio_inelegibilidade;
+```
+
+<h2> Idade </h2>
+
+<h3> Matrículas consideradas elegíveis, porém com idade fora da faixa </h3>
+
+```
+select 
+	count(1) 
+from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms on taem.co_matricula_sgp = tms.co_matricula_sgp 
+join sgp.tb_estudante te on tms.co_pessoa = te.co_pessoa
+where st_elegivel = True
+and dt_nascimento not between '1999-04-01' and '2010-03-31'
+```
+
+<h3> Matrículas que receberam TCI 1101, mas estão com idade correta </h3>
+
+```
+select 
+	count(1) 
+from elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade  temci
+join sgp.tb_matricula_sgp tms on temci.co_matricula_sgp = tms.co_matricula_sgp 
+join sgp.tb_estudante te on tms.co_pessoa = te.co_pessoa
+where co_tipo_criterio_inelegibilidade = 1101 
+and dt_nascimento between '1999-04-01' and '2010-03-31'
+```
+
+<h2> Série-ano </h2>
+
+<h3> Matrículas consideradas elegíveis, mas com série-ano fora da faixa </h3>
+
+```
+select 
+	te.co_pessoa, tms.co_matricula_sgp,dt_nascimento,st_elegivel 
+from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms on taem.co_matricula_sgp = tms.co_matricula_sgp 
+join sgp.tb_estudante te on tms.co_pessoa = te.co_pessoa
+where st_elegivel = true
+and co_serie_ano not between 25 and 38;
+
+```
+
+<h3> Matrículas que receberam TCI 1102, mas estão com serie_ano correta </h3>
+
+```
+select te.co_pessoa, tms.co_matricula_sgp,dt_nascimento,co_tipo_criterio_inelegibilidade 
+from elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade  temci
+join sgp.tb_matricula_sgp tms on temci.co_matricula_sgp = tms.co_matricula_sgp 
+join sgp.tb_estudante te on tms.co_pessoa = te.co_pessoa
+where co_tipo_criterio_inelegibilidade = 1102
+and co_serie_ano between 25 and 38;
+```
+
+<h2> Prazo do Programa </h2>
+
+<h3> Matrículas consideradas elegíveis, mas fora do prazo do programa </h3>
+
+```
+select 
+	te.co_pessoa, tms.co_matricula_sgp,dt_nascimento,st_elegivel 
+from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms on taem.co_matricula_sgp = tms.co_matricula_sgp 
+join sgp.tb_estudante te on tms.co_pessoa = te.co_pessoa
+where st_elegivel = true
+and st_matricula_prazo_programa = false 
+```
+
+<h3> Matrículas que receberam TCI 1108, mas estão dentro do prazo </h3>
+
+```
+select te.co_pessoa, tms.co_matricula_sgp,dt_nascimento,co_tipo_criterio_inelegibilidade 
+from elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade  temci
+join sgp.tb_matricula_sgp tms on temci.co_matricula_sgp = tms.co_matricula_sgp 
+join sgp.tb_estudante te on tms.co_pessoa = te.co_pessoa
+where co_tipo_criterio_inelegibilidade = 1108 
+and st_matricula_prazo_programa = true
+```
+
+<h2> CPF </h2>
+
+<h3> Matrículas que receberam TCI 1201, mas com CPF nulo no SGP <h3>
+
+```
+select 
+te.co_pessoa, tms.co_matricula_sgp,nu_cpf
+from elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade  temci
+join sgp.tb_matricula_sgp tms on temci.co_matricula_sgp = tms.co_matricula_sgp 
+join sgp.tb_estudante te on tms.co_pessoa = te.co_pessoa
+where co_tipo_criterio_inelegibilidade = 1201
+and nu_cpf is null;
+```
+
+<h2> NIS </h2>
+
+<h3> Matrículas que receberam TCI 1210, mas com CPF nulo no SGP <h3>
+
+```
+select 
+te.co_pessoa, tms.co_matricula_sgp,nu_nis
+from elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade  temci
+join sgp.tb_matricula_sgp tms on temci.co_matricula_sgp = tms.co_matricula_sgp 
+join sgp.tb_estudante te on tms.co_pessoa = te.co_pessoa
+where co_tipo_criterio_inelegibilidade = 1210
+and nu_nis is null;
+```
