@@ -1,20 +1,25 @@
 ---
 title: Validação Elegibilidade
 ---
+
 <h1> Dados de Referência </h1>
 
 - view criada no SGP com os dados do CSV: 
 
 ```
+--validacao de elegíveis
 select count(1) from programa.mv_pessoa_matricula_temp
 where 
---rede_dt_nascimento not between '1999-04-01' and '2010-03-31' --1101
---rede_co_serie_ano not between 25 and 38 1102 --1102
---rede_st_matricula_prazo_programa = False --1108
---rede_nu_cpf <> "MDS_NU_CPF"; --1201
---rede_dt_nascimento <> "MDS_DT_NASCIMENTO" -- 1207
---rede_nu_nis <> "MDS_NU_NIS" -- 1210
-"MDS_QT_MEMBRO_FAMILIA" = 1 and "MDS_MARC_PBF" = 1 --1213
+rede_st_matricula_ativa = true 
+and rede_st_matricula_prazo_programa = true
+and rede_co_serie_ano between 25 and 38
+and (rede_nu_cpf is not null and "MDS_NU_CPF" is not null and rede_nu_cpf = "MDS_NU_CPF")
+and (rede_dt_nascimento between '1999-04-01' and '2010-03-31')
+and (rede_nu_nis is null or "MDS_NU_NIS" is null or rede_nu_nis = "MDS_NU_NIS")
+and (rede_no_pessoa = "MDS_NO_PESSOA_MDS")
+and (rede_dt_nascimento  = "MDS_DT_NASCIMENTO")
+and ("MDS_MARC_PBF" = 1)
+and ("MDS_QT_MEMBRO_FAMILIA">1);
 ```
 
 |Descrição|Quantidade|
