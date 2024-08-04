@@ -5,6 +5,7 @@ title: Validação Elegibilidade
 
 
 
+
 <h1> Dados de Referência </h1>
 
 - view criada no SGP com os dados do CSV: 
@@ -172,4 +173,74 @@ ALTER SEQUENCE pagamento.tb_matricula_programa_co_matricula_programa_seq RESTART
 
 --Limpa as estatísticas de monitoramento de consultas do Postgresql
 SELECT pg_stat_statements_reset();
+```
+
+## Monitoramento do tempo das consultas
+
+```
+--Caso o banco não esteja instalada é necessário instalar a extensão pg_stat_statements
+--CREATE EXTENSION pg_stat_statements
+
+SELECT round((100 * total_exec_time / sum(total_exec_time)
+           OVER ())::numeric, 2) percent,
+           round(total_exec_time::numeric, 2) AS total,
+           calls,
+           round(mean_exec_time::numeric, 2) AS mean,
+           substring(query, 1, 150)
+FROM public.pg_stat_statements pgstat
+    JOIN pg_catalog.pg_database pgdat ON (pgstat.dbid = pgdat.oid)
+WHERE query ILIKE '%elegibilidade%' OR query ILIKE '%pagamento%' OR query ILIKE '%sgp%'
+ORDER BY total_exec_time DESC;
+```
+
+## Quantitivo de registros nas tabelas afetadas durante a execução da elegibilidade
+
+```
+--Quantitativos apos execução da elegibilidade
+SELECT 'sgp.tb_matricula_sgp' AS tabelas, count(*) AS total_registros FROM sgp.tb_matricula_sgp GROUP BY 1
+UNION 
+SELECT 'sgp.tb_transferencia_matricula', count(*) FROM sgp.tb_transferencia_matricula GROUP BY 1
+UNION 
+SELECT 'pagamento.tb_matricula_programa', count(*) FROM pagamento.tb_matricula_programa GROUP BY 1
+UNION 
+SELECT 'pagamento.tb_registro_execucao_pagamento', count(*) FROM pagamento.tb_registro_execucao_pagamento GROUP BY 1
+UNION 
+SELECT 'elegibilidade.tb_avaliacao_elegibilidade_matricula', count(*) FROM elegibilidade.tb_avaliacao_elegibilidade_matricula GROUP BY 1
+UNION 
+SELECT 'elegibilidade.tb_execucao_elegibilidade_criterio_inelegibilidade', count(*) FROM elegibilidade.tb_execucao_elegibilidade_criterio_inelegibilidade GROUP BY 1
+UNION 
+SELECT 'elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade', count(*) FROM elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade GROUP BY 1
+```
+
+## Matriculas com mais de uma TCI(Tipo de Criterio de Inelegibilidade)
+
+```
+SELECT co_matricula_sgp,count(*) 
+FROM elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade temci
+GROUP BY 1
+HAVING count(*)>1
+```
+
+## Quantitativo de TCI(Tipo de Criterio de Inelegibilidade)
+
+```
+SELECT co_tipo_criterio_inelegibilidade,no_tipo_criterio_inelegibilidade,count(1)
+    FROM elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade temci 
+    JOIN elegibilidade.tb_tipo_criterio_inelegibilidade ttci USING (co_tipo_criterio_inelegibilidade)
+GROUP BY co_tipo_criterio_inelegibilidade,no_tipo_criterio_inelegibilidade;
+```
+
+## Quantidade de elegiveis
+
+```
+SELECT count(*)
+FROM elegibilidade.tb_avaliacao_elegibilidade_matricula
+WHERE st_elegivel;
+
+--OU
+
+SELECT count(*)
+FROM pagamento.tb_matricula_programa
+WHERE co_tipo_status_matricula_programa_atual IN (101,901,902);
+
 ```
