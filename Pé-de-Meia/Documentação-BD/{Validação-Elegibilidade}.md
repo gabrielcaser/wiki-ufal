@@ -3,6 +3,7 @@ title: Validação Elegibilidade
 ---
 
 
+
 <h1> Dados de Referência </h1>
 
 - view criada no SGP com os dados do CSV: 
@@ -145,4 +146,29 @@ join sgp.tb_matricula_sgp tms on temci.co_matricula_sgp = tms.co_matricula_sgp
 join sgp.tb_estudante te on tms.co_pessoa = te.co_pessoa
 where co_tipo_criterio_inelegibilidade = 1210
 and nu_nis is null;
+```
+
+### Limpeza do banco PDM, antes de executar a elegibilidade
+
+```
+TRUNCATE sgp.tb_transferencia_matricula CASCADE;
+ALTER SEQUENCE sgp.tb_transferencia_matricula_co_transferencia_matricula_seq RESTART WITH 1;
+
+ALTER TABLE sgp.tb_matricula_sgp DROP COLUMN ds_hash_matricula;
+ALTER TABLE sgp.tb_matricula_sgp add column ds_hash_matricula bpchar(32);
+
+TRUNCATE elegibilidade.tb_avaliacao_elegibilidade_matricula CASCADE;
+ALTER SEQUENCE elegibilidade.tb_avaliacao_elegibilidade_ma_co_avaliacao_elegibilidade_ma_seq RESTART WITH 1;
+
+TRUNCATE elegibilidade.tb_elegibilidade_matricula_criterio_inelegibilidade CASCADE;
+ALTER SEQUENCE elegibilidade.tb_avaliacao_elegibilidade_ma_co_avaliacao_elegibilidade_m_seq1 RESTART WITH 1;
+
+TRUNCATE elegibilidade.tb_execucao_elegibilidade_criterio_inelegibilidade CASCADE;
+ALTER SEQUENCE elegibilidade.tb_registro_execucao_elegibil_co_registro_execucao_elegibi_seq1 RESTART WITH 1;
+
+TRUNCATE pagamento.tb_matricula_programa CASCADE;
+ALTER SEQUENCE pagamento.tb_matricula_programa_co_matricula_programa_seq RESTART WITH 1;
+
+--Limpa as estatísticas de monitoramento de consultas do Postgresql
+SELECT pg_stat_statements_reset();
 ```
