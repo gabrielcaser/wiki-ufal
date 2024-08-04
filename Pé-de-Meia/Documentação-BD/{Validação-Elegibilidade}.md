@@ -4,6 +4,7 @@ title: Validação Elegibilidade
 
 
 
+
 <h1> Dados de Referência </h1>
 
 - view criada no SGP com os dados do CSV: 
@@ -148,7 +149,7 @@ where co_tipo_criterio_inelegibilidade = 1210
 and nu_nis is null;
 ```
 
-### Limpeza do banco PDM, antes de executar a elegibilidade
+# Limpeza do banco PDM, antes de executar a elegibilidade
 
 ```
 TRUNCATE sgp.tb_transferencia_matricula CASCADE;
