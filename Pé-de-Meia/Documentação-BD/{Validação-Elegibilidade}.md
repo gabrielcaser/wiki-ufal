@@ -1,11 +1,6 @@
 ---
 title: Validação Elegibilidade
 ---
-
-
-
-
-
 <h1> Dados de Referência </h1>
 
 - view criada no SGP com os dados do CSV: 
@@ -25,14 +20,20 @@ where
 |Descrição|Quantidade|
 |--|--|
 |Número de matrículas|8.291.951|
-|1101 Idade| 263.585|
-|1108 Prazo | 103.413|
-|1102 Série ano| 635.090|
-|1201 CPF | 2.430 |
+|Matriculas ativas | 7.092.637|
+|Matrículas ativas e na série | 6.602.979|
+|1101 TCI Idade| 34.744|
+|1108 TCI Prazo | 72.649|
+|1102 Série ano| 489.658|
+|1201 CPF | 1.914 |
 |1202 Não encontrado | 3.089.965 |
-|1207 Data de nascimento | 42.857 |
-|1210 NIS | 41.093 |
-|1213 Familia uni e marc pbf | 18.498 |
+|1203 Familia uni | 22.265 |
+|1204 marc pbf |1291224 |
+|1206 Nome | 0|
+|1207 Data de nascimento | 34.018 |
+|1209 Não encontrado | 2.385.377 |
+|1210 NIS | 32.396 |
+
 
 <h1> Validação de Quantitativo de TCIs Resultantes do Processo</h1>
 
