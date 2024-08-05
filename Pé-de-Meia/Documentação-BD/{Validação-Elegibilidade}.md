@@ -2,6 +2,7 @@
 title: Validação Elegibilidade
 ---
 
+
 - View criada
 
 ```programa.mv_pessoa_matricula```
@@ -56,7 +57,7 @@ where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
 and rede_nu_cpf is not null and rede_nu_cpf <> "MDS_NU_CPF"
 ```
 
--Falsos positivos
+- Falsos positivos
 
 ```
 select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
@@ -90,7 +91,7 @@ and rede_nu_nis <> "MDS_NU_NIS"
 
 <h3> TCI 1207 data de nascimento divergente </h3>
 
--Consulta
+- Consulta
 
 ```
 select count(1) from programa.mv_pessoa_matricula
