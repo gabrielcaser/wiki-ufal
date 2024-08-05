@@ -6,6 +6,7 @@ Sumário
 
 # Processamento da Base de Referência
 
+<!--
 - O processamento da base de referência para o ano letivo é o primeiro processamento de dados do MDS
 - Os dados de pessoa e família do MDS são concatenados para que se obtenha a quantidade de membros da família e a renda média de cada pessoa
   - a concatenação é feita usando o atributo co_familiar_fam
@@ -275,3 +276,4 @@ from elegibilidade202403_temp e
 left join pessoa202403 p on e.MDS_CO_CHV_NATURAL_PESSOA = p.co_chv_natural_pessoa;
 ```
 ## 10. Gerar arquivo elegiblidade202403.csv e inserir no bucket para ser consumido pela elegibilidade
+-->
