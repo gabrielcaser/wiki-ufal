@@ -1,6 +1,7 @@
 ---
 title: Validação Elegibilidade
 ---
+
 - View criada
 
 ```programa.mv_pessoa_matricula```
@@ -24,7 +25,7 @@ where st_elegivel = true
 and co_serie_ano not between 25 and 38;
 ```
 
-<h3> TCI 1209 não encontrado 2.427.150 </h3>
+<h3> TCI 1209 não encontrado</h3>
 
 - Consulta
 
@@ -34,7 +35,7 @@ where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
 and "MDS_NU_CPF" is null and "MDS_NU_NIS" is null;
 ```
 
--Falsos positivos
+- Falsos positivos
 
 ```
 select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
@@ -47,7 +48,8 @@ and "MDS_NO_PESSOA_MDS" is null;
 
 <h3> TCI 1201 cpf divergente </h3>
 
--Consulta
+- Consulta
+
 ```
 select count(1) from programa.mv_pessoa_matricula
 where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
@@ -68,6 +70,7 @@ and rede_nu_cpf <> "MDS_NU_CPF"
 <h3> TCI 1210 nis divergente </h3>
 
 - Consulta
+ 
 ```
 select count(1) from programa.mv_pessoa_matricula
 where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
@@ -94,8 +97,10 @@ select count(1) from programa.mv_pessoa_matricula
 where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
 and ("MDS_NU_CPF" is not null or "MDS_NU_NIS" is not null)
 and (rede_dt_nascimento is null or "MDS_DT_NASCIMENTO" is null or rede_dt_nascimento <> "MDS_DT_NASCIMENTO");
+```
 
 - Falsos positivos
+
 ```
 select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
 join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
@@ -107,7 +112,7 @@ and rede_dt_nascimento <> "MDS_DT_NASCIMENTO"
 
 <h3> TCI 1203 familia uni </h3>
 
--Consulta
+- Consulta
 
 ```
 select count(1) from programa.mv_pessoa_matricula
@@ -129,7 +134,7 @@ and "MDS_QT_MEMBRO_FAMILIA" = 1;
 
 <h3> TCI 1204 marc_pbf </h3>
 
--Consulta
+- Consulta
 
 ```
 select count(1) from programa.mv_pessoa_matricula
@@ -170,7 +175,8 @@ and rede_dt_nascimento not between '1999-04-01' and '2010-03-31';
 ```
 
 <h3>TCI 1108 prazo</h3>
--Consulta
+
+- Consulta
 
 ```
 select count(1) from programa.mv_pessoa_matricula
