@@ -1,8 +1,194 @@
 ---
 title: Validação Elegibilidade
 ---
+- View criada
 
+```programa.mv_pessoa_matricula```
 
+<h2> Validações dos TCIs </h2>
+
+<h3> TCI 1102 número de matriculas na serie ano errada </h3>
+
+- Consulta
+
+```
+select count(1) from programa.mv_pessoa_matricula
+where rede_st_matricula_ativa = true and (rede_co_serie_ano not between 25 and 38);  
+```
+- Falsos positivos
+
+```
+select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+where st_elegivel = true 
+and co_serie_ano not between 25 and 38;
+```
+
+<h3> TCI 1209 não encontrado 2.427.150 </h3>
+
+- Consulta
+
+```
+select count(1) from programa.mv_pessoa_matricula
+where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
+and "MDS_NU_CPF" is null and "MDS_NU_NIS" is null;
+```
+
+-Falsos positivos
+
+```
+select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+join programa.mv_pessoa_matricula mpm on co_matricula_sgp = rede_co_matricula_sgp
+where st_elegivel = true 
+and st_matricula_ativa = true
+and "MDS_NO_PESSOA_MDS" is null;
+```
+
+<h3> TCI 1201 cpf divergente </h3>
+
+-Consulta
+```
+select count(1) from programa.mv_pessoa_matricula
+where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
+and rede_nu_cpf is not null and rede_nu_cpf <> "MDS_NU_CPF"
+```
+
+-Falsos positivos
+
+```
+select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+join programa.mv_pessoa_matricula mpm on co_matricula_sgp = rede_co_matricula_sgp
+where st_elegivel = true 
+and st_matricula_ativa = true
+and rede_nu_cpf <> "MDS_NU_CPF"
+```
+
+<h3> TCI 1210 nis divergente </h3>
+
+- Consulta
+```
+select count(1) from programa.mv_pessoa_matricula
+where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
+and rede_nu_nis <> "MDS_NU_NIS"
+```
+
+- Falsos positivos
+
+```
+select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+join programa.mv_pessoa_matricula mpm on co_matricula_sgp = rede_co_matricula_sgp
+where st_elegivel = true 
+and st_matricula_ativa = true
+and rede_nu_nis <> "MDS_NU_NIS"
+```
+
+<h3> TCI 1207 data de nascimento divergente </h3>
+
+-Consulta
+
+```
+select count(1) from programa.mv_pessoa_matricula
+where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
+and ("MDS_NU_CPF" is not null or "MDS_NU_NIS" is not null)
+and (rede_dt_nascimento is null or "MDS_DT_NASCIMENTO" is null or rede_dt_nascimento <> "MDS_DT_NASCIMENTO");
+
+- Falsos positivos
+```
+select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+join programa.mv_pessoa_matricula mpm on co_matricula_sgp = rede_co_matricula_sgp
+where st_elegivel = true 
+and st_matricula_ativa = true
+and rede_dt_nascimento <> "MDS_DT_NASCIMENTO"
+```
+
+<h3> TCI 1203 familia uni </h3>
+
+-Consulta
+
+```
+select count(1) from programa.mv_pessoa_matricula
+where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
+and ("MDS_NU_CPF" is not null or "MDS_NU_NIS" is not null)
+and ("MDS_QT_MEMBRO_FAMILIA" is null or "MDS_QT_MEMBRO_FAMILIA" < 2)
+```
+
+- Falsos positivos
+
+```
+select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+join programa.mv_pessoa_matricula mpm on co_matricula_sgp = rede_co_matricula_sgp
+where st_elegivel = true 
+and st_matricula_ativa = true
+and "MDS_QT_MEMBRO_FAMILIA" = 1;
+```
+
+<h3> TCI 1204 marc_pbf </h3>
+
+-Consulta
+
+```
+select count(1) from programa.mv_pessoa_matricula
+where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
+and ("MDS_NU_CPF" is not null or "MDS_NU_NIS" is not null)
+and ("MDS_MARC_PBF" is null or "MDS_MARC_PBF" = 0)
+```
+
+- Falsos positivos
+
+```
+select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+join programa.mv_pessoa_matricula mpm on co_matricula_sgp = rede_co_matricula_sgp
+where st_elegivel = true 
+and st_matricula_ativa = true
+and "MDS_MARC_PBF" = 0;
+```
+
+<h3>TCI 1101 idade </h3>
+
+-Consulta
+
+```
+select count(1) from programa.mv_pessoa_matricula
+where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
+and rede_dt_nascimento not between '1999-04-01' and '2010-03-31';
+```
+- Falsos positivos
+
+```
+select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+join programa.mv_pessoa_matricula mpm on co_matricula_sgp = rede_co_matricula_sgp
+where st_elegivel = true 
+and st_matricula_ativa = true
+and rede_dt_nascimento not between '1999-04-01' and '2010-03-31';
+```
+
+<h3>TCI 1108 prazo</h3>
+-Consulta
+
+```
+select count(1) from programa.mv_pessoa_matricula
+where rede_st_matricula_ativa and rede_co_serie_ano between 25 and 38
+and rede_st_matricula_prazo_programa is false;
+```
+
+- Falsos positivos
+
+```
+select * from elegibilidade.tb_avaliacao_elegibilidade_matricula taem 
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+join programa.mv_pessoa_matricula mpm on co_matricula_sgp = rede_co_matricula_sgp
+where st_elegivel = true 
+and st_matricula_prazo_programa = false
+```
+
+<!--
 
 
 <h1> Dados de Referência </h1>
@@ -148,3 +334,5 @@ join sgp.tb_estudante te on tms.co_pessoa = te.co_pessoa
 where co_tipo_criterio_inelegibilidade = 1210
 and nu_nis is null;
 ```
+
+-->
