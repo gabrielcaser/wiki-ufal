@@ -1,11 +1,25 @@
 ---
 title: Validação Elegibilidade
 ---
-
-
-- View criada
+<h3> View criada e Números Gerais </h3>
 
 ```programa.mv_pessoa_matricula```
+
+- Consulta
+
+```
+select count(1) from programa.mv_pessoa_matricula
+where rede_st_matricula_ativa = true 
+and rede_st_matricula_prazo_programa = true
+and rede_co_serie_ano between 25 and 38
+and (rede_nu_cpf is not null and "MDS_NU_CPF" is not null and rede_nu_cpf = "MDS_NU_CPF")
+and (rede_dt_nascimento between '1999-04-01' and '2010-03-31')
+and (rede_nu_nis is null or "MDS_NU_NIS" is null or rede_nu_nis = "MDS_NU_NIS")
+and (rede_no_pessoa = "MDS_NO_PESSOA_MDS")
+and (rede_dt_nascimento  = "MDS_DT_NASCIMENTO")
+and ("MDS_MARC_PBF" = 1)
+and ("MDS_QT_MEMBRO_FAMILIA" > 1);
+```
 
 <h2> Validações dos TCIs </h2>
 
