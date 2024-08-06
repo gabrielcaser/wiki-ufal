@@ -4,20 +4,7 @@ Sumário
 
 **TODO preencher CPFs com LPAD**
 
-# Processamento da Base de Referência
-
-<!--
-- O processamento da base de referência para o ano letivo é o primeiro processamento de dados do MDS
-- Os dados de pessoa e família do MDS são concatenados para que se obtenha a quantidade de membros da família e a renda média de cada pessoa
-  - a concatenação é feita usando o atributo co_familiar_fam
-  - essa concatenação gera a base de referência do ano, contendo atributos que não serão atualizados ao longo do ano
-- Em seguida é feito um left join entre os estudantes da base do sgp e as pessoas do MDS, resultando em um conjunto de dados contendo os dados de aluno e matrícula e seus dados correspondentes no MDS
-  - essa junção é feita pelo CPF ou NIS do estudante
-  - o arquivo resultante é um conjunto de tuplas onde cada tupla contém todos os dados necessários para a avaliação de elegibilidade de uma matrícula
-
-O processo de tratamento da base de referência é ilustrado pela figura a seguir:
-
-![processo_inicial](uploads/2ba78d1958f0352aa89d0ee7f9590992/processo_inicial.png)
+# Processamento da Base de Referência de Janeiro
 
 ## 1. Criar pastas
 - mds/arquivosmds/
@@ -31,34 +18,13 @@ O processo de tratamento da base de referência é ilustrado pela figura a segui
 
 ## 3. Criar as tabelas pessoa202402 e familia202402 no Athena
 
-- Importar colunas em massa de Familia
-```
-CD_IBGE_CADASTRO varchar, 
-CO_FAMILIAR_FAM varchar, 
-MARC_PBF int, 
-DT_ATUALIZACAO_FAM date,
-QT_MEMBRO_FAMILIA int,
-VL_RENDA_MEDIA_FAM decimal
-```
-
-- Importar colunas em massa de Pessoa
-````
-CD_IBGE_CADASTRO varchar, 
-CO_FAMILIAR_FAM varchar, 
-MARC_PBF int,
-CO_CHV_NATURAL_PESSOA varchar, 
-DT_CADASTRAMENTO_MEMB date,
-NO_PESSOA varchar, 
-NU_NIS_PESSOA varchar, 
-DT_NASC_PESSOA date, 
-NU_CPF_PESSOA varchar
-````
+- importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
 
 ## 4. Gerar tabela de referencia
 - referencia_mds2024
 
 ```
-create table referencia_mds2024
+create table referencia2024
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
     external_location = 's3://mds/arquivosmds/202402/referencia/'
@@ -77,6 +43,17 @@ select
     f.qt_membro_familia, f.vl_renda_media_fam
 from mds.familia202402 f
 join mds.pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
+
+
+
+
+<!--
+
+
+![processo_inicial](uploads/2ba78d1958f0352aa89d0ee7f9590992/processo_inicial.png)
+
+
+
 ```
 
 ## 5. Criar pasta para dados de estudante e matrícula sgp
