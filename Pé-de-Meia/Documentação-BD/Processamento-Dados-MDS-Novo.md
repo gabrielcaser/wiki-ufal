@@ -21,16 +21,16 @@ Sumário
 - importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
 
 ## 4. Gerar tabela de referencia
-- referencia_mds2024
+- referencia202402
 
 ```
-create table referencia2024
+create table referencia202402
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://mds/arquivosmds/202402/referencia/'
+    external_location = 's3://pdm-dados/arquivosmds/202402/referencia/'
 ) AS 
 select 
-    distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.DT_CADASTRAMENTO_MEMB,p.NO_PESSOA,
+    distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.NO_PESSOA,
     case 
         when p.NU_NIS_PESSOA =  '' then null
         else p.nu_nis_pessoa
@@ -40,9 +40,51 @@ select
         when NU_CPF_PESSOA = '' then null 
         else lpad(p.NU_CPF_PESSOA,11,'0')
     end as NU_CPF_PESSOA, 
-    f.qt_membro_familia, f.vl_renda_media_fam
-from mds.familia202402 f
-join mds.pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
+    f.qt_membro_familia
+from familia202402 f
+join pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
+
+```
+
+# Processamento da Base de Referência de Junho
+
+## 1. Criar pastas
+- mds/arquivosmds/
+- mds/arquivosmds/202407/pessoa
+- mds/arquivosmds/202407/familia
+- mds/arquivosmds/202407/referencia
+
+## 2. Subir os arquivos de referência nas respectivas pastas
+- ARQ_FAMILIA_202407.csv
+- ARQ_PESSOA_202407.csv
+
+## 3. Criar as tabelas pessoa202407 e familia202407 no Athena
+
+- importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
+
+## 4. Gerar tabela de referencia
+- referencia202407
+
+```
+create table referencia202407
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/202407/referencia/'
+) AS 
+select 
+    distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.NO_PESSOA,
+    case 
+        when p.NU_NIS_PESSOA =  '' then null
+        else p.nu_nis_pessoa
+    end as NU_NIS_PESSOA,
+    p.DT_NASC_PESSOA,
+    case 
+        when NU_CPF_PESSOA = '' then null 
+        else lpad(p.NU_CPF_PESSOA,11,'0')
+    end as NU_CPF_PESSOA, 
+    f.qt_membro_familia
+from familia202407 f
+join pessoa202407 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 
 ```
 
