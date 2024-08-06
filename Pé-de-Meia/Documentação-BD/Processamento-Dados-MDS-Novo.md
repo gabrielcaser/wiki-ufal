@@ -44,7 +44,7 @@ select
 from mds.familia202402 f
 join mds.pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 
-
+```
 
 
 <!--
