@@ -98,6 +98,11 @@ join pessoa202407 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 - Query
 
 ```
+create table referencia2024
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/referencia/2024'
+) AS 
 with 
 juncao as (
     select 
