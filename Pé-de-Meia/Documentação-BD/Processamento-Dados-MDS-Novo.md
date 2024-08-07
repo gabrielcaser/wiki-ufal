@@ -1,6 +1,6 @@
 Sumário
 1. [Processamento da base de Referência de Janeiro](https://gitlab.ufal.br/groups/nees/pe-de-meia/-/wikis/P%C3%A9-de-Meia/Documenta%C3%A7%C3%A3o-BD/Processamento-Dados-MDS-Novo#processamento-da-base-de-refer%C3%AAncia)
-2. [Processamento da base de Referência de Junho] ()
+2. [Processamento da base de Referência de Junho] (https://gitlab.ufal.br/groups/nees/pe-de-meia/-/wikis/P%C3%A9-de-Meia/Documenta%C3%A7%C3%A3o-BD/Processamento-Dados-MDS-Novo#processamento-da-base-de-refer%C3%AAncia-de-junho)
 3. [Processamento da base de Referência 2024.2] ()
 4. [Processamento dos Meses Subsequentes](https://gitlab.ufal.br/groups/nees/pe-de-meia/-/wikis/P%C3%A9-de-Meia/Documenta%C3%A7%C3%A3o-BD/Processamento-Dados-MDS-Novo#processamento-mensal)
 
@@ -90,6 +90,53 @@ join pessoa202407 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 
 ```
 
+# Gerar a Base de Referência Anual
+
+- União dos dados de referência de janeiro e junho
+- Se a pessoa existe nas duas bases, considera-se os dados mais atualizados
+  - com exceção do MARC_PBF e QT_MEMBRO_FAM, que são mantidos de janeiro
+- Query
+
+```
+with 
+juncao as (
+    select 
+        pjan.cd_ibge_cadastro as pjan_cd_ibge_cadastro,
+        pjan.co_familiar_fam as pjan_co_familiar_fam,
+        pjan.marc_pbf as pjan_marc_pbf,
+        pjan.co_chv_natural_pessoa as pjan_co_chv_natural_pessoa,
+        pjan.no_pessoa as pjan_no_pessoa,
+        pjan.nu_nis_pessoa as pjan_nu_nis_pessoa,
+        pjan.dt_nasc_pessoa as pjan_dt_nasc_pessoa,
+        pjan.nu_cpf_pessoa as pjan_nu_cpf_pessoa,
+        pjan.qt_membro_familia as pjan_qt_membro_familia,
+        pjun.cd_ibge_cadastro as pjun_cd_ibge_cadastro,
+        pjun.co_familiar_fam as pjun_co_familiar_fam,
+        pjun.marc_pbf as pjun_marc_pbf,
+        pjun.co_chv_natural_pessoa as pjun_co_chv_natural_pessoa,
+        pjun.no_pessoa as pjun_no_pessoa,
+        pjun.nu_nis_pessoa as pjun_nu_nis_pessoa,
+        pjun.dt_nasc_pessoa as pjun_dt_nasc_pessoa,
+        pjun.nu_cpf_pessoa as pjun_nu_cpf_pessoa,
+        pjun.qt_membro_familia as pjun_qt_membro_familia,
+        vl_renda_media_fam,
+        vl_renda_total_fam
+    from referencia202402 pjan full outer join referencia202407 pjun on pjan.co_chv_natural_pessoa = pjun.co_chv_natural_pessoa
+)
+select 
+    coalesce(pjun_cd_ibge_cadastro, pjan_cd_ibge_cadastro) as cd_ibge_cadastro,
+    coalesce(pjun_co_familiar_fam, pjan_co_familiar_fam) as co_familiar_fam,
+    coalesce(pjan_marc_pbf,pjun_marc_pbf) as marc_pbf, --janeiro prevalece para o MARC_PBF
+    coalesce(pjun_co_chv_natural_pessoa,pjan_co_chv_natural_pessoa) as co_chv_natural_pessoa,
+    coalesce(pjun_no_pessoa,pjan_no_pessoa) as no_pessoa,
+    coalesce(pjun_nu_nis_pessoa,pjan_nu_nis_pessoa) as nu_nis_pessoa,
+    coalesce(pjun_dt_nasc_pessoa,pjan_dt_nasc_pessoa) as dt_nasc_pessoa,
+    coalesce(pjun_nu_cpf_pessoa,pjan_nu_cpf_pessoa) as nu_cpf_pessoa,
+    coalesce(pjan_qt_membro_familia,pjun_qt_membro_familia) as qt_membro_familia, -- janeiro prevalece para QT_MEMBRO_FAM
+    vl_renda_media_fam,
+    vl_renda_total_fam
+from juncao;
+```
 
 <!--
 
