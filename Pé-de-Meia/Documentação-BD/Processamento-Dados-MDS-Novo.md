@@ -171,3 +171,11 @@ from sgp.tb_estudante te
 join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa;
 ```
 - exportar csv gerado para pasta do mês
+
+## Criar a tabela sgp do mes no athena
+- sgp202407.csv
+
+## Fazer o left join entre a tabela sgp e a tabela de referência
+
+select * from sgp202407_anon left join referencia2024_anon on rede_nu_cpf = "MDS_NU_CPF" or rede_nu_nis = "MDS_NU_NIS"
+where rede_co_serie_ano not in (45, 48, 62, 63, 67,71,74);
