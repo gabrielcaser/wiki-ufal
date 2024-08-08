@@ -85,10 +85,12 @@ select
         when NU_CPF_PESSOA = '' then null 
         else lpad(p.NU_CPF_PESSOA,11,'0')
     end as NU_CPF_PESSOA, 
-    f.qt_membro_familia
+    p.dt_cadastramento_memb,
+    f.qt_membro_familia,
+    f.dt_atualizacao_fam,
+    f.vl_renda_media_fam
 from familia202407 f
 join pessoa202407 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
-
 ```
 
 # Gerar a Base de Referência Anual
@@ -111,6 +113,7 @@ juncao as (
         pjan.co_familiar_fam as pjan_co_familiar_fam,
         pjan.marc_pbf as pjan_marc_pbf,
         pjan.co_chv_natural_pessoa as pjan_co_chv_natural_pessoa,
+        pjan.dt_atualizacao_fam as pjan_dt_atualizacao_fam,
         pjan.no_pessoa as pjan_no_pessoa,
         pjan.nu_nis_pessoa as pjan_nu_nis_pessoa,
         pjan.dt_nasc_pessoa as pjan_dt_nasc_pessoa,
@@ -120,13 +123,14 @@ juncao as (
         pjun.co_familiar_fam as pjun_co_familiar_fam,
         pjun.marc_pbf as pjun_marc_pbf,
         pjun.co_chv_natural_pessoa as pjun_co_chv_natural_pessoa,
+        pjun.dt_atualizacao_fam as pjun_dt_atualizacao_fam,
         pjun.no_pessoa as pjun_no_pessoa,
         pjun.nu_nis_pessoa as pjun_nu_nis_pessoa,
         pjun.dt_nasc_pessoa as pjun_dt_nasc_pessoa,
         pjun.nu_cpf_pessoa as pjun_nu_cpf_pessoa,
         pjun.qt_membro_familia as pjun_qt_membro_familia,
         vl_renda_media_fam,
-        vl_renda_total_fam
+        dt_cadastramento_memb
     from referencia202402 pjan full outer join referencia202407 pjun on pjan.co_chv_natural_pessoa = pjun.co_chv_natural_pessoa
 )
 select 
@@ -134,13 +138,13 @@ select
     coalesce(pjun_co_familiar_fam, pjan_co_familiar_fam) as co_familiar_fam,
     coalesce(pjan_marc_pbf,pjun_marc_pbf) as marc_pbf, --janeiro prevalece para o MARC_PBF
     coalesce(pjun_co_chv_natural_pessoa,pjan_co_chv_natural_pessoa) as co_chv_natural_pessoa,
+    coalesce(pjun_dt_atualizacao_fam,pjan_dt_atualizacao_fam) as dt_atualizacao_fam,
     coalesce(pjun_no_pessoa,pjan_no_pessoa) as no_pessoa,
     coalesce(pjun_nu_nis_pessoa,pjan_nu_nis_pessoa) as nu_nis_pessoa,
     coalesce(pjun_dt_nasc_pessoa,pjan_dt_nasc_pessoa) as dt_nasc_pessoa,
     coalesce(pjun_nu_cpf_pessoa,pjan_nu_cpf_pessoa) as nu_cpf_pessoa,
     coalesce(pjan_qt_membro_familia,pjun_qt_membro_familia) as qt_membro_familia, -- janeiro prevalece para QT_MEMBRO_FAM
-    vl_renda_media_fam,
-    vl_renda_total_fam
+    vl_renda_media_fam
 from juncao;
 ```
 
