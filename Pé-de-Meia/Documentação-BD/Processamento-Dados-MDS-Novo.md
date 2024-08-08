@@ -42,9 +42,10 @@ select
         when NU_CPF_PESSOA = '' then null 
         else lpad(p.NU_CPF_PESSOA,11,'0')
     end as NU_CPF_PESSOA, 
-    f.qt_membro_familia
+    f.qt_membro_familia,
+    f.dt_atualizacao_fam
 from familia202402 f
-join pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
+join pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM
 
 ```
 
