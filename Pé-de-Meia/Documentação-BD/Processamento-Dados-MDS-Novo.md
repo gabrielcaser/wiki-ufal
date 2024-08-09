@@ -213,6 +213,40 @@ union all
 select * from referencia2024_repet where nu_cpf_pessoa is null;
 ```
 
+- Eliminar nis repetidos
+
+```
+create table referencia_anual_2024
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/referencia/referencia2024'
+) AS 
+with
+registros_recentes as(
+    select p.*,row_number() over (partition by nu_nis_pessoa order by dt_atualizacao_fam desc) as row_num_recente from referencia2024 p
+),
+registros_antigos as (
+    select p.*,row_number() over (partition by nu_nis_pessoa order by dt_atualizacao_fam asc) as row_num_antigo from referencia2024 p
+)
+select 
+    rec.cd_ibge_cadastro,
+    rec.co_familiar_fam,
+    ant.marc_pbf,-- prevalece o mais antigo
+    rec.co_chv_natural_pessoa,
+    rec.dt_atualizacao_fam,
+    rec.no_pessoa,
+    rec.nu_nis_pessoa,
+    rec.dt_nasc_pessoa,
+    rec.nu_cpf_pessoa,
+    ant.qt_membro_familia,--prevalece o mais recente
+    rec.dt_cadastramento_memb,
+    rec.vl_renda_media_fam
+from registros_recentes rec join registros_antigos ant on rec.nu_nis_pessoa = ant.nu_nis_pessoa
+where rec.row_num_recente = 1 and ant.row_num_antigo = 1
+union all 
+select * from referencia2024 where nu_nis_pessoa is null;
+```
+
 # Processamento Mensal
 - Criar pasta para o mês
  - pdm-dados/arquivossgp/202407
