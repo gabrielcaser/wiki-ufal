@@ -22,14 +22,14 @@ Sumário
 
 - importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
 
-## 4. Gerar tabela de referencia
-- referencia202402
+## 4. Gerar tabela pessoa_familia
+- pessoa_fam202402
 
 ```
-create table referencia202402
+create table pessoa_fam202402
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/202402/referencia/'
+    external_location = 's3://pdm-dados/arquivosmds/202402/pessoa_fam/'
 ) AS 
 select 
     distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.NO_PESSOA,
@@ -47,6 +47,21 @@ select
 from familia202402 f
 join pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM
 
+```
+- remover cpfs duplicados, considerando quem tem data de atualização mais recente
+
+```
+create table referencia202402
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/202402/referencia/'
+) AS 
+with
+pessoas_rankeadas as(
+    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam desc) as row_num from pessoa_fam202402 p
+)
+select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_atualizacao_fam
+from pessoas_rankeadas where row_num = 1 or nu_cpf_pessoa is null;
 ```
 
 # Processamento da Base de Referência de Junho
