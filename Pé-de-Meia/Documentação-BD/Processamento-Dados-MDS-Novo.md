@@ -189,10 +189,10 @@ WITH (
 ) AS 
 with
 registros_recentes as(
-    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam desc) as row_num_recente from referencia2024_repet p
+    select p.*,row_number() over (partition by nu_cpf_pessoa order by dt_atualizacao_fam desc) as row_num_recente from referencia2024_repet p
 ),
 registros_antigos as (
-    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam asc) as row_num_antigo from referencia2024_repet p
+    select p.*,row_number() over (partition by nu_cpf_pessoa order by dt_atualizacao_fam asc) as row_num_antigo from referencia2024_repet p
 )
 select 
     rec.cd_ibge_cadastro,
@@ -208,6 +208,9 @@ select
     rec.dt_cadastramento_memb,
     rec.vl_renda_media_fam
 from registros_recentes rec join registros_antigos ant on rec.nu_cpf_pessoa = ant.nu_cpf_pessoa
+where rec.row_num_recente = 1 and ant.row_num_antigo = 1
+union all 
+select * from referencia2024_repet where nu_cpf_pessoa is null;
 ```
 
 # Processamento Mensal
