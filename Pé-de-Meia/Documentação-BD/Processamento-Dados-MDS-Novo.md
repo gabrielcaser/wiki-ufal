@@ -132,10 +132,10 @@ from pessoas_rankeadas where row_num = 1 or nu_cpf_pessoa is null;
 - Query
 
 ```
-create table referencia2024
+create table referencia2024_repet
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/referencia/2024'
+    external_location = 's3://pdm-dados/arquivosmds/referencia/2024_com_repet'
 ) AS 
 with 
 juncao as (
@@ -175,8 +175,39 @@ select
     coalesce(pjun_dt_nasc_pessoa,pjan_dt_nasc_pessoa) as dt_nasc_pessoa,
     coalesce(pjun_nu_cpf_pessoa,pjan_nu_cpf_pessoa) as nu_cpf_pessoa,
     coalesce(pjan_qt_membro_familia,pjun_qt_membro_familia) as qt_membro_familia, -- janeiro prevalece para QT_MEMBRO_FAM
+    dt_cadastramento_memb,
     vl_renda_media_fam
 from juncao;
+```
+- Eliminar cpfs repetidos
+  - em caso de repetição considera o registro mais recente, porém conserva o marc_pbf e qt_membro_fam mais antigo
+```
+create table referencia2024
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/referencia/2024'
+) AS 
+with
+registros_recentes as(
+    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam desc) as row_num_recente from referencia2024_repet p
+),
+registros_antigos as (
+    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam asc) as row_num_antigo from referencia2024_repet p
+)
+select 
+    rec.cd_ibge_cadastro,
+    rec.co_familiar_fam,
+    ant.marc_pbf,-- prevalece o mais antigo
+    rec.co_chv_natural_pessoa,
+    rec.dt_atualizacao_fam,
+    rec.no_pessoa,
+    rec.nu_nis_pessoa,
+    rec.dt_nasc_pessoa,
+    rec.nu_cpf_pessoa,
+    ant.qt_membro_familia,--prevalece o mais recente
+    rec.dt_cadastramento_memb,
+    rec.vl_renda_media_fam
+from registros_recentes rec join registros_antigos ant on rec.nu_cpf_pessoa = ant.nu_cpf_pessoa
 ```
 
 # Processamento Mensal
