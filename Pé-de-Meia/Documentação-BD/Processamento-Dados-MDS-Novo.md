@@ -252,6 +252,7 @@ select * from referencia2024 where nu_nis_pessoa is null;
  - pdm-dados/arquivossgp/202407
 
 ## Gerar dados SGP
+- extrair dados do esquema sgp
 
 ```
 select 
@@ -264,6 +265,7 @@ select
 	dt_fim_matricula as rede_dt_fim_matricula,
 	tms.created_at as rede_dt_criacao_matricula, 
 	extract (year from tms.created_at)as nu_ano_matricula,
+        rede_dt_inicio_periodo_letivo
 	co_tipo_justificativa_desmatricula, 
 	te.co_pessoa as rede_co_pessoa,
 	no_pessoa as rede_no_pessoa, 
