@@ -6,6 +6,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -103,9 +104,9 @@ SELECT t.co_pessoa AS co_pdm,
        t.no_pessoa,
        tm.no_pessoa,
        t.nu_cpf AS cpf_pdm, 
-       tm.nu_cpf AS cpf_sgp,
+       tm.nu_cpf AS cpf_sgp
 FROM sgp.tb_estudante t, 
-    tb_estudante_tmp tm --USING (co_pessoa)
+    tb_estudante_temp tm --USING (co_pessoa)
 WHERE t.co_pessoa <> tm.co_pessoa AND  
       t.nu_cpf = tm.nu_cpf 
 ```
@@ -118,7 +119,7 @@ SELECT t.co_pessoa AS co_pdm,
        t.nu_nis AS nis_pdm,
        tm.nu_nis AS nis_sgp  
 FROM sgp.tb_estudante t, 
-    tb_estudante_tmp tm --USING (co_pessoa)
+    tb_estudante_temp tm --USING (co_pessoa)
 WHERE t.co_pessoa <> tm.co_pessoa AND  
       t.nu_nis = tm.nu_nis 
 ```
