@@ -5,6 +5,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -80,7 +81,7 @@ from academico.tb_frequencia_mensal_matricula tfmm;
 ## 1.2. Fazer dump das tabelas de interesse no banco do SGP
 
 ```
-pg_dump -h host -U user -d postgres -t public.tb_estudante_temp -t public.tb_matricula_temp -t public.tb_frequencia_mensal_matricula_temp -F c -b -v sgp202408.backup
+pg_dump -h host -U user -d postgres -t public.tb_estudante_temp -t public.tb_matricula_temp -t public.tb_frequencia_mensal_matricula_temp -F c -b -v -f sgp202408.backup
 ```
 
 # 2. Banco PDM
