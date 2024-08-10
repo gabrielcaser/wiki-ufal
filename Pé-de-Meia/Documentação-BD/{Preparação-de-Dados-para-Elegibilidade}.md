@@ -7,6 +7,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -99,29 +100,29 @@ pg_restore -h host -U user -d pdm -v sgp202408.backup
 # 2.2 Verificação de unicidade de chaves
 - CPF
 ```
-SELECT t.co_pessoa AS co_pdm,
-       tm.co_pessoa AS co_sgp,
-       t.no_pessoa,
-       tm.no_pessoa,
-       t.nu_cpf AS cpf_pdm, 
-       tm.nu_cpf AS cpf_sgp
-FROM sgp.tb_estudante t, 
-    tb_estudante_temp tm --USING (co_pessoa)
+SELECT 
+	t.co_pessoa AS co_pdm,
+	t.no_pessoa,
+	t.nu_cpf AS cpf_pdm, 
+	tm.co_pessoa AS co_sgp,
+	tm.no_pessoa,
+	tm.nu_cpf AS cpf_sgp
+FROM sgp.tb_estudante t, tb_estudante_temp tm
 WHERE t.co_pessoa <> tm.co_pessoa AND  
-      t.nu_cpf = tm.nu_cpf 
+      t.nu_cpf = tm.nu_cpf;
 ```
 - NIS
 ```
-SELECT t.co_pessoa AS co_pdm,
-       tm.co_pessoa AS co_sgp,
-       t.no_pessoa,
-       tm.no_pessoa,
-       t.nu_nis AS nis_pdm,
-       tm.nu_nis AS nis_sgp  
-FROM sgp.tb_estudante t, 
-    tb_estudante_temp tm --USING (co_pessoa)
+SELECT 
+	t.co_pessoa AS co_pdm,
+	t.no_pessoa,
+	t.nu_nis AS nis_pdm,
+	tm.co_pessoa AS co_sgp,
+	tm.no_pessoa,
+	tm.nu_nis AS nis_sgp  
+FROM sgp.tb_estudante t, tb_estudante_temp tm
 WHERE t.co_pessoa <> tm.co_pessoa AND  
-      t.nu_nis = tm.nu_nis 
+      t.nu_nis = tm.nu_nis;
 ```
 - Adicionar códigos de pessoas problemáticas no NOT IN do UPSERT de estudante
 
@@ -130,21 +131,20 @@ WHERE t.co_pessoa <> tm.co_pessoa AND
 - tb_estudante
 
 ```
-NSERT INTO sgp.tb_estudante(co_pessoa,no_pessoa,nu_cpf, nu_nis,dt_nascimento,st_cpf_validado,dt_validacao_cpf,created_at, updated_at,deleted_at,st_impedimento)
+INSERT INTO sgp.tb_estudante(co_pessoa,no_pessoa,nu_cpf, nu_nis,dt_nascimento,st_cpf_validado,dt_validacao_cpf,created_at, updated_at,deleted_at,st_impedimento)
 SELECT
     et.co_pessoa,
     et.no_pessoa,
     et.nu_cpf,
     et.nu_nis,
     et.dt_nascimento,
-    et.st_cpf_validado,
-    et.dt_validacao_cpf,
+    null,--et.st_cpf_validado,
+    null,--et.dt_validacao_cpf,
     et.created_at,
     et.updated_at,
     et.deleted_at,
-    et.st_impedimento
-FROM sgp.tb_estudante t JOIN estudante_tmp et USING (co_pessoa)
-    
+    0 -- et.st_impedimento
+FROM sgp.tb_estudante t JOIN tb_estudante_temp et USING (co_pessoa)
 WHERE et.co_pessoa 
                   --NOT IN (X,Y,Z) AND 
     ( t.no_pessoa  <> et.no_pessoa OR 
