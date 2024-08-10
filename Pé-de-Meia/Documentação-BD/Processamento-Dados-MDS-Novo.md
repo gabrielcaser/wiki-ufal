@@ -303,6 +303,36 @@ ds_checksum varchar,
 rede_dt_inicio_periodo_letivo date
 ```
 
+## Tratar os dados do sgp
+
+```
+create table sgp202408_tratado
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivossgp/202408_tratado'
+) AS 
+select 
+    rede_co_matricula_sgp,
+    rede_co_serie_ano,
+    rede_co_unidade_ensino,
+    rede_st_matricula_ativa,
+    rede_st_matricula_prazo_programa,
+    rede_dt_inicio_matricula,
+    rede_dt_fim_matricula,
+    rede_dt_criacao_matricula,
+    nu_ano_matricula,
+    co_tipo_justificativa_desmatricula,
+    date(rede_dt_inicio_periodo_letivo) as rede_dt_inicio_periodo_letivo,
+    rede_co_pessoa,
+    rede_no_pessoa,
+    case when rede_nu_cpf <> '' then replace(rede_nu_cpf, '"','') else null end as rede_nu_cpf,
+    case when rede_nu_nis <> '' then replace(rede_nu_nis, '"','') else null end as rede_nu_nis,
+    rede_dt_nascimento,
+    ds_checksum
+from sgp202408
+where rede_co_matricula_sgp is not null;
+```
+
 ## Fazer o left join entre a tabela sgp e a tabela de referência
 
 ```
