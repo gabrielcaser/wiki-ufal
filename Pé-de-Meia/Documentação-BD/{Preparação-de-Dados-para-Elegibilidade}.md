@@ -4,6 +4,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -68,10 +69,10 @@ select
 	qt_horas_letivas_presentes_periodo,
 	co_tipo_justificativa_suspensao_aula,
         co_tipo_justificativa_edicao_frequencia
-	null as pc_frequencia_mensal
+	null as pc_frequencia_mensal,
         created_at,
 	updated_at,
-	deleted_at,
+	deleted_at
 from academico.tb_frequencia_mensal_matricula tfmm; 
 
 ```
