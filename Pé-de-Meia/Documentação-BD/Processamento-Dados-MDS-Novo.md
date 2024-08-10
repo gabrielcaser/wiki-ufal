@@ -265,8 +265,8 @@ select
 	dt_fim_matricula as rede_dt_fim_matricula,
 	tms.created_at as rede_dt_criacao_matricula, 
 	extract (year from tms.created_at)as nu_ano_matricula,
-        rede_dt_inicio_periodo_letivo
 	co_tipo_justificativa_desmatricula, 
+	rede_dt_inicio_periodo_letivo,
 	te.co_pessoa as rede_co_pessoa,
 	no_pessoa as rede_no_pessoa, 
 	nu_cpf as rede_nu_cpf, 
@@ -274,7 +274,7 @@ select
 	dt_nascimento as rede_dt_nascimento,
 	null as ds_checksum
 from sgp.tb_estudante te
-join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
+join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa;
 where co_serie_ano not in (45, 48, 62, 63, 67,71,74);
 ```
 - exportar csv gerado para pasta do mês
