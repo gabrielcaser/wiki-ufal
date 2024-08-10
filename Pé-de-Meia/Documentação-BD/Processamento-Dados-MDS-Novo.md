@@ -285,6 +285,12 @@ where co_serie_ano not in (45, 48, 62, 63, 67,71,74);
 ## Fazer o left join entre a tabela sgp e a tabela de referência
 
 ```
-select * from sgp202407
-left join referencia_anual_2024 on rede_nu_cpf = "MDS_NU_CPF" or rede_nu_nis = "MDS_NU_NIS";
+SELECT *
+FROM sgp202407 s
+LEFT JOIN referencia_anual_2024 r ON 
+    CASE 
+        WHEN s.rede_nu_cpf = r.mds_nu_cpf THEN 1 
+        WHEN s.rede_nu_nis = r.mds_nu_nis THEN 1 
+        ELSE 0 
+    END = 1;
 ```
