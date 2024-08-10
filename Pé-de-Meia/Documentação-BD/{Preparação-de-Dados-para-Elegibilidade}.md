@@ -3,6 +3,7 @@ title: Preparação de Dados para Elegibilidade
 ---
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -48,7 +49,7 @@ select
         co_forma_oraganizacao_turma,
         nu_turma_organizacao_quantidade_total,
         nu_estudante_eja_ano_periodo,
-        fl_estudante_integra as tp_estudante_integral,
+        fl_estudante_integral as tp_estudante_integral,
 	created_at,
 	updated_at,
 	deleted_at
