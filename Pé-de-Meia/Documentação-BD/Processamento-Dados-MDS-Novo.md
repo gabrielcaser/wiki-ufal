@@ -293,7 +293,7 @@ rede_dt_inicio_matricula date,
 rede_dt_fim_matricula date,
 rede_dt_criacao_matricula date,
 nu_ano_matricula int,
-co_tipo_justificativa_desmatricula tinyint
+co_tipo_justificativa_desmatricula tinyint,
 rede_co_pessoa bigint,
 rede_nu_cpf varchar,
 rede_no_pessoa varchar,
