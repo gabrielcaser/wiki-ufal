@@ -280,7 +280,28 @@ where co_serie_ano not in (45, 48, 62, 63, 67,71,74);
 - exportar csv gerado para pasta do mês
 
 ## Criar a tabela sgp do mes no athena
-- sgp202407.csv
+- sgp202408.csv
+- colunas
+
+```
+rede_co_matricula_sgp bigint,
+rede_co_serie_ano tinyint,
+rede_co_unidade_ensino bigint,
+rede_st_matricula_ativa bool,
+rede_st_matricula_prazo_programa bool,
+rede_dt_inicio_matricula date, 
+rede_dt_fim_matricula date,
+rede_dt_criacao_matricula date,
+nu_ano_matricula int,
+co_tipo_justificativa_desmatricula tinyint
+rede_co_pessoa bigint,
+rede_nu_cpf varchar,
+rede_no_pessoa varchar,
+rede_nu_nis varchar,
+rede_dt_nascimento date,
+ds_checksum varchar,
+rede_dt_inicio_periodo_letivo date
+```
 
 ## Fazer o left join entre a tabela sgp e a tabela de referência
 
