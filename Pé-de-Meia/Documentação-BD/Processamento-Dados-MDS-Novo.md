@@ -294,13 +294,13 @@ rede_dt_fim_matricula date,
 rede_dt_criacao_matricula date,
 nu_ano_matricula int,
 co_tipo_justificativa_desmatricula tinyint,
+rede_dt_inicio_periodo_letivo date,
 rede_co_pessoa bigint,
-rede_nu_cpf varchar,
 rede_no_pessoa varchar,
+rede_nu_cpf varchar,
 rede_nu_nis varchar,
 rede_dt_nascimento date,
-ds_checksum varchar,
-rede_dt_inicio_periodo_letivo date
+ds_checksum varchar
 ```
 
 ## Tratar os dados do sgp
