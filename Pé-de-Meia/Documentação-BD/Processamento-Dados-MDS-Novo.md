@@ -263,7 +263,7 @@ select
 	st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
 	dt_inicio_matricula as rede_dt_inicio_matricula, 
 	dt_fim_matricula as rede_dt_fim_matricula,
-	tms.created_at as rede_dt_criacao_matricula, 
+	date(tms.created_at) as rede_dt_criacao_matricula, 
 	extract (year from tms.created_at)as nu_ano_matricula,
 	co_tipo_justificativa_desmatricula, 
 	dt_inicio_periodo_letivo as rede_dt_inicio_periodo_letivo,
