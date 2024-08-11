@@ -336,12 +336,62 @@ where rede_co_matricula_sgp is not null;
 ## Fazer o left join entre a tabela sgp e a tabela de referência
 
 ```
-SELECT *
-FROM sgp202407 s
-LEFT JOIN referencia_anual_2024 r ON 
-    CASE 
-        WHEN s.rede_nu_cpf = r.mds_nu_cpf THEN 1 
-        WHEN s.rede_nu_nis = r.mds_nu_nis THEN 1 
-        ELSE 0 
-    END = 1;
+create table tuplas202408
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/elegibilidade/202408'
+) AS 
+with 
+match_cpf as (
+    select * from sgp202408_tratado s join referencia_anual_2024 r on (s.rede_nu_cpf = r.nu_cpf_pessoa) -- 5.297.150
+),
+match_nis as (
+    select s.*,r.* from sgp202408_tratado s join referencia_anual_2024 r on (s.rede_nu_nis = r.nu_nis_pessoa) -- 72.552
+    left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp where mc.rede_co_matricula_sgp is null
+),
+sem_match as (
+    select s.*,null,null,null,null,null,null,null,null,null,null,null,null from sgp202408_tratado s -- 2.603.618
+    left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp
+    left join match_nis mn on s.rede_co_matricula_sgp = mn.rede_co_matricula_sgp 
+    where mc.rede_co_matricula_sgp is null and mn.rede_co_matricula_sgp is null
+)
+select * from match_cpf 
+union
+select * from match_nis
+union
+select * from sem_match;
+```
+
+## Gerar o CSV para elegibilidade
+
+```
+select 
+    rede_co_matricula_sgp, 
+    rede_co_serie_ano, 
+    rede_co_unidade_ensino,
+    rede_st_matricula_ativa,
+    rede_st_matricula_prazo_programa,
+    rede_dt_inicio_matricula, 
+    rede_dt_fim_matricula,
+    rede_dt_criacao_matricula, 
+    rede_dt_inicio_periodo_letivo
+    nu_ano_matricula,
+    co_tipo_justificativa_desmatricula,
+    rede_co_pessoa,
+    rede_no_pessoa,
+    rede_nu_cpf,
+    rede_nu_nis,
+    rede_dt_nascimento,
+    ds_checksum, 
+    cd_ibge_cadastro as mds_cd_ibge_cadastro,
+    co_familiar_fam as mds_co_familiar_fam,
+    marc_pbf as mds_marc_pbf, 
+    co_chv_natural_pessoa as mds_co_chv_natural_pessoa,
+    no_pessoa as mds_no_pessoa_mds,
+    nu_nis_pessoa as mds_nu_nis, 
+    dt_nasc_pessoa as mds_dt_nascimento, 
+    nu_cpf_pessoa as mds_nu_cpf,
+    qt_membro_familia as mds_qt_membro_familia, 
+    vl_renda_media_fam as mds_vl_renda_media_fam
+from tuplas202408;
 ```
