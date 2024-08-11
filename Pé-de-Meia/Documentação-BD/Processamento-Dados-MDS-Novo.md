@@ -374,7 +374,7 @@ select
     rede_dt_inicio_matricula, 
     rede_dt_fim_matricula,
     rede_dt_criacao_matricula, 
-    rede_dt_inicio_periodo_letivo
+    rede_dt_inicio_periodo_letivo,
     nu_ano_matricula,
     co_tipo_justificativa_desmatricula,
     rede_co_pessoa,
