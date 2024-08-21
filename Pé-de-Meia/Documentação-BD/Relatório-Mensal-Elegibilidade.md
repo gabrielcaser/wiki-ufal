@@ -182,3 +182,5 @@ where co_tipo_status_atual_parcela = 106 and tp.created_at > '20240801'
 group by sg_uf;
 ```
 
+<h1> Redes </h1>
+
