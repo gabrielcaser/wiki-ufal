@@ -217,7 +217,7 @@ elegibilidade_estudante as(
 			else 4
 		end as situacao
 	from elegibilidade.mv_elegibilidade_matricula mem
-	order by co_pessoa,co_uf,situacao
+	order by co_pessoa,co_uf,co_rede,situacao
 )
 select sg_uf,no_municipio_rede,co_rede,no_dependencia_administrativa,no_rede, qtd from indices
 left join (
