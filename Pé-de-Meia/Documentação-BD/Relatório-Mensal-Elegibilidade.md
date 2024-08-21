@@ -298,6 +298,7 @@ left join (
 	group by tuf.sg_uf,tm.no_municipio,tr.co_rede,tda.no_dependencia_administrativa,tr.no_rede
 )as subquery using(co_rede)
 order by ordem;
+```
 
 <h1> Secretarias Estaduais </h1>
 
