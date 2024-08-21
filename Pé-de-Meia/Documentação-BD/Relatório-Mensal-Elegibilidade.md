@@ -156,4 +156,29 @@ and ea.co_pessoa is null
 group by tuf.sg_uf;
 ```
 
+<h3> Quantidade de Parcelas Geradas no Mês </h3>
+
+```
+select sg_uf,count(1) from pagamento.tb_parcela tp
+join pagamento.tb_parcela_matricula_programa using(co_parcela)
+join pagamento.tb_matricula_programa using(co_matricula_programa)
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+join sgp.tb_unidade_ensino tue using(co_unidade_ensino)
+join sgp.tb_uf tuf using(co_uf)
+where tp.created_at > '20240801'
+group by sg_uf;
+```
+
+<h3> Quantidade de Parcelas Bloqueadas no Mês </h3>
+
+```
+select sg_uf,count(1) from pagamento.tb_parcela tp
+join pagamento.tb_parcela_matricula_programa using(co_parcela)
+join pagamento.tb_matricula_programa using(co_matricula_programa)
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+join sgp.tb_unidade_ensino tue using(co_unidade_ensino)
+join sgp.tb_uf tuf using(co_uf)
+where co_tipo_status_atual_parcela = 106 and tp.created_at > '20240801'
+group by sg_uf;
+```
 
