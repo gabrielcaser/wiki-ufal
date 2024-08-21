@@ -206,7 +206,7 @@ as co_rede,
 ),
 elegibilidade_estudante as(
 	select 
-		distinct on (co_pessoa,co_uf) 
+		distinct on (co_pessoa,co_uf,co_rede) 
 		co_pessoa,
 		co_uf,
 		sg_uf,no_municipio_rede,co_rede,no_dependencia_administrativa,no_rede,
@@ -321,7 +321,7 @@ indices as (
 ),
 elegibilidade_estudante as(
 	select 
-		distinct on (co_pessoa,co_uf) 
+		distinct on (co_pessoa,co_uf,co_rede) 
 		co_pessoa,
 		co_uf,
 		sg_uf,co_rede,no_rede,
