@@ -71,8 +71,6 @@ select
 	ae.dt_execucao AS dt_avaliacao_elegibilidade,
 	ae.co_grupo_criterio_inelegibilidade AS co_modalidade_programa,
 	ae.no_grupo_criterio_inelegibilidade as no_modalidade_programa,
-	tciinel.lista_criterios as tcis_inelegibilidade,
-	tciind.lista_criterios as tcis_elegibilidade_indefinida,
 	case
 	    WHEN p.co_parcela is not null THEN p.nu_ano_mes_competencia
 	    ELSE NULL
@@ -90,20 +88,22 @@ select
 		when co_tipo_status_matricula_programa_atual = 101 then ds_tipo_status_matricula_programa
 		when co_tipo_status_matricula_programa_atual = 901 then ttpib.ds_tipo_pendencia_instituicao_bancaria
 		when co_tipo_status_matricula_programa_atual = 902 and detalhamento_pendencia_bancaria is not null then ttpib.ds_tipo_pendencia_instituicao_bancaria
-		when co_tipo_status_matricula_programa_atual = 902 and detalhamento_pendencia_bancaria is null then 'O CPF do estudante não foi fornecido no Sistema Gestão Presente. Caso essa informação esteja ausente, realize a correção e envie na próxima janela de remessa de dados.'
-		when co_tipo_status_matricula_programa_atual between 200 and 305 then no_tipo_status_matricula_programa
-		when tciinel.lista_criterios is not null then tciinel.ds_criterios
-		when tciind.lista_criterios is not null then tciind.ds_criterios
+		when co_tipo_status_matricula_programa_atual = 902 and detalhamento_pendencia_bancaria is null then 'O CPF do estudante não foi fornecido no Sistema Gestão Presente. Realize a correção e envie na próxima janela de remessa de dados.'
+		when co_tipo_status_matricula_programa_atual = 201 then coalesce(tciinel.ds_criterios, '')|| coalesce(tciind.ds_criterios,'')
+		when co_tipo_status_matricula_programa_atual between 202 and 305 then no_tipo_status_matricula_programa
+		when tciinel.lista_criterios is not null then coalesce(tciinel.ds_criterios, '') || coalesce(tciind.ds_criterios,'')
+		when tciind.lista_criterios is not null then coalesce(tciinel.ds_criterios, '') || coalesce(tciind.ds_criterios,'')
 		when co_avaliacao_elegibilidade_matricula is null then 'Matrícula cancelada não processada ou os dados fornecidos são insuficientes para o processo de avaliação'
 		else null 
 	end as ds_status_programa,
 	case
 		when te.st_impedimento <> 0 then jsonb_build_object('nome',(select no_tipo_status_matricula_programa from pagamento.tb_tipo_status_matricula_programa where co_tipo_status_matricula_programa = te.st_impedimento),'descricao',(select ds_tipo_status_matricula_programa from pagamento.tb_tipo_status_matricula_programa where co_tipo_status_matricula_programa = te.st_impedimento))
 		when co_tipo_status_matricula_programa_atual = 902 and detalhamento_pendencia_bancaria is not null then detalhamento_pendencia_bancaria
-		when co_tipo_status_matricula_programa_atual = 902 and detalhamento_pendencia_bancaria is null then jsonb_build_object('nome', 'CPF não informado', 'descricao', 'O CPF do estudante não foi fornecido no Sistema Gestão Presente. Caso essa informação esteja ausente, realize a correção e envie na próxima janela de remessa de dados.') 
-		when co_tipo_status_matricula_programa_atual between 200 and 305 then jsonb_build_object('nome',no_tipo_status_matricula_programa,'descricao',ds_tipo_status_matricula_programa) 
-		when tciinel.lista_criterios is not null then tciinel.detalhamento_criterios
-		when tciind.lista_criterios is not null then tciind.detalhamento_criterios
+		when co_tipo_status_matricula_programa_atual = 902 and detalhamento_pendencia_bancaria is null then jsonb_build_object('nome', 'CPF não informado', 'descricao', 'O CPF do estudante não foi fornecido no Sistema Gestão Presente. Realize a correção e envie na próxima janela de remessa de dados.') 
+		when co_tipo_status_matricula_programa_atual = 201 then coalesce(tciinel.detalhamento_criterios, '{}'::jsonb) || coalesce(tciind.detalhamento_criterios, '{}'::jsonb)
+		when co_tipo_status_matricula_programa_atual between 202 and 305 then jsonb_build_object('nome',no_tipo_status_matricula_programa,'descricao',ds_tipo_status_matricula_programa) 
+		when tciinel.lista_criterios is not null then coalesce(tciinel.detalhamento_criterios, '{}'::jsonb) || coalesce(tciind.detalhamento_criterios, '{}'::jsonb)
+		when tciind.lista_criterios is not null then coalesce(tciinel.detalhamento_criterios, '{}'::jsonb) || coalesce(tciind.detalhamento_criterios, '{}'::jsonb)
 		when co_avaliacao_elegibilidade_matricula is null then jsonb_build_object('nome','Não processada', 'descricao','Matrícula cancelada não processada ou os dados fornecidos são insuficientes para o processo de avaliação')
 		else null
 	end as ds_detalhamento
@@ -125,12 +125,12 @@ left join parcelas p on pm.co_parcela = p.co_parcela
 left join pendencias_bancarias pb on p.co_parcela = pb.co_parcela
 left join pagamento.tb_tipo_pendencia_instituicao_bancaria ttpib using(co_tipo_pendencia_instituicao_bancaria)
 
-CREATE index mv_status_elegibilidade_matricula_co_pessoa_idx ON elegibilidade.mv_elegibilidade_matricula USING btree (co_pessoa);
-CREATE index mv_status_elegibilidade_matricula_nu_cpf_idx ON elegibilidade.mv_elegibilidade_matricula USING btree (nu_cpf);
-CREATE index mv_status_elegibilidade_matricula_nu_nis_idx ON elegibilidade.mv_elegibilidade_matricula USING btree (nu_nis);
-CREATE index mv_status_elegibilidade_matricula_co_matricula_idx  ON elegibilidade.mv_elegibilidade_matricula USING btree (co_matricula);
-CREATE index mv_status_elegibilidade_matricula_co_rede_idx ON elegibilidade.mv_elegibilidade_matricula USING btree (co_rede);
-CREATE index mv_status_elegibilidade_matricula_no_status_programa_idx ON elegibilidade.mv_elegibilidade_matricula USING btree (no_status_programa);
+CREATE index mv_status_elegibilidade_matricula_co_pessoa_idx ON elegibilidade.mv_status_elegibilidade_matricula USING btree (co_pessoa);
+CREATE index mv_status_elegibilidade_matricula_nu_cpf_idx ON elegibilidade.mv_status_elegibilidade_matricula USING btree (nu_cpf);
+CREATE index mv_status_elegibilidade_matricula_nu_nis_idx ON elegibilidade.mv_status_elegibilidade_matricula USING btree (nu_nis);
+CREATE index mv_status_elegibilidade_matricula_co_matricula_idx  ON elegibilidade.mv_status_elegibilidade_matricula USING btree (co_matricula);
+CREATE index mv_status_elegibilidade_matricula_co_rede_idx ON elegibilidade.mv_status_elegibilidade_matricula USING btree (co_rede);
+CREATE index mv_status_elegibilidade_matricula_no_status_programa_idx ON elegibilidade.mv_status_elegibilidade_matricula USING btree (no_status_programa);
 
 ```
 
