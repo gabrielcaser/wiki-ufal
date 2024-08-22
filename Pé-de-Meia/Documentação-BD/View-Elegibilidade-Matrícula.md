@@ -145,4 +145,6 @@ CREATE index mv_status_elegibilidade_matricula_no_status_programa_idx ON elegibi
   - no situação > no_status_programa
   - co_status > -
 - ds_observacao > ds_status_programa
-- ds_criterio > tcis_inelegibilidade e tcis_elegibilidade_indefinida
+- ds_criterio > -
+- Colunas criadas
+  - ds_detalhamento
