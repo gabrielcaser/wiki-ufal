@@ -50,7 +50,7 @@ select
 	te.dt_nascimento,
 	tms.co_matricula_sgp AS co_matricula,
 	tms.co_serie_ano,
-	tsa.co_serie_ano,
+	tsa.no_serie_ano,
 	tms.st_matricula_ativa,
 	case
 		when st_matricula_ativa = true or (st_matricula_ativa = false and co_tipo_justificativa_desmatricula <> 1) then true
@@ -80,7 +80,9 @@ select
 	case
 		when te.st_impedimento <> 0 then 'Não elegível'
 		when co_tipo_status_matricula_programa_atual in (101,901,902) then no_tipo_status_matricula_programa
-		when co_tipo_status_matricula_programa_atual between 200 and 305 then 'Não elegível'
+		when co_tipo_status_matricula_programa_atual = 201 and tciinel.detalhamento_criterios is not null then 'Não elegível'
+		when co_tipo_status_matricula_programa_atual = 201 and tciinel.detalhamento_criterios is null then 'Elegibilidade indefinida'
+		when co_tipo_status_matricula_programa_atual between 202 and 305 then 'Não elegível'
 		when tciinel.lista_criterios is not null then 'Não elegível'
 		when tciind.lista_criterios is not null then 'Elegibilidade indefinida'
 		when co_avaliacao_elegibilidade_matricula is null then 'Matrícula não processada'
