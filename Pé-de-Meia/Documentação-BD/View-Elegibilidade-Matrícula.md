@@ -90,7 +90,8 @@ select
 	case
 		when te.st_impedimento <> 0 then (select no_tipo_status_matricula_programa from pagamento.tb_tipo_status_matricula_programa where co_tipo_status_matricula_programa = te.st_impedimento)
 		when co_tipo_status_matricula_programa_atual = 101 then ds_tipo_status_matricula_programa
-		when co_tipo_status_matricula_programa_atual = 901 then ttpib.ds_tipo_pendencia_instituicao_bancaria
+		WHEN tmp.co_tipo_status_matricula_programa_atual = 901 and ttpib.ds_tipo_pendencia_instituicao_bancaria is null then ttsmp.ds_tipo_status_matricula_programa
+                when co_tipo_status_matricula_programa_atual = 901 then ttpib.ds_tipo_pendencia_instituicao_bancaria
 		when co_tipo_status_matricula_programa_atual = 902 and detalhamento_pendencia_bancaria is not null then ttpib.ds_tipo_pendencia_instituicao_bancaria
 		when co_tipo_status_matricula_programa_atual = 902 and detalhamento_pendencia_bancaria is null then 'O CPF do estudante não foi fornecido no Sistema Gestão Presente. Realize a correção e envie na próxima janela de remessa de dados.'
 		when co_tipo_status_matricula_programa_atual = 201 then coalesce(tciinel.ds_criterios, '')|| coalesce(tciind.ds_criterios,'')
