@@ -77,22 +77,55 @@ select situacao,count(1) from elegibilidade_estudante
 group by situacao;
 ```
 
+<h3> Quantidade de Elegíveis antes de Junho </h3>
+
+```
+select count(distinct co_pessoa) from pagamento.tb_matricula_programa tmp 
+join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+where dt_ingresso_programa < '20240701' and co_tipo_status_matricula_programa_atual in (101,901)
+```
+
 <h3> Quantidade de Elegíveis após Agosto</h3>
 
 ```
 with 
-elegiveis_antigos as(
-	select count(distinct co_pessoa)
-	from pagamento.tb_matricula_programa tmp 
+pessoas_ate_junho as (
+	select distinct co_pessoa from pagamento.tb_matricula_programa tmp 
 	join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
-	where dt_ingresso_programa < '20240801' and co_tipo_status_matricula_programa_atual = 101
+	where dt_ingresso_programa < '20240701' and co_tipo_status_matricula_programa_atual in (101,901)
 )
-select count(distinct co_pessoa)
-from pagamento.tb_matricula_programa tmp 
+select count(distinct tms.co_pessoa) from pagamento.tb_matricula_programa tmp 
 join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
-left join elegiveis_antigos ea using(co_pessoa)
-where dt_ingresso_programa >= '20240801' and co_tipo_status_matricula_programa_atual = 101
-and ea.co_pessoa is null
+left join pessoas_ate_junho paj on tms.co_pessoa = paj.co_pessoa
+where dt_ingresso_programa > '20240701' and co_tipo_status_matricula_programa_atual in (101,901)
+and paj.co_pessoa is null;
+```
+
+<h3> Quantidade de Não elegíveis antes de Junho </h3>
+```
+with 
+elegiveis as (
+	select distinct co_pessoa from pagamento.tb_matricula_programa tmp 
+	join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+	where dt_ingresso_programa < '20240701' and co_tipo_status_matricula_programa_atual in (101,901)
+)
+select count(distinct tms.co_pessoa) from sgp.tb_matricula_sgp tms
+left join elegiveis el on tms.co_pessoa = el.co_pessoa
+where el.co_pessoa is null and tms.created_at < '20240701';
+```
+
+<h3> Quantidade de Não Elegíveis após Agosto</h3>
+
+```
+with 
+elegiveis as(
+	select distinct co_pessoa from pagamento.tb_matricula_programa tmp 
+	join sgp.tb_matricula_sgp tms using(co_matricula_sgp)
+	where co_tipo_status_matricula_programa_atual in (101,901)
+)
+select count(distinct tms.co_pessoa) from sgp.tb_matricula_sgp tms
+left join elegiveis el on tms.co_pessoa = el.co_pessoa
+where el.co_pessoa is null;
 ```
 
 <h1> Estados </h1>
