@@ -1,7 +1,8 @@
 ---
 title: Relatórios de Frequência e Pagamento de Frequência
 ---
-<h1> Frequências <h1>
+
+<h1> Frequências </h1>
 
 <h3> Frequências de Matrículas no SGP </h3>
 
