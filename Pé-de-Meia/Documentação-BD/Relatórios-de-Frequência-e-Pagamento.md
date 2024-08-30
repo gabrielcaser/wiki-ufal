@@ -3,6 +3,7 @@ title: Relatórios de Frequência e Pagamento de Frequência
 ---
 
 
+
 <h1> Frequências </h1>
 
 <h3> Frequências de Matrículas no SGP </h3>
@@ -66,6 +67,7 @@ group by sg_uf,no_municipio,co_inep,no_unidade_ensino;
 ```
 
 <h3> Estados de Parcelas </h3>
+
 ```
 select sg_uf,no_municipio,nu_inep,no_unidade_ensino,  
 count (case when nu_ano_mes_competencia = '202402' and co_tipo_status_processamento_parcela_frequencia = 101 then 1 else null end) as parc2_101,
