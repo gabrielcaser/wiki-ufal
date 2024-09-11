@@ -245,15 +245,7 @@ union all
 select * from referencia2024 where nu_nis_pessoa is null;
 ```
 
-# Processamento Mensal
-
-## Processar atualização do MDS do mês
-
-- Criar pasta para o mês
- - pdm-dados/arquivosmds/202408/pessoa
-- Subir arquivo csv de pessoa do mes 
-- Criar tabela pessoa202408 no Athena
- 
+# Processamento das Tuplas para o Primeiro Mês
 
 ## Gerar dados SGP
 
@@ -402,3 +394,42 @@ select
     vl_renda_media_fam as mds_vl_renda_media_fam
 from tuplas202408;
 ```
+
+# Processamento Mensal
+
+## Processar atualização do MDS do mês
+
+- Criar pasta para o mês
+ - pdm-dados/arquivosmds/202409/pessoa
+- Subir arquivo csv de pessoa do mes 
+- Criar tabela pessoa202409 no Athena
+- Criar tabela de referencia para o mes
+
+```
+create table referencia_mensal_202409
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/202409/referencia'
+) AS 
+select 
+    co_chv_natural_pessoa,
+    ref.cd_ibge_cadastro,
+    ref.co_familiar_fam,
+    ref.marc_pbf,
+    ref.dt_atualizacao_fam,
+    coalesce(atu.no_pessoa,ref.no_pessoa) as no_pessoa,
+    case
+        when atu.nu_nis_pessoa <> '' then atu.nu_nis_pessoa
+        else ref.nu_nis_pessoa
+    end as nu_nis_pessoa,
+    coalesce(atu.dt_nasc_pessoa,ref.dt_nasc_pessoa) as dt_nasc_pessoa,
+    case 
+        when atu.nu_cpf_pessoa <> '' then lpad(atu.nu_cpf_pessoa,11,'0')
+        else ref.nu_cpf_pessoa
+    end as nu_cpf_pessoa,
+    ref.qt_membro_familia,
+    ref.dt_cadastramento_memb,
+    ref.vl_renda_media_fam
+from referencia_anual_2024 ref left join pessoa202409 atu using(co_chv_natural_pessoa)
+```
+ 
