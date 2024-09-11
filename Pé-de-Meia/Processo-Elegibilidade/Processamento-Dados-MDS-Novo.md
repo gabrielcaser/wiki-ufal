@@ -409,27 +409,177 @@ from tuplas202408;
 create table referencia_mensal_202409
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/202409/referencia'
+    external_location = 's3://pdm-dados/arquivos_mds/202409/referencia'
 ) AS 
 select 
-    co_chv_natural_pessoa,
+    ref.co_chv_natural_pessoa,
     ref.cd_ibge_cadastro,
     ref.co_familiar_fam,
     ref.marc_pbf,
     ref.dt_atualizacao_fam,
     coalesce(atu.no_pessoa,ref.no_pessoa) as no_pessoa,
     case
-        when atu.nu_nis_pessoa <> '' then atu.nu_nis_pessoa
+        when atu.co_chv_natural_pessoa is not null and atu.nu_nis_pessoa <> '' then atu.nu_nis_pessoa
+        when atu.co_chv_natural_pessoa is not null and atu.nu_nis_pessoa = '' then null
         else ref.nu_nis_pessoa
     end as nu_nis_pessoa,
     coalesce(atu.dt_nasc_pessoa,ref.dt_nasc_pessoa) as dt_nasc_pessoa,
     case 
-        when atu.nu_cpf_pessoa <> '' then lpad(atu.nu_cpf_pessoa,11,'0')
+        when atu.co_chv_natural_pessoa is not null and atu.nu_cpf_pessoa <> '' then lpad(atu.nu_cpf_pessoa,11,'0')
+        when atu.co_chv_natural_pessoa is not null and atu.nu_cpf_pessoa = '' then null
         else ref.nu_cpf_pessoa
     end as nu_cpf_pessoa,
     ref.qt_membro_familia,
     ref.dt_cadastramento_memb,
     ref.vl_renda_media_fam
-from referencia_anual_2024 ref left join pessoa202409 atu using(co_chv_natural_pessoa)
+from referencia_anual_2024 ref 
+left join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 ```
  
+## Gerar dados SGP
+
+- Criar pasta para o mês
+ - pdm-dados/arquivossgp/202409
+- extrair dados do esquema sgp
+
+```
+select 
+	co_matricula_sgp as rede_co_matricula_sgp, 
+	co_serie_ano as rede_co_serie_ano, 
+	co_unidade_ensino as rede_co_unidade_ensino,
+	st_matricula_ativa as rede_st_matricula_ativa, 
+	st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
+	dt_inicio_matricula as rede_dt_inicio_matricula, 
+	dt_fim_matricula as rede_dt_fim_matricula,
+	date(tms.created_at) as rede_dt_criacao_matricula, 
+	extract (year from tms.created_at)as nu_ano_matricula,
+	co_tipo_justificativa_desmatricula, 
+	dt_inicio_periodo_letivo as rede_dt_inicio_periodo_letivo,
+	te.co_pessoa as rede_co_pessoa,
+	no_pessoa as rede_no_pessoa, 
+	nu_cpf as rede_nu_cpf, 
+	nu_nis as rede_nu_nis, 
+	dt_nascimento as rede_dt_nascimento,
+	null as ds_checksum
+from sgp.tb_estudante te
+join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
+where co_serie_ano not in (45, 48, 62, 63, 67,71,74);
+```
+- exportar csv gerado para pasta do mês
+
+## Criar a tabela sgp do mes no athena
+- sgp202409.csv
+- colunas
+
+```
+rede_co_matricula_sgp bigint,
+rede_co_serie_ano tinyint,
+rede_co_unidade_ensino bigint,
+rede_st_matricula_ativa boolean,
+rede_st_matricula_prazo_programa boolean,
+rede_dt_inicio_matricula date, 
+rede_dt_fim_matricula date,
+rede_dt_criacao_matricula date,
+nu_ano_matricula int,
+co_tipo_justificativa_desmatricula tinyint,
+rede_dt_inicio_periodo_letivo date,
+rede_co_pessoa bigint,
+rede_no_pessoa varchar,
+rede_nu_cpf varchar,
+rede_nu_nis varchar,
+rede_dt_nascimento date,
+ds_checksum varchar
+```
+
+## Tratar os dados do sgp
+
+```
+create table sgp202409_tratado
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivossgp/202408_tratado'
+) AS 
+select 
+    rede_co_matricula_sgp,
+    rede_co_serie_ano,
+    rede_co_unidade_ensino,
+    rede_st_matricula_ativa,
+    rede_st_matricula_prazo_programa,
+    rede_dt_inicio_matricula,
+    rede_dt_fim_matricula,
+    rede_dt_criacao_matricula,
+    nu_ano_matricula,
+    co_tipo_justificativa_desmatricula,
+    date(rede_dt_inicio_periodo_letivo) as rede_dt_inicio_periodo_letivo,
+    rede_co_pessoa,
+    rede_no_pessoa,
+    case when rede_nu_cpf <> '' then replace(rede_nu_cpf, '"','') else null end as rede_nu_cpf,
+    case when rede_nu_nis <> '' then replace(rede_nu_nis, '"','') else null end as rede_nu_nis,
+    rede_dt_nascimento,
+    ds_checksum
+from sgp202409
+where rede_co_matricula_sgp is not null;
+```
+
+## Fazer o left join entre a tabela sgp e a tabela de referência
+
+```
+create table tuplas202409
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/elegibilidade/202409'
+) AS 
+with 
+match_cpf as (
+    select * from sgp202409_tratado s join referencia_mensal_202409 r on (s.rede_nu_cpf = r.nu_cpf_pessoa) -- 5.297.150
+),
+match_nis as (
+    select s.*,r.* from sgp202408_tratado s join referencia_anual_2024 r on (s.rede_nu_nis = r.nu_nis_pessoa) -- 72.552
+    left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp where mc.rede_co_matricula_sgp is null
+),
+sem_match as (
+    select s.*,null,null,null,null,null,null,null,null,null,null,null,null from sgp202408_tratado s -- 2.603.618
+    left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp
+    left join match_nis mn on s.rede_co_matricula_sgp = mn.rede_co_matricula_sgp 
+    where mc.rede_co_matricula_sgp is null and mn.rede_co_matricula_sgp is null
+)
+select * from match_cpf 
+union
+select * from match_nis
+union
+select * from sem_match;
+```
+
+## Gerar o CSV para elegibilidade
+
+```
+select 
+    rede_co_matricula_sgp, 
+    rede_co_serie_ano, 
+    rede_co_unidade_ensino,
+    rede_st_matricula_ativa,
+    rede_st_matricula_prazo_programa,
+    rede_dt_inicio_matricula, 
+    rede_dt_fim_matricula,
+    rede_dt_criacao_matricula, 
+    rede_dt_inicio_periodo_letivo,
+    nu_ano_matricula,
+    co_tipo_justificativa_desmatricula,
+    rede_co_pessoa,
+    rede_no_pessoa,
+    rede_nu_cpf,
+    rede_nu_nis,
+    rede_dt_nascimento,
+    ds_checksum, 
+    cd_ibge_cadastro as mds_cd_ibge_cadastro,
+    co_familiar_fam as mds_co_familiar_fam,
+    marc_pbf as mds_marc_pbf, 
+    co_chv_natural_pessoa as mds_co_chv_natural_pessoa,
+    no_pessoa as mds_no_pessoa_mds,
+    nu_nis_pessoa as mds_nu_nis, 
+    dt_nasc_pessoa as mds_dt_nascimento, 
+    nu_cpf_pessoa as mds_nu_cpf,
+    qt_membro_familia as mds_qt_membro_familia, 
+    vl_renda_media_fam as mds_vl_renda_media_fam
+from tuplas202409;
+```
