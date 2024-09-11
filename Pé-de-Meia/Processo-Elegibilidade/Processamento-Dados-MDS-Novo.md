@@ -1,10 +1,8 @@
 Sumário
-1. [Processamento da base de Referência de Janeiro](https://gitlab.ufal.br/groups/nees/pe-de-meia/-/wikis/P%C3%A9-de-Meia/Documenta%C3%A7%C3%A3o-BD/Processamento-Dados-MDS-Novo#processamento-da-base-de-refer%C3%AAncia)
-2. [Processamento da base de Referência de Junho] (https://gitlab.ufal.br/groups/nees/pe-de-meia/-/wikis/P%C3%A9-de-Meia/Documenta%C3%A7%C3%A3o-BD/Processamento-Dados-MDS-Novo#processamento-da-base-de-refer%C3%AAncia-de-junho)
-3. [Processamento da base de Referência 2024.2] ()
-4. [Processamento dos Meses Subsequentes](https://gitlab.ufal.br/groups/nees/pe-de-meia/-/wikis/P%C3%A9-de-Meia/Documenta%C3%A7%C3%A3o-BD/Processamento-Dados-MDS-Novo#processamento-mensal)
-
-**TODO preencher CPFs com LPAD**
+1. Processamento da base de Referência de Janeiro
+2. Processamento da base de Referência de Junho 
+3. Processamento da base de Referência do Ano
+4. Processamento dos Meses Subsequentes
 
 # Processamento da Base de Referência de Janeiro
 
@@ -248,10 +246,19 @@ select * from referencia2024 where nu_nis_pessoa is null;
 ```
 
 # Processamento Mensal
+
+## Processar atualização do MDS do mês
+
 - Criar pasta para o mês
- - pdm-dados/arquivossgp/202407
+ - pdm-dados/arquivosmds/202408/pessoa
+- Subir arquivo csv de pessoa do mes 
+- Criar tabela pessoa202408 no Athena
+ 
 
 ## Gerar dados SGP
+
+- Criar pasta para o mês
+ - pdm-dados/arquivossgp/202407
 - extrair dados do esquema sgp
 
 ```
