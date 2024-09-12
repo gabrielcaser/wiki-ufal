@@ -43,6 +43,8 @@ Essas roles tem acesso ao banco de **dev**
 
 **Usuários Externos**
 
+Essa role tem acesso ao banco de **prod**
+
 - mec_felipemacedo
 
 ### dba
