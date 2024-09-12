@@ -1,3 +1,6 @@
+---
+title: pool_conexao<Em construção>
+---
 Como ferramenta de pool de conexão foi adotado o Pgbouncer por ser uma ferramenta que tem a especifica função, é leve e é bem difundido na comunidade Postgresql.
 
 O objetivo de ter um pool de conexão é primeiro evitar que as aplicações tenham que abrir sempre uma nova conexão, pois existe um custo computacional para essa operação, quando escalada pode comprometer a performance da aplicação.
