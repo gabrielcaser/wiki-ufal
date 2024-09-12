@@ -402,6 +402,7 @@ from tuplas202408;
 - Criar pasta para o mês
  - pdm-dados/arquivosmds/202409/pessoa
 - Subir arquivo csv de pessoa do mes 
+  - delimitador ';' 
 - Criar tabela pessoa202409 no Athena
 - Criar tabela de referencia para o mes
 
