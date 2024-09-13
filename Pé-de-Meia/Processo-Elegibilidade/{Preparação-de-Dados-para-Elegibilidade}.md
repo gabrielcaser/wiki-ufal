@@ -12,6 +12,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -70,7 +71,6 @@ from academico.tb_matricula tm;
 - public.tb_frequencia_mensal_matricula_temp
 
 ```
-create table public.tb_frequencia_mensal_matricula_temp as 
 select 
 	co_frequencia_mensal_matricula,
 	co_matricula as co_matricula_sgp,
@@ -78,17 +78,16 @@ select
 	qt_horas_letivas_ofertadas_periodo,
 	qt_horas_letivas_presentes_periodo,
 	co_tipo_justificativa_suspensao_aula,
-        co_tipo_justificativa_edicao_frequencia
+    co_tipo_justificativa_edicao_frequencia,
 	null as pc_frequencia_mensal,
-        null as qt_hora_letiva_ofertada_periodo_transferencia,
-        null as qt_hora_letiva_presente_periodo_transferencia,
-        false as st_frequencia_transferencia,
-        null as dt_processamento,
-        created_at,
+    null as qt_hora_letiva_ofertada_periodo_transferencia,
+    null as qt_hora_letiva_presente_periodo_transferencia,
+    false as st_frequencia_transferencia,
+    null as dt_processamento,
+    created_at,
 	updated_at,
 	deleted_at
 from academico.tb_frequencia_mensal_matricula tfmm; 
-
 ```
 
 ## 1.2. Fazer dump das tabelas de interesse no banco do SGP
