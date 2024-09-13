@@ -13,6 +13,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -71,6 +72,7 @@ from academico.tb_matricula tm;
 - public.tb_frequencia_mensal_matricula_temp
 
 ```
+create table tb_frequencia_mensal_matricula
 select 
 	co_frequencia_mensal_matricula,
 	co_matricula as co_matricula_sgp,
