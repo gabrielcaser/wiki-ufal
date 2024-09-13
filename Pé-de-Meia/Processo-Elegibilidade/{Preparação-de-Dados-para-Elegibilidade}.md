@@ -1,19 +1,6 @@
 ---
 title: Preparação de Dados para Elegibilidade
 ---
-
-
-
-
-
-
-
-
-
-
-
-
-
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -21,7 +8,7 @@ title: Preparação de Dados para Elegibilidade
 - public.tb_estudante_temp
 
 ```
-CREATE TABLE tb_estudante_temp as 
+CREATE TABLE tb_estudante_202409 as 
 SELECT 
 	te.co_pessoa,
 	no_pessoa,
@@ -42,7 +29,7 @@ left join pessoa.tb_complemento_cadastro tcc on tcc.co_pessoa = tp.co_pessoa;
 - public.tb_matricula_sgp
 
 ```
-create table tb_matricula_temp as
+create table tb_matricula_202409 as
 select 
 	co_matricula as co_matricula_sgp,
 	co_pessoa,
@@ -72,7 +59,7 @@ from academico.tb_matricula tm;
 - public.tb_frequencia_mensal_matricula_temp
 
 ```
-create table tb_frequencia_mensal_matricula
+create table tb_frequencia_mensal_matricula_202409
 select 
 	co_frequencia_mensal_matricula,
 	co_matricula as co_matricula_sgp,
@@ -95,7 +82,7 @@ from academico.tb_frequencia_mensal_matricula tfmm;
 ## 1.2. Fazer dump das tabelas de interesse no banco do SGP
 
 ```
-pg_dump -h host -U user -d postgres -t public.tb_estudante_temp -t public.tb_matricula_temp -t public.tb_frequencia_mensal_matricula_temp -F c -b -v -f sgp202408.backup
+pg_dump -h host -U user -d postgres -t public.tb_estudante_202409 -t public.tb_matricula_202409 -t public.tb_frequencia_mensal_matricula_202409 -F c -b -v -f sgp202409.backup
 ```
 
 # 2. Banco PDM
@@ -106,7 +93,7 @@ pg_dump -h host -U user -d postgres -t public.tb_estudante_temp -t public.tb_mat
 - realizar o restore das tabelas
 
 ```
-pg_restore -h host -U user -d pdm -v sgp202408.backup
+pg_restore -h host -U user -d pdm -v sgp202409.backup
 ```
 
 # 2.2 Verificação de unicidade de chaves
@@ -119,7 +106,7 @@ SELECT
 	tm.co_pessoa AS co_sgp,
 	tm.no_pessoa,
 	tm.nu_cpf AS cpf_sgp
-FROM sgp.tb_estudante t, tb_estudante_temp tm
+FROM sgp.tb_estudante t, tb_estudante_202409 tm
 WHERE t.co_pessoa <> tm.co_pessoa AND  
       t.nu_cpf = tm.nu_cpf;
 ```
@@ -132,7 +119,7 @@ SELECT
 	tm.co_pessoa AS co_sgp,
 	tm.no_pessoa,
 	tm.nu_nis AS nis_sgp  
-FROM sgp.tb_estudante t, tb_estudante_temp tm
+FROM sgp.tb_estudante t, tb_estudante_202409 tm
 WHERE t.co_pessoa <> tm.co_pessoa AND  
       t.nu_nis = tm.nu_nis;
 ```
@@ -157,7 +144,7 @@ SELECT
     et.updated_at,
     et.deleted_at,
     et.st_impedimento
-FROM tb_estudante_temp et left join sgp.tb_estudante t USING (co_pessoa)
+FROM tb_estudante_202409 et left join sgp.tb_estudante t USING (co_pessoa)
 WHERE et.co_pessoa NOT IN (10599515,3534058,10555300,213938,10555298,215495,279842,5012384,10555299,262796) AND 
     ( t.no_pessoa  is distinct from et.no_pessoa OR 
       t.nu_cpf is distinct from et.nu_cpf OR 
@@ -228,6 +215,8 @@ INSERT INTO sgp.tb_matricula_sgp
     nu_turma_organizacao_quantidade_total,
     nu_estudante_eja_ano_periodo,
     tp_estudante_integral,
+    co_local_prisional_socioeducativo,
+    dt_processamento,
     created_at,
     updated_at,
     deleted_at)
@@ -248,10 +237,12 @@ SELECT
     mt.nu_turma_organizacao_quantidade_total,
     mt.nu_estudante_eja_ano_periodo,
     mt.tp_estudante_integral,
+    mt.co_local_prisional_socioeducativo,
+    dt_processamento,
     mt.created_at,
     mt.updated_at,
     mt.deleted_at
-FROM tb_matricula_temp mt
+FROM tb_matricula_202409 mt
      left JOIN sgp.tb_matricula_sgp m USING (co_matricula_sgp)
 WHERE (m.co_pessoa is distinct from mt.co_pessoa OR 
       m.co_serie_ano is distinct from mt.co_serie_ano OR 
@@ -261,7 +252,7 @@ WHERE (m.co_pessoa is distinct from mt.co_pessoa OR
       m.co_tipo_justificativa_desmatricula is distinct from mt.co_tipo_justificativa_desmatricula OR 
       m.dt_inicio_matricula is distinct from mt.dt_inicio_matricula OR 
       m.dt_fim_matricula is distinct from mt.dt_fim_matricula OR
-      m.ds_hash_matricula is distinct from mt.ds_hash_matricula OR
+      m.co_local_prisional_socioeducativo is distinct from mt.co_local_prisional_socioeducativo
       m.deleted_at is distinct from mt.deleted_at)
 ON CONFLICT (co_matricula_sgp) DO UPDATE
    SET co_pessoa = excluded.co_pessoa,
@@ -279,6 +270,7 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
        nu_turma_organizacao_quantidade_total = excluded.nu_turma_organizacao_quantidade_total,
        nu_estudante_eja_ano_periodo = excluded.nu_estudante_eja_ano_periodo,
        tp_estudante_integral = excluded.tp_estudante_integral,
+       co_local_prisional_socioeducativo = excluded.co_local_prisional_socioeducativo,
        created_at = excluded.created_at,
        updated_at = excluded.updated_at,
        deleted_at = excluded.deleted_at;   
@@ -295,6 +287,7 @@ INSERT INTO sgp.tb_frequencia_mensal_matricula
         qt_horas_letivas_presentes_periodo,
         co_tipo_justificativa_suspensao_aula,       
         co_tipo_justificativa_edicao_frequencia,
+        dt_processamento,
         created_at,
         updated_at,
         deleted_at)
@@ -306,13 +299,14 @@ SELECT
     fm.qt_horas_letivas_presentes_periodo,
     fm.co_tipo_justificativa_suspensao_aula,
     fm.co_tipo_justificativa_edicao_frequencia,
+    fm.dt_processamento    
     fm.created_at,
     fm.updated_at,
     fm.deleted_at
-from tb_frequencia_mensal_matricula_temp fm 
+from tb_frequencia_mensal_matricula_202409 fm 
 left join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
 WHERE (f.co_matricula_sgp is distinct from fm.co_matricula_sgp OR 
-	  f.nu_ano_mes_referencia is distinct from fm.nu_ano_mes_referencia OR
+      f.nu_ano_mes_referencia is distinct from fm.nu_ano_mes_referencia OR
       f.qt_horas_letivas_ofertadas_periodo is distinct from fm.qt_horas_letivas_ofertadas_periodo OR  
       f.qt_horas_letivas_presentes_periodo is distinct from fm.qt_horas_letivas_presentes_periodo OR 
       f.co_tipo_justificativa_suspensao_aula is distinct from fm.co_tipo_justificativa_suspensao_aula OR 
