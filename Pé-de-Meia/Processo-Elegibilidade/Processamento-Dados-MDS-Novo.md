@@ -508,7 +508,7 @@ select nu_nis_pessoa,count(1) from referencia_mensal_202409 group by nu_nis_pess
 create table referencia_mensal_202409
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivos_mds/202409/referencia'
+    external_location = 's3://pdm-dados/arquivosmds/202409/referencia'
 ) AS 
 select 
     ref.co_chv_natural_pessoa,
