@@ -1,6 +1,7 @@
 ---
 title: Preparação de Dados para Elegibilidade
 ---
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -61,21 +62,21 @@ from academico.tb_matricula tm;
 ```
 create table tb_frequencia_mensal_matricula_202409
 select 
-	co_frequencia_mensal_matricula,
-	co_matricula as co_matricula_sgp,
-	nu_ano_mes_referencia,
-	qt_horas_letivas_ofertadas_periodo,
-	qt_horas_letivas_presentes_periodo,
-	co_tipo_justificativa_suspensao_aula,
+    co_frequencia_mensal_matricula,
+    co_matricula as co_matricula_sgp,
+    nu_ano_mes_referencia,
+    qt_horas_letivas_ofertadas_periodo,
+    qt_horas_letivas_presentes_periodo,
+    co_tipo_justificativa_suspensao_aula,
     co_tipo_justificativa_edicao_frequencia,
-	null as pc_frequencia_mensal,
+    null as pc_frequencia_mensal,
     null as qt_hora_letiva_ofertada_periodo_transferencia,
     null as qt_hora_letiva_presente_periodo_transferencia,
     false as st_frequencia_transferencia,
     null as dt_processamento,
     created_at,
-	updated_at,
-	deleted_at
+    updated_at,
+    deleted_at
 from academico.tb_frequencia_mensal_matricula tfmm; 
 ```
 
@@ -287,6 +288,9 @@ INSERT INTO sgp.tb_frequencia_mensal_matricula
         qt_horas_letivas_presentes_periodo,
         co_tipo_justificativa_suspensao_aula,       
         co_tipo_justificativa_edicao_frequencia,
+        qt_hora_letiva_ofertada_periodo_transferencia,
+        qt_hora_letiva_presente_periodo_transferencia,
+        st_frequencia_transferencia,
         dt_processamento,
         created_at,
         updated_at,
@@ -299,6 +303,9 @@ SELECT
     fm.qt_horas_letivas_presentes_periodo,
     fm.co_tipo_justificativa_suspensao_aula,
     fm.co_tipo_justificativa_edicao_frequencia,
+    fm.qt_hora_letiva_ofertada_periodo_transferencia,
+    fm.qt_hora_letiva_presente_periodo_transferencia,
+    fm.st_frequencia_transferencia,
     fm.dt_processamento    
     fm.created_at,
     fm.updated_at,
