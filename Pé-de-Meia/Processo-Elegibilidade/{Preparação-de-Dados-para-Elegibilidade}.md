@@ -2,6 +2,7 @@
 title: Preparação de Dados para Elegibilidade
 ---
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -179,7 +180,7 @@ SELECT
     et.updated_at,
     et.deleted_at,
     et.st_impedimento
-FROM tb_estudante_temp et left join sgp.tb_estudante t USING (co_pessoa)
+FROM tb_estudante_202409 et left join sgp.tb_estudante t USING (co_pessoa)
 WHERE et.co_pessoa IN (10599515,3534058,10555300,213938,10555298,215495,279842,5012384,10555299,262796) AND 
     ( t.no_pessoa  is distinct from et.no_pessoa OR 
       t.nu_cpf is distinct from et.nu_cpf OR 
