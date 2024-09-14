@@ -3,6 +3,7 @@ title: Preparação de Dados para Elegibilidade
 ---
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -96,6 +97,12 @@ pg_dump -h host -U user -d postgres -t public.tb_estudante_202409 -t public.tb_m
 
 ```
 pg_restore -h host -U user -d pdm -v sgp202409.backup
+```
+
+- criar index para frequencias
+
+```
+create index tb_frequencia_mensal_temp_co_frequencia_idx on tb_frequencia_mensal_matricula_202409(co_frequencia_mensal_matricula);
 ```
 
 # 2.2 Verificação de unicidade de chaves
