@@ -401,6 +401,7 @@ from tuplas202408;
 
 - Criar pasta para o mês
  - pdm-dados/arquivosmds/202409/pessoa
+ - pdm-dados/arquivosmds/202409/familia
 - Subir arquivo csv de pessoa do mes 
   - delimitador ';' 
 - Criar tabela pessoa202409 no Athena
@@ -500,6 +501,33 @@ select nu_cpf_pessoa,count(1) from referencia_mensal_202409 group by nu_cpf_pess
 --analise de nis duplicado 433
 select nu_nis_pessoa,count(1) from referencia_mensal_202409 group by nu_nis_pessoa having count(1)>1;
 
+```
+
+- Criar tabela pessoa-familia para o mes
+
+```
+create table pessoa_fam202409
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/202409/pessoa_fam/'
+) AS 
+select 
+    distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.NO_PESSOA,
+    case 
+        when p.NU_NIS_PESSOA =  '' then null
+        else p.nu_nis_pessoa
+    end as NU_NIS_PESSOA,
+    p.DT_NASC_PESSOA,
+    case 
+        when NU_CPF_PESSOA = '' then null 
+        else lpad(p.NU_CPF_PESSOA,11,'0')
+    end as NU_CPF_PESSOA, 
+    f.qt_membro_familia,
+    f.dt_atualizacao_fam,
+    vl_renda_media_fam,
+    dt_cadastramento_memb
+from familia202407 f
+join pessoa202407 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 ```
 
 - Criar tabela de referencia para o mes
