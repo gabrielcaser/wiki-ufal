@@ -574,7 +574,7 @@ WITH (
 ) AS 
 with
 pessoas_rankeadas as(
-    select p.*,row_number() over (partition by case when nu_nis_pessoa is null then 'null group' else nu_nis_pessoa end order by dt_atualizacao_fam desc) as row_num from referencia_mensal_202409_repet_nis p
+    select p.*,row_number() over (partition by case when nu_nis_pessoa is null then 'null group' else nu_nis_pessoa end order by dt_atualizacao_fam desc) as row_num from referencia202409_repet_nis p
 )
 select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_atualizacao_fam
 from pessoas_rankeadas where row_num = 1 or nu_nis_pessoa is null;
