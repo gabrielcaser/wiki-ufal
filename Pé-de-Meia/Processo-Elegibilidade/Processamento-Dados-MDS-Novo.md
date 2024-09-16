@@ -505,7 +505,7 @@ WITH (
 select 
     distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.NO_PESSOA,
     case 
-        when p.NU_NIS_PESSOA =  '' then null
+        when p.NU_NIS_PESSOA = '' then null
         else p.nu_nis_pessoa
     end as NU_NIS_PESSOA,
     p.DT_NASC_PESSOA,
