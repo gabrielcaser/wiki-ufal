@@ -538,22 +538,14 @@ select
     ref.marc_pbf,
     atu.dt_atualizacao_fam,
     coalesce(atu.no_pessoa,ref.no_pessoa) as no_pessoa,
-    case
-        when atu.co_chv_natural_pessoa is not null and atu.nu_nis_pessoa <> '' then atu.nu_nis_pessoa
-        when atu.co_chv_natural_pessoa is not null and atu.nu_nis_pessoa = '' then null
-        else ref.nu_nis_pessoa
-    end as nu_nis_pessoa,
+    coalesce(atu.nu_nis_pessoa,ref.nu_nis_pessoa) as nu_nis_pessoa,
     coalesce(atu.dt_nasc_pessoa,ref.dt_nasc_pessoa) as dt_nasc_pessoa,
-    case 
-        when atu.co_chv_natural_pessoa is not null and atu.nu_cpf_pessoa <> '' then lpad(atu.nu_cpf_pessoa,11,'0')
-        when atu.co_chv_natural_pessoa is not null and atu.nu_cpf_pessoa = '' then null
-        else ref.nu_cpf_pessoa
-    end as nu_cpf_pessoa,
+    coalesce(atu.nu_cpf_pessoa,ref.nu_cpf_pessoa) as nu_cpf_pessoa,
     ref.qt_membro_familia,
     ref.dt_cadastramento_memb,
     ref.vl_renda_media_fam
 from referencia_anual_2024 ref 
-left join pessoa_fam202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+left join pessoa_fam202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa;
 ```
 
 - Eliminar repetição de cpf
