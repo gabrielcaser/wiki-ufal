@@ -405,6 +405,7 @@ from tuplas202408;
 - Subir arquivo csv de pessoa do mes 
   - delimitador ';' 
 - Criar tabela pessoa202409 no Athena
+- Criar tabela familia202409 no Athena
 - Analisar pessoa202409
 
 ```
