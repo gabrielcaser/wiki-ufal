@@ -447,49 +447,39 @@ select nu_nis_pessoa,count(1) from pessoa202409 group by nu_nis_pessoa having co
 select ref.co_chv_natural_pessoa, ref.no_pessoa,atu.no_pessoa from referencia_anual_2024 ref 
 join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.no_pessoa <> atu.no_pessoa limit 10;
-select * from referencia_mensal_202409 where co_chv_natural_pessoa in ('324951385','324819746','324881601','325065370','324739022','324463833','325059877','324672351','324643753','324802224')
 
 --analise de divergencias na data de nascimento
 select ref.co_chv_natural_pessoa, ref.dt_nasc_pessoa,atu.dt_nasc_pessoa from referencia_anual_2024 ref 
 join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.dt_nasc_pessoa <> atu.dt_nasc_pessoa limit 10;
-select * from referencia_mensal_202409 where co_chv_natural_pessoa in ('324687926','324584145','325067190','324881601','325030841','325067125','324953021','88800123','280803070','260259835')
 
 
 --analise de divergencias no cpf
 select ref.co_chv_natural_pessoa, ref.nu_cpf_pessoa,lpad(atu.nu_cpf_pessoa,11,'0') from referencia_anual_2024 ref 
 join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_cpf_pessoa <> lpad(atu.nu_cpf_pessoa,11,'0') limit 10;
-select * from referencia_mensal_202409 where co_chv_natural_pessoa in ('251668452','236057003','250426216','83462128','229431241','231218367','19208910','82376085','324022430','310056241')
 
 --analise de cpf adicionado
 select ref.co_chv_natural_pessoa, ref.nu_cpf_pessoa,lpad(atu.nu_cpf_pessoa,11,'0') from referencia_anual_2024 ref 
 join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_cpf_pessoa is null and atu.nu_cpf_pessoa <> '' limit 10
 
-select * from referencia_mensal_202409 where co_chv_natural_pessoa in ('324525715','325024143','324739022','226045929','239485111','233059058','92979766','79477240','310072755','302778489')
 
 --analise de cpf removido
 select ref.co_chv_natural_pessoa, ref.nu_cpf_pessoa,lpad(atu.nu_cpf_pessoa,11,'0') from referencia_anual_2024 ref 
 join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_cpf_pessoa is not null and atu.nu_cpf_pessoa = '' limit 10
 
-select * from referencia_mensal_202409 where co_chv_natural_pessoa in ('251668452','236057003','250426216','83462128','229431241','231218367','19208910','82376085','324022430','310056241')
-
 --analise de divergencias no nis
 select ref.co_chv_natural_pessoa, ref.nu_nis_pessoa,atu.nu_nis_pessoa from referencia_anual_2024 ref 
 join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_nis_pessoa <> atu.nu_nis_pessoa limit 10;
-
-select * from referencia_mensal_202409 where co_chv_natural_pessoa in ('324971083','293914786','298062575','324914091','257150392','278681529','291324358','285972271','322676565','273067812')
 
 
 --analise de nis adicionado
 select ref.co_chv_natural_pessoa, ref.nu_nis_pessoa,atu.nu_nis_pessoa from referencia_anual_2024 ref 
 join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_nis_pessoa is null and atu.nu_nis_pessoa <> '' limit 10;
-
-select * from referencia_mensal_202409 where co_chv_natural_pessoa in ('324687926','323746887','324979345','325044414','324869046','324961116','325073680','324772912','324736061','325059668')
 
 --analise de nis removido
 select ref.co_chv_natural_pessoa, ref.nu_nis_pessoa,atu.nu_nis_pessoa from referencia_anual_2024 ref 
