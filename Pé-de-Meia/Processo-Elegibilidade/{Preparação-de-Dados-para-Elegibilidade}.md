@@ -11,6 +11,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -426,16 +427,16 @@ select
 	tms.created_at as rede_dt_criacao_matricula, 
 	extract (year from tms.created_at)as nu_ano_matricula,
 	co_tipo_justificativa_desmatricula, 
-	rede_dt_inicio_periodo_letivo,
+	dt_inicio_periodo_letivo as rede_dt_inicio_periodo_letivo,
 	te.co_pessoa as rede_co_pessoa,
 	no_pessoa as rede_no_pessoa, 
 	nu_cpf as rede_nu_cpf, 
 	nu_nis as rede_nu_nis, 
 	dt_nascimento as rede_dt_nascimento,
-	null as ds_checksum
+	ds_hash_matricula as ds_checksum
 from sgp.tb_estudante te
 join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa;
-where co_serie_ano not in (45, 48, 62, 63, 67,71,74);
+where co_serie_ano not in (45, 48, 62, 63, 67, 71, 74);
 ```
 - Subir CSV para o Athena
 - Realizar o join entre SGP e MDS
