@@ -4,6 +4,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -17,13 +18,13 @@ SELECT
 	no_pessoa,
 	nu_cpf,
 	nu_nis,
-        dt_nascimento,
+    dt_nascimento,
 	null as st_cpf_validado,
 	null as dt_validacao_cpf,
 	tp.created_at,
 	tp.updated_at,
 	tp.deleted_at,
-        0 as st_impedimento
+    0 as st_impedimento
 from pessoa.tb_estudante te
 join pessoa.tb_pessoa tp on te.co_pessoa = tp.co_pessoa 
 left join pessoa.tb_complemento_cadastro tcc on tcc.co_pessoa = tp.co_pessoa;
@@ -44,15 +45,15 @@ select
 	dt_inicio as dt_inicio_matricula,
 	dt_fim as dt_fim_matricula,
 	null as ds_hash_matricula,
-        dt_inicio_periodo_letivo,
-        dt_emissao_certificado,
-        co_forma_oraganizacao_turma,
-        nu_turma_organizacao_quantidade_total,
-        nu_estudante_eja_ano_periodo,
-        fl_estudante_integral as tp_estudante_integral,
-        co_matricula_rede,
-        co_local_prisional_socioeducativo,
-        null as dt_processamento,
+    dt_inicio_periodo_letivo,
+    dt_emissao_certificado,
+    co_forma_oraganizacao_turma,
+    nu_turma_organizacao_quantidade_total,
+    nu_estudante_eja_ano_periodo,
+    estudante_integral as tp_estudante_integral,
+    co_matricula_rede,
+    co_local_prisional_socioeducativo,
+    null as dt_processamento,
 	created_at,
 	updated_at,
 	deleted_at
@@ -62,7 +63,7 @@ from academico.tb_matricula tm;
 - public.tb_frequencia_mensal_matricula_temp
 
 ```
-create table tb_frequencia_mensal_matricula_202409
+create table tb_frequencia_mensal_matricula_202409 as
 select 
     co_frequencia_mensal_matricula,
     co_matricula as co_matricula_sgp,
