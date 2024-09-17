@@ -7,6 +7,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -287,7 +288,7 @@ SELECT
     mt.co_tipo_justificativa_desmatricula,
     mt.dt_inicio_matricula,
     mt.dt_fim_matricula,
-    mt.ds_hash_matricula,
+    m.ds_hash_matricula,
     mt.dt_emissao_certificado,
     mt.dt_inicio_periodo_letivo,
     mt.co_forma_oraganizacao_turma,
@@ -295,7 +296,7 @@ SELECT
     mt.nu_estudante_eja_ano_periodo,
     mt.tp_estudante_integral,
     mt.co_local_prisional_socioeducativo,
-    dt_processamento,
+    NOW(),
     mt.created_at,
     mt.updated_at,
     mt.deleted_at
@@ -308,7 +309,13 @@ WHERE (m.co_pessoa is distinct from mt.co_pessoa OR
       m.st_matricula_prazo_programa is distinct from mt.st_matricula_prazo_programa OR 
       m.co_tipo_justificativa_desmatricula is distinct from mt.co_tipo_justificativa_desmatricula OR 
       m.dt_inicio_matricula is distinct from mt.dt_inicio_matricula OR 
-      m.dt_fim_matricula is distinct from mt.dt_fim_matricula OR
+      m.dt_fim_matricula is distinct from mt.dt_fim_matricula or
+      m.dt_emissao_certificado is distinct from mt.dt_emissao_certificado or
+      m.dt_inicio_periodo_letivo is distinct from mt.dt_inicio_periodo_letivo or
+      m.co_forma_oraganizacao_turma is distinct from mt.co_forma_oraganizacao_turma or
+      m.nu_turma_organizacao_quantidade_total is distinct from mt.nu_turma_organizacao_quantidade_total or
+      m.nu_estudante_eja_ano_periodo is distinct from mt.nu_estudante_eja_ano_periodo or
+      m.tp_estudante_integral is distinct from mt.tp_estudante_integral or
       m.co_local_prisional_socioeducativo is distinct from mt.co_local_prisional_socioeducativo OR
       m.deleted_at is distinct from mt.deleted_at)
 ON CONFLICT (co_matricula_sgp) DO UPDATE
@@ -328,6 +335,7 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
        nu_estudante_eja_ano_periodo = excluded.nu_estudante_eja_ano_periodo,
        tp_estudante_integral = excluded.tp_estudante_integral,
        co_local_prisional_socioeducativo = excluded.co_local_prisional_socioeducativo,
+       dt_processamento = NOW(),
        created_at = excluded.created_at,
        updated_at = excluded.updated_at,
        deleted_at = excluded.deleted_at;   
