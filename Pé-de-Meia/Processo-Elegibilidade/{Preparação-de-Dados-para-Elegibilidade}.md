@@ -13,6 +13,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -414,7 +415,8 @@ ON CONFLICT (co_frequencia_mensal_matricula) DO UPDATE
        deleted_at = excluded.deleted_at; 
 ```
 
-# 2.4 Gerar CSV EMR para Athena
+# 2.4 Gerar CSV para Athena
+- EMR
 
 ```
 select 
@@ -430,15 +432,47 @@ select
 	co_tipo_justificativa_desmatricula, 
 	dt_inicio_periodo_letivo as rede_dt_inicio_periodo_letivo,
 	te.co_pessoa as rede_co_pessoa,
-	no_pessoa as rede_no_pessoa, 
+	case 
+		when no_pessoa ~ '[,;\n"]' then regexp_replace(replace(replace(replace(no_pessoa,',',''),';',''),'"',''),'\n|\r',' ','g')
+		else no_pessoa
+	end as rede_no_pessoa, 
 	nu_cpf as rede_nu_cpf, 
 	nu_nis as rede_nu_nis, 
 	dt_nascimento as rede_dt_nascimento,
 	ds_hash_matricula as ds_checksum
 from sgp.tb_estudante te
 join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
-where co_serie_ano not in (45, 48, 62, 63, 67, 71, 74);
+where co_serie_ano not in (45, 48, 62, 63, 67,71,74);
 ```
+- EMR
+
+```
+select 
+	co_matricula_sgp as rede_co_matricula_sgp, 
+	co_serie_ano as rede_co_serie_ano, 
+	co_unidade_ensino as rede_co_unidade_ensino,
+	st_matricula_ativa as rede_st_matricula_ativa, 
+	st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
+	dt_inicio_matricula as rede_dt_inicio_matricula, 
+	dt_fim_matricula as rede_dt_fim_matricula,
+	tms.created_at as rede_dt_criacao_matricula, 
+	extract (year from tms.created_at)as nu_ano_matricula,
+	co_tipo_justificativa_desmatricula, 
+	dt_inicio_periodo_letivo as rede_dt_inicio_periodo_letivo,
+	te.co_pessoa as rede_co_pessoa,
+	case 
+		when no_pessoa ~ '[,;\n"]' then regexp_replace(replace(replace(replace(no_pessoa,',',''),';',''),'"',''),'\n|\r',' ','g')
+		else no_pessoa
+	end as rede_no_pessoa, 
+	nu_cpf as rede_nu_cpf, 
+	nu_nis as rede_nu_nis, 
+	dt_nascimento as rede_dt_nascimento,
+	ds_hash_matricula as ds_checksum
+from sgp.tb_estudante te
+join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
+where co_serie_ano not in (45, 48, 62, 63, 67,71,74);
+```
+
 - Subir CSV para o Athena
 - Realizar o join entre SGP e MDS
 
