@@ -10,6 +10,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -376,10 +377,10 @@ SELECT
     fm.qt_horas_letivas_presentes_periodo,
     fm.co_tipo_justificativa_suspensao_aula,
     fm.co_tipo_justificativa_edicao_frequencia,
-    fm.qt_hora_letiva_ofertada_periodo_transferencia,
-    fm.qt_hora_letiva_presente_periodo_transferencia,
-    fm.st_frequencia_transferencia,
-    fm.dt_processamento    
+    null, --fm.qt_hora_letiva_ofertada_periodo_transferencia,
+    null, --fm.qt_hora_letiva_presente_periodo_transferencia,
+    false, --fm.st_frequencia_transferencia,
+    NOW(),--fm.dt_processamento    
     fm.created_at,
     fm.updated_at,
     fm.deleted_at
@@ -401,10 +402,14 @@ ON CONFLICT (co_frequencia_mensal_matricula) DO UPDATE
        qt_horas_letivas_presentes_periodo = excluded.qt_horas_letivas_presentes_periodo,
        co_tipo_justificativa_suspensao_aula = excluded.co_tipo_justificativa_suspensao_aula,
        co_tipo_justificativa_edicao_frequencia = excluded.co_tipo_justificativa_edicao_frequencia,
---       pc_frequencia_mensal = excluded.pc_frequencia_mensal,
+       pc_frequencia_mensal = null,
+       qt_hora_letiva_ofertada_periodo_transferencia = null,
+       qt_hora_letiva_presente_periodo_transferencia = null,
+       st_frequencia_transferencia = false,
+       dt_processamento = null,
        created_at = excluded.created_at,
        updated_at = excluded.updated_at,
-       deleted_at = excluded.deleted_at;    
+       deleted_at = excluded.deleted_at; 
 ```
 
 # 2.4 Gerar CSV para Athena
