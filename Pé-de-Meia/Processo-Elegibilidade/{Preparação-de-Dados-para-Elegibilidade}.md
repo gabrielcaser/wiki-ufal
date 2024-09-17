@@ -6,6 +6,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -206,6 +207,51 @@ ON CONFLICT (co_pessoa) DO UPDATE
         deleted_at = excluded.deleted_at,
         st_impedimento = excluded.st_impedimento; 
 ```
+- Unidade de Ensino
+
+```
+INSERT INTO sgp.tb_unidade_ensino(
+	co_unidade_ensino, 
+	no_unidade_ensino, 
+	nu_inep, 
+	co_municipio, 
+	co_uf, 
+	co_rede, 
+	created_at, 
+	updated_at, 
+	deleted_at)
+select 
+	uet.co_unidade_ensino, 
+	uet.no_unidade_ensino, 
+	uet.nu_inep, 
+	uet.co_municipio, 
+	uet.co_uf, 
+	uet.co_rede, 
+	uet.created_at, 
+	uet.updated_at, 
+	uet.deleted_at
+from tb_unidade_ensino_202409 uet left join sgp.tb_unidade_ensino ue using (co_unidade_ensino)
+where 
+	uet.no_unidade_ensino not like '%teste%' and (
+	ue.no_unidade_ensino is distinct from uet.no_unidade_ensino OR
+	ue.nu_inep is distinct from uet.nu_inep OR
+	ue.co_municipio is distinct from uet.co_municipio OR
+	ue.co_uf is distinct from uet.co_uf OR
+	ue.co_rede is distinct from uet.co_rede OR
+	ue.deleted_at is distinct from uet.deleted_at)
+ON CONFLICT (co_unidade_ensino) DO update
+set 
+	co_unidade_ensino = excluded.co_unidade_ensino,
+	no_unidade_ensino = excluded.no_unidade_ensino,
+	nu_inep = excluded.nu_inep,
+	co_municipio = excluded.co_municipio,
+	co_uf = excluded.co_uf,
+	co_rede = excluded.co_rede,
+	created_at = excluded.created_at,
+	updated_at = excluded.updated_at,
+	deleted_at = excluded.deleted_at;
+```
+
 - Matrículas
 
 ```
