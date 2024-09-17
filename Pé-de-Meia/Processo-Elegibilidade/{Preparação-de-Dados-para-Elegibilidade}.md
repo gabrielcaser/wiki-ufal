@@ -12,6 +12,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -413,7 +414,7 @@ ON CONFLICT (co_frequencia_mensal_matricula) DO UPDATE
        deleted_at = excluded.deleted_at; 
 ```
 
-# 2.4 Gerar CSV para Athena
+# 2.4 Gerar CSV EMR para Athena
 
 ```
 select 
@@ -435,7 +436,7 @@ select
 	dt_nascimento as rede_dt_nascimento,
 	ds_hash_matricula as ds_checksum
 from sgp.tb_estudante te
-join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa;
+join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
 where co_serie_ano not in (45, 48, 62, 63, 67, 71, 74);
 ```
 - Subir CSV para o Athena
