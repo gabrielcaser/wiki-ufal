@@ -14,6 +14,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -470,7 +471,7 @@ select
 	ds_hash_matricula as ds_checksum
 from sgp.tb_estudante te
 join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
-where co_serie_ano not in (45, 48, 62, 63, 67,71,74);
+where co_serie_ano in (45, 48, 62, 63, 67,71,74);
 ```
 
 - Subir CSV para o Athena
