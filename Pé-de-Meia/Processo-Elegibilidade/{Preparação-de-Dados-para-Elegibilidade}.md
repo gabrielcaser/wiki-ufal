@@ -9,6 +9,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -345,6 +346,11 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
 ```
 
 - Frequência
+ - criar index para a chave
+
+```
+CREATE INDEX tb_freq_men_mat_co_freq_idx ON tb_frequencia_mensal_matricula_202409 USING btree (co_frequencia_mensal_matricula);
+```
 
 ```
 INSERT INTO sgp.tb_frequencia_mensal_matricula 
