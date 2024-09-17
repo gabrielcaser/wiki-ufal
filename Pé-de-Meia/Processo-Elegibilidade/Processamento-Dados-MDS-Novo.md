@@ -594,50 +594,54 @@ select
 	st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
 	dt_inicio_matricula as rede_dt_inicio_matricula, 
 	dt_fim_matricula as rede_dt_fim_matricula,
-	date(tms.created_at) as rede_dt_criacao_matricula, 
+	tms.created_at as rede_dt_criacao_matricula, 
 	extract (year from tms.created_at)as nu_ano_matricula,
 	co_tipo_justificativa_desmatricula, 
 	dt_inicio_periodo_letivo as rede_dt_inicio_periodo_letivo,
 	te.co_pessoa as rede_co_pessoa,
-	no_pessoa as rede_no_pessoa, 
+	case 
+		when no_pessoa ~ '[,;\n"]' then regexp_replace(replace(replace(replace(no_pessoa,',',''),';',''),'"',''),'\n|\r',' ','g')
+		else no_pessoa
+	end as rede_no_pessoa, 
 	nu_cpf as rede_nu_cpf, 
 	nu_nis as rede_nu_nis, 
 	dt_nascimento as rede_dt_nascimento,
-	null as ds_checksum
+	ds_hash_matricula as ds_checksum
 from sgp.tb_estudante te
 join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
-where co_serie_ano not in (45, 48, 62, 63, 67,71,74);
+where co_serie_ano not in (45, 48, 62, 63, 67,71,74)
 ```
 - exportar csv gerado para pasta do mês
 
 ## Criar a tabela sgp do mes no athena
-- sgp202409.csv
+- sgp_emr_202409_raw.csv
 - colunas
 
 ```
-rede_co_matricula_sgp bigint,
-rede_co_serie_ano tinyint,
-rede_co_unidade_ensino bigint,
-rede_st_matricula_ativa boolean,
-rede_st_matricula_prazo_programa boolean,
-rede_dt_inicio_matricula date, 
-rede_dt_fim_matricula date,
-rede_dt_criacao_matricula date,
-nu_ano_matricula int,
-co_tipo_justificativa_desmatricula tinyint,
-rede_dt_inicio_periodo_letivo date,
-rede_co_pessoa bigint,
-rede_no_pessoa varchar,
-rede_nu_cpf varchar,
-rede_nu_nis varchar,
-rede_dt_nascimento date,
-ds_checksum varchar
+| rede_co_matricula_sgp bigint,             |tamanho|
+|-------------------------------------------||
+| rede_co_serie_ano int,                    ||
+| rede_co_unidade_ensino bigint,            ||
+| rede_st_matricula_ativa boolean,          ||
+| rede_st_matricula_prazo_programa boolean, ||
+| rede_dt_inicio_matricula date,            ||
+| rede_dt_fim_matricula date,               ||
+| rede_dt_criacao_matricula timestamp,      ||
+| nu_ano_matricula int,                     ||
+| co_tipo_justificativa_desmatricula int,   ||
+| rede_dt_inicio_periodo_letivo date,       ||
+| rede_co_pessoa bigint,                    ||
+| rede_no_pessoa varchar,                   |200|
+| rede_nu_cpf varchar,                      |13|
+| rede_nu_nis varchar,                      |13|
+| rede_dt_nascimento date,                  ||
+| ds_checksum varchar                       |32|
 ```
 
 ## Tratar os dados do sgp
 
 ```
-create table sgp202409_tratado
+create table sgp_emr_202409
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
     external_location = 's3://pdm-dados/arquivossgp/202408_tratado'
@@ -660,8 +664,7 @@ select
     case when rede_nu_nis <> '' then replace(rede_nu_nis, '"','') else null end as rede_nu_nis,
     rede_dt_nascimento,
     ds_checksum
-from sgp202409
-where rede_co_matricula_sgp is not null;
+from sgp_emr_202409_raw
 ```
 
 ## Fazer o left join entre a tabela sgp e a tabela de referência
