@@ -5,6 +5,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -262,7 +263,7 @@ WHERE (m.co_pessoa is distinct from mt.co_pessoa OR
       m.co_tipo_justificativa_desmatricula is distinct from mt.co_tipo_justificativa_desmatricula OR 
       m.dt_inicio_matricula is distinct from mt.dt_inicio_matricula OR 
       m.dt_fim_matricula is distinct from mt.dt_fim_matricula OR
-      m.co_local_prisional_socioeducativo is distinct from mt.co_local_prisional_socioeducativo
+      m.co_local_prisional_socioeducativo is distinct from mt.co_local_prisional_socioeducativo OR
       m.deleted_at is distinct from mt.deleted_at)
 ON CONFLICT (co_matricula_sgp) DO UPDATE
    SET co_pessoa = excluded.co_pessoa,
