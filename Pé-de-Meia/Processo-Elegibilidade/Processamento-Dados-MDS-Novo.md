@@ -305,10 +305,10 @@ ds_checksum varchar
 ## Tratar os dados do sgp
 
 ```
-create table sgp202408_tratado
+create table sgp_emr_202409
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivossgp/202408_tratado'
+    external_location = 's3://pdm-dados/arquivossgp/202409/emr'
 ) AS 
 select 
     rede_co_matricula_sgp,
@@ -321,15 +321,14 @@ select
     rede_dt_criacao_matricula,
     nu_ano_matricula,
     co_tipo_justificativa_desmatricula,
-    date(rede_dt_inicio_periodo_letivo) as rede_dt_inicio_periodo_letivo,
+    rede_dt_inicio_periodo_letivo,
     rede_co_pessoa,
     rede_no_pessoa,
     case when rede_nu_cpf <> '' then replace(rede_nu_cpf, '"','') else null end as rede_nu_cpf,
     case when rede_nu_nis <> '' then replace(rede_nu_nis, '"','') else null end as rede_nu_nis,
     rede_dt_nascimento,
     ds_checksum
-from sgp202408
-where rede_co_matricula_sgp is not null;
+from sgp_emr_202409_raw;
 ```
 
 ## Fazer o left join entre a tabela sgp e a tabela de referência
