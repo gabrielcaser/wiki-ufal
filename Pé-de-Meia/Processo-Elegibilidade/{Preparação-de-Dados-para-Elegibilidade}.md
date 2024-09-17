@@ -8,6 +8,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -302,7 +303,9 @@ SELECT
     mt.deleted_at
 FROM tb_matricula_202409 mt
      left JOIN sgp.tb_matricula_sgp m USING (co_matricula_sgp)
-WHERE (m.co_pessoa is distinct from mt.co_pessoa OR 
+WHERE 
+      mt.co_unidade_ensino <> 223335 AND
+	  (m.co_pessoa is distinct from mt.co_pessoa OR 
       m.co_serie_ano is distinct from mt.co_serie_ano OR 
       m.co_unidade_ensino is distinct from mt.co_unidade_ensino OR 
       m.st_matricula_ativa is distinct from mt.st_matricula_ativa OR 
