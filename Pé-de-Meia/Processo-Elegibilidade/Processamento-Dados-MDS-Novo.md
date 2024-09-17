@@ -667,21 +667,21 @@ where rede_co_matricula_sgp is not null;
 ## Fazer o left join entre a tabela sgp e a tabela de referência
 
 ```
-create table tuplas202409
+create table tuplas_emr_202409
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/elegibilidade/202409'
+    external_location = 's3://pdm-dados/elegibilidade/202409/emr'
 ) AS 
 with 
 match_cpf as (
-    select * from sgp202409_tratado s join referencia_mensal_202409 r on (s.rede_nu_cpf = r.nu_cpf_pessoa) -- 5.297.150
+    select * from sgp_emr_202409 s join referencia202409 r on (s.rede_nu_cpf = r.nu_cpf_pessoa)
 ),
 match_nis as (
-    select s.*,r.* from sgp202408_tratado s join referencia_anual_2024 r on (s.rede_nu_nis = r.nu_nis_pessoa) -- 72.552
-    left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp where mc.rede_co_matricula_sgp is null
+    select s.*,r.* from sgp_emr_202409 s join referencia202409 r on (s.rede_nu_nis = r.nu_nis_pessoa) 
+    left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp where mc.rede_co_matricula_sgp is null 
 ),
 sem_match as (
-    select s.*,null,null,null,null,null,null,null,null,null,null,null,null from sgp202408_tratado s -- 2.603.618
+    select s.*,null,null,null,null,null,null,null,null,null,null,null,null from sgp_emr_202409 s 
     left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp
     left join match_nis mn on s.rede_co_matricula_sgp = mn.rede_co_matricula_sgp 
     where mc.rede_co_matricula_sgp is null and mn.rede_co_matricula_sgp is null
