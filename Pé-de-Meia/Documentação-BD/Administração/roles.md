@@ -41,11 +41,13 @@ Essas roles tem acesso ao banco de **dev**
 - dev_ciromoura;
 - dev_felipealves;
 
-**Usuários Externos**
+**Usuários Externos(MEC)**
 
 Essa role tem acesso ao banco de **prod**
 
 - mec_felipemacedo
+- mec_williamcorrea
+- mec_manoelavilela
 
 ### dba
 
