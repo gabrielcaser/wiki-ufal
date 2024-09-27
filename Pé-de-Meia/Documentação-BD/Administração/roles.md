@@ -57,6 +57,8 @@ Para esse grupo foram atribuídas permissões de rds_superuser ao banco pdm
 - rodolfocarneiro;
 - gabrielpereira;
 - albertobrito;
+- ederferreira;
+- thiagobarros;
 
 ### Sem Grupo
 
