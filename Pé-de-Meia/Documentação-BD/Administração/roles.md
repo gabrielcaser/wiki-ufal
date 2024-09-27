@@ -3,6 +3,7 @@ title: Usuários e Roles
 ---
 
 
+
 ## Roles
 
 Atualmente temos 2 ambientes, production(prod) e development(dev). O ambiente development é um backup do banco de production, mascarado.
@@ -133,14 +134,18 @@ Usuários e roles
         <thead>
             <tr>
                 <th rowspan="2">Usuário</th>
-                <th colspan="2">Banco Dev</th>
-                <th colspan="2">Banco Prod</th>
+                <th colspan="2">Dev</th>
+                <th colspan="2">Banco Master</th>
+                <th>Réplica 1</th>
+                <th>Réplica 2</th>
             </tr>
             <tr>
                 <th>Leitura</th>
                 <th>Escrita</th>
                 <th>Leitura</th>
                 <th>Escrita</th>
+                <th>Leitura</th>
+                <th>Leitura</th>
             </tr>
         </thead>
         <tbody>
@@ -150,9 +155,13 @@ Usuários e roles
                 <td>X</td>
                 <td>X</td>
                 <td>X</td>
+                <td>X</td>
+                <td>X</td>
             </tr>
             <tr>
                 <td>usuario</td>
+                <td></td>
+                <td></td>
                 <td></td>
                 <td></td>
                 <td></td>
