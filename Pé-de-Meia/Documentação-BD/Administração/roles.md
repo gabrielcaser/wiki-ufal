@@ -1,6 +1,47 @@
 ---
 title: Usuários e Roles
 ---
+<h2> Usuários e roles <h2>
+
+<table>
+        <thead>
+            <tr>
+                <th rowspan="2">Usuário</th>
+                <th colspan="2">Dev</th>
+                <th colspan="2">Master</th>
+                <th>Réplica 1</th>
+                <th>Réplica 2</th>
+            </tr>
+            <tr>
+                <th>Leitura</th>
+                <th>Escrita</th>
+                <th>Leitura</th>
+                <th>Escrita</th>
+                <th>Leitura</th>
+                <th>Leitura</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>usuario</td>
+                <td>X</td>
+                <td>X</td>
+                <td>X</td>
+                <td>X</td>
+                <td>X</td>
+                <td>X</td>
+            </tr>
+            <tr>
+                <td>usuario</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
 
 
 
@@ -128,44 +169,3 @@ na variável **pg_hba.conf** adicionar a nova role criada
 Após a mudança, comitar no ambiente desejado e esperar a conclusão do termino da pipeline.
 
 
-Usuários e roles
-
-<table>
-        <thead>
-            <tr>
-                <th rowspan="2">Usuário</th>
-                <th colspan="2">Dev</th>
-                <th colspan="2">Banco Master</th>
-                <th>Réplica 1</th>
-                <th>Réplica 2</th>
-            </tr>
-            <tr>
-                <th>Leitura</th>
-                <th>Escrita</th>
-                <th>Leitura</th>
-                <th>Escrita</th>
-                <th>Leitura</th>
-                <th>Leitura</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>usuario</td>
-                <td>X</td>
-                <td>X</td>
-                <td>X</td>
-                <td>X</td>
-                <td>X</td>
-                <td>X</td>
-            </tr>
-            <tr>
-                <td>usuario</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-        </tbody>
-    </table>
