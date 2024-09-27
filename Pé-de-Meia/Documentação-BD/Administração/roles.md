@@ -2,7 +2,7 @@
 
 Atualmente temos 2 ambientes, production(prod) e development(dev). O ambiente development é um backup do banco de production, mascarado.
 
-As roles e suas permissões foram planejadas para que cada aplicação tenha seu próprio usuário. Facilitando assim o controle dos pools e consequentemente das conexões. 
+As roles e suas permissões foram planejadas para que cada aplicação tenha seu próprio usuário. Facilitando assim o controle dos pools e consequentemente das conexões.
 
 Para o controle de permissões criamos grupos que estão divididos da seguinte maneira:
 
@@ -14,10 +14,9 @@ Para esse grupo foram atribuídos permissões de leitura e escrita ao banco pdm
 - pdm-pagamento;
 - pdm-arquivo-retorno;
 
-
 ### pdm_readonly_group
 
-Para esse grupo foram atribuídas permissões de leitura ao banco pdm. 
+Para esse grupo foram atribuídas permissões de leitura ao banco pdm.
 
 **Roles das Aplicações**
 
@@ -40,6 +39,7 @@ Essas roles tem acesso ao banco de **dev**
 - dev_felipegabriel;
 - dev_ciromoura;
 - dev_felipealves;
+- dev_manoelaquino (dev e prod)
 
 **Usuários Externos(MEC)**
 
@@ -68,12 +68,13 @@ Essas rolessão utilizadas em ferramentas administrativas de atividades de monit
 ## Criação de Nova Role
 
 Identificar se a aplicação para qual esta sendo criado a role precisa ter acesso de escrita e leitura ou apenas leitura;
+
 1. A criação da role deverá seguir o seguintes padrões:
+
 - se for usuario de aplicação: pdm_nome_aplicacao;
 - se for um colaborador: dev_nomesobrenome
 - se for um dba: nomesobrenome
-- se for um usuario externo: orgao_nomesobrenome  
- 
+- se for um usuario externo: orgao_nomesobrenome
 
 ```
 SET password_encryption='md5';
@@ -89,6 +90,7 @@ N é o número de conexões, para usuários de aplicações esse valor deverá s
 ```
 
 A politica criação de senhas segue os seguintes critérios:
+
 - 32 caracteres;
 - Letras Maiusculas;
 - Letras Minisculas;
@@ -99,12 +101,11 @@ A politica criação de senhas segue os seguintes critérios:
 
 Caso o ambiente em qual a role esta sendo criada tenha o pgbouncer, será necessário realizar as seguintes configurações:
 
-No repositório [pdm-pgbouncer](https://gitlab.ufal.br/-/ide/project/nees/pe-de-meia/pdm-pgbouncer), configurar os seguintes arquivos: ser adicionada no arquivo    no seguinte padrão:
+No repositório [pdm-pgbouncer](https://gitlab.ufal.br/-/ide/project/nees/pe-de-meia/pdm-pgbouncer), configurar os seguintes arquivos: ser adicionada no arquivo no seguinte padrão:
 
-**helm/values-<ambiente>.yaml**
+**helm/values-.yaml**
 
-a role e o hash md5 da senha na variável **userlist** 
-
+a role e o hash md5 da senha na variável **userlist**
 
 ```
 "<role>" "<hash md5>"
@@ -119,11 +120,3 @@ SELECT 'md5' || md5('<senha>' || 'role');
 na variável **pg_hba.conf** adicionar a nova role criada
 
 Após a mudança, comitar no ambiente desejado e esperar a conclusão do termino da pipeline.
-
-
-
-
-
-
-
-
