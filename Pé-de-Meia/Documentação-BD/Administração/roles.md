@@ -1,50 +1,6 @@
 ---
 title: Usuários e Roles
 ---
-<h2> Usuários e roles <h2>
-
-<table>
-        <thead>
-            <tr>
-                <th rowspan="2">Usuário</th>
-                <th colspan="2">Dev</th>
-                <th colspan="2">Master</th>
-                <th>Réplica 1</th>
-                <th>Réplica 2</th>
-            </tr>
-            <tr>
-                <th>Leitura</th>
-                <th>Escrita</th>
-                <th>Leitura</th>
-                <th>Escrita</th>
-                <th>Leitura</th>
-                <th>Leitura</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>usuario</td>
-                <td>X</td>
-                <td>X</td>
-                <td>X</td>
-                <td>X</td>
-                <td>X</td>
-                <td>X</td>
-            </tr>
-            <tr>
-                <td>usuario</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-        </tbody>
-    </table>
-
-
-
 ## Roles
 
 Atualmente temos 2 ambientes, production(prod) e development(dev). O ambiente development é um backup do banco de production, mascarado.
@@ -57,60 +13,486 @@ Para o controle de permissões criamos grupos que estão divididos da seguinte m
 
 Para esse grupo foram atribuídos permissões de leitura e escrita ao banco pdm
 
-- pdm-elegibilidade;
-- pdm-pagamento;
-- pdm-arquivo-retorno;
-
 ### pdm_readonly_group
 
 Para esse grupo foram atribuídas permissões de leitura ao banco pdm.
 
-**Roles das Aplicações**
-
-As roles das aplicações tem acesso ao banco de **dev** e **prod**
-
-- pdm_monitor;
-- pdm_api;
-- pdm_portal_usuario_api;
-- pdm_consulta_estudante;
-- pdm_leitor_bi;
-
-**Colaboradores**
-
-Essas roles tem acesso ao banco de **dev**
-
-- dev_marcelodamasceno;
-- dev_nickerson;
-- dev_lucasdantas(dev e prod);
-- dev_thiagohenrique;
-- dev_felipegabriel;
-- dev_ciromoura;
-- dev_felipealves;
-- dev_manoelaquino (dev e prod)
-
-**Usuários Externos(MEC)**
-
-Essa role tem acesso ao banco de **prod**
-
-- mec_felipemacedo
-- mec_williamcorrea
-- mec_manoelavilela
-
 ### dba
 
-Para esse grupo foram atribuídas permissões de rds_superuser ao banco pdm
+Esse grupo de permissão de rds_superuser
 
-- weksleyviana;
-- rodolfocarneiro;
-- gabrielpereira;
-- albertobrito;
+## Usuários
 
-### Sem Grupo
+## 
 
-Essas rolessão utilizadas em ferramentas administrativas de atividades de monitoramento e controle dos pools:
+<table>
+<tr>
+<th rowspan="2">Usuário</th>
+<th rowspan="2">Grupo</th>
+<th colspan="2">Dev</th>
+<th colspan="2">Master</th>
+<th>Réplica 1</th>
+<th>Réplica 2</th>
+</tr>
+<tr>
+<th>Leitura</th>
+<th>Escrita</th>
+<th>Leitura</th>
+<th>Escrita</th>
+<th>Leitura</th>
+<th>Leitura</th>
+</tr>
+<tr>
+<td>pdm_monitor</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
 
-- pgwatch2;
-- pgbouncer;
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>pdm_api</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>pdm_portal_usuario_api</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>pdm_consulta_estudante</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>pdm_leitor_bi</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>pdm_elegibilidade</td>
+<td>pdm_group</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>pdm_pagamento</td>
+<td>pdm_group</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>pdm-arquivo-retorno</td>
+<td>pdm_group</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>dev_marcelodamasceno</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>dev_lucasdantas</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>dev_thiagohenrique</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>dev_felipegabriel</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>dev_ciromoura</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>dev_felipealves</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>dev_manoelaquino</td>
+<td>pdm_readonly_group</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>dev_nickerson</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>weksleyviana</td>
+<td>rds_superuser</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>rodolfocarneiro</td>
+<td>rds_superuser</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>gabrielpereira</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>albertobrito</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>ederferreira</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>thiagobarros</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>mec_felipemacedo</td>
+<td>pdm_readonly_group</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>mec_williamcorrea</td>
+<td>pdm_readonly_group</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>mec_manoelavilela</td>
+<td>pdm_readonly_group</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>pgwatch2</td>
+<td>
+
+</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>pgbouncer</td>
+<td>
+
+</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>backup</td>
+<td>rds_superuser</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+</table>
+
+## 
 
 ## Criação de Nova Role
 
@@ -167,5 +549,3 @@ SELECT 'md5' || md5('<senha>' || 'role');
 na variável **pg_hba.conf** adicionar a nova role criada
 
 Após a mudança, comitar no ambiente desejado e esperar a conclusão do termino da pipeline.
-
-
