@@ -545,6 +545,50 @@ Esse grupo de permissão de rds_superuser
 <td>X</td>
 </tr>
 <tr>
+<td>segape_daniellopes</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>X</td>
+</tr>
+<tr>
+<td>segape_thiagofelipe</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>X</td>
+</tr>
+<tr>
 <td>pgwatch2</td>
 <td>
 
@@ -616,27 +660,14 @@ A politica criação de senhas segue os seguintes critérios:
 
 ## Permissão a Views Materializadas
 
-Primeiro é necessário dar permissão de uso no schema e depois permissão de leitura as views materializadas desejadas:
+Primeiro é necessário dar permissão de uso no esquema e depois permissão de leitura as views materializadas desejadas:
 
 ```
-GRANT USAGE ON SCHEMA elegibilidade,pagamento,sgp 
-TO segape_caiorogerio,
-   segape_ialycordeiro,
-   segape_allanoliveira,
-   segape_fernandascovino;
+GRANT USAGE ON SCHEMA nome_esquema TO nome_usuario;
 
-GRANT SELECT ON  
-elegibilidade.mv_historico_elegibilidade_matricula,
-elegibilidade.mv_status_elegibilidade_matricula,
-pagamento.mv_status_pagamento,
-pagamento.mv_status_pagamento_rede,
-sgp.mv_frequencia,
-sgp.mv_frequencia_matricula_ciclo,
-sgp.mv_frequencia_mensal
-TO segape_caiorogerio,
-   segape_ialycordeiro,
-   segape_allanoliveira,
-   segape_fernandascovino;
+GRANT SELECT ON nome_view_materializada TO nome_usuario;
+
+Observação: para adicionar varios esquemas, views ou usuarios basta informar separado por virgula
 ```
 
 ## Pgbouncer
