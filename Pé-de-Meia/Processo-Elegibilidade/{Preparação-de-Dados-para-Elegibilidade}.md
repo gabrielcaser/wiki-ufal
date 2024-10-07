@@ -15,6 +15,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -91,6 +92,24 @@ select
     updated_at,
     deleted_at
 from academico.tb_frequencia_mensal_matricula tfmm; 
+```
+
+-public.tb_unidade_ensino_temp
+
+```
+create table tb_unidade_ensino_temp202409 as
+select 
+	ti.co_instituicao as co_unidade_ensino, 
+	ti.no_instituicao as no_unidade_ensino, 
+	tue.nu_inep, 
+	ti.co_municipio, 
+	ti.co_uf, 
+	tue.co_rede, 
+	ti.created_at, 
+	ti.updated_at, 
+	ti.deleted_at
+from institucional.tb_instituicao ti 
+join institucional.tb_unidade_ensino tue using(co_instituicao)
 ```
 
 ## 1.2. Fazer dump das tabelas de interesse no banco do SGP
