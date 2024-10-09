@@ -17,6 +17,25 @@ Para esse grupo foram atribuídos permissões de leitura e escrita ao banco pdm
 
 Para esse grupo foram atribuídas permissões de leitura ao banco pdm.
 
+### mec_group
+
+Para esse grupo foram atribuídas permissões de leitura ao banco pdm.
+
+```
+GRANT pdm_readonly_group to mec_group
+```
+
+### segape_group
+
+Para esse grupo foram atribuídas permissões de leitura ao banco pdm apenas as views elegibilidade.mv_status_elegibilidade_matricula e pagamento.mv_status_pagamento.
+
+```
+GRANT SELECT ON  
+elegibilidade.mv_status_elegibilidade_matricula,
+pagamento.mv_status_pagamento
+TO segape_group;
+```
+
 ### dba
 
 Esse grupo de permissão de rds_superuser
