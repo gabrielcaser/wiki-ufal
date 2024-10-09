@@ -417,7 +417,7 @@ Esse grupo de permissão de rds_superuser
 </tr>
 <tr>
 <td>mec_felipemacedo</td>
-<td>pdm_readonly_group</td>
+<td>mec_group</td>
 <td>
 
 </td>
@@ -437,7 +437,7 @@ Esse grupo de permissão de rds_superuser
 </tr>
 <tr>
 <td>mec_williamcorrea</td>
-<td>pdm_readonly_group</td>
+<td>mec_group</td>
 <td>
 
 </td>
@@ -457,7 +457,7 @@ Esse grupo de permissão de rds_superuser
 </tr>
 <tr>
 <td>mec_manoelavilela</td>
-<td>pdm_readonly_group</td>
+<td>mec_group</td>
 <td>
 
 </td>
@@ -477,9 +477,7 @@ Esse grupo de permissão de rds_superuser
 </tr>
 <tr>
 <td>segape_caiorogerio</td>
-<td>
-
-</td>
+<td>segape_group</td>
 <td>
 
 </td>
@@ -499,9 +497,7 @@ Esse grupo de permissão de rds_superuser
 </tr>
 <tr>
 <td>segape_ialycordeiro</td>
-<td>
-
-</td>
+<td>segape_group</td>
 <td>
 
 </td>
@@ -521,9 +517,7 @@ Esse grupo de permissão de rds_superuser
 </tr>
 <tr>
 <td>segape_allanoliveira</td>
-<td>
-
-</td>
+<td>segape_group</td>
 <td>
 
 </td>
@@ -543,9 +537,7 @@ Esse grupo de permissão de rds_superuser
 </tr>
 <tr>
 <td>segape_fernandascovino</td>
-<td>
-
-</td>
+<td>segape_group</td>
 <td>
 
 </td>
@@ -565,9 +557,7 @@ Esse grupo de permissão de rds_superuser
 </tr>
 <tr>
 <td>segape_daniellopes</td>
-<td>
-
-</td>
+<td>segape_group</td>
 <td>
 
 </td>
@@ -587,9 +577,7 @@ Esse grupo de permissão de rds_superuser
 </tr>
 <tr>
 <td>segape_thiagofelipe</td>
-<td>
-
-</td>
+<td>segape_group</td>
 <td>
 
 </td>
