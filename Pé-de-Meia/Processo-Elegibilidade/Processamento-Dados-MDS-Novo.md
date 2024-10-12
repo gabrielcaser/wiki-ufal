@@ -640,10 +640,10 @@ where co_serie_ano not in (45, 48, 62, 63, 67,71,74)
 ## Tratar os dados do sgp
 
 ```
-create table sgp_emr_202409
+create table sgp_emr_202410
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivossgp/202408_tratado'
+    external_location = 's3://pdm-dados/arquivossgp/202410/emr'
 ) AS 
 select 
     rede_co_matricula_sgp,
@@ -663,7 +663,7 @@ select
     case when rede_nu_nis <> '' then replace(rede_nu_nis, '"','') else null end as rede_nu_nis,
     rede_dt_nascimento,
     ds_checksum
-from sgp_emr_202409_raw
+from sgp_emr_202410_raw;
 ```
 
 ## Fazer o left join entre a tabela sgp e a tabela de referência
