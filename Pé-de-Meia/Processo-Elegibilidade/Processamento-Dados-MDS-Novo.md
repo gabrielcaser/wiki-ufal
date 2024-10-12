@@ -617,7 +617,7 @@ where co_serie_ano not in (45, 48, 62, 63, 67,71,74)
 - sgp_emr_202409_raw.csv
 - colunas
 
-```
+
 | rede_co_matricula_sgp bigint,             |tamanho|
 |-------------------------------------------||
 | rede_co_serie_ano int,                    ||
@@ -636,7 +636,6 @@ where co_serie_ano not in (45, 48, 62, 63, 67,71,74)
 | rede_nu_nis varchar,                      |13|
 | rede_dt_nascimento date,                  ||
 | ds_checksum varchar                       |32|
-```
 
 ## Tratar os dados do sgp
 
