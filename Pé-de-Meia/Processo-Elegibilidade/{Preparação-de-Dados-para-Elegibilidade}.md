@@ -17,6 +17,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -205,8 +206,7 @@ ON CONFLICT (co_pessoa) DO UPDATE
         dt_nascimento = excluded.dt_nascimento,
         created_at = excluded.created_at,
         updated_at = excluded.updated_at,
-        deleted_at = excluded.deleted_at,
-        st_impedimento = excluded.st_impedimento; 
+        deleted_at = excluded.deleted_at;
 ```
 - Inserir estudantes problemáticos
 
@@ -239,8 +239,7 @@ ON CONFLICT (co_pessoa) DO UPDATE
         dt_nascimento = excluded.dt_nascimento,
         created_at = excluded.created_at,
         updated_at = excluded.updated_at,
-        deleted_at = excluded.deleted_at,
-        st_impedimento = excluded.st_impedimento; 
+        deleted_at = excluded.deleted_at; 
 ```
 - Unidade de Ensino
 
