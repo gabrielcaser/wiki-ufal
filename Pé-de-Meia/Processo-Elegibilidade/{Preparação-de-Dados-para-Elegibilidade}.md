@@ -2,22 +2,6 @@
 title: Preparação de Dados para Elegibilidade
 ---
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -67,6 +51,7 @@ select
     co_matricula_rede,
     co_local_prisional_socioeducativo,
     null as dt_processamento,
+co_matricula_rede,
 	created_at,
 	updated_at,
 	deleted_at
