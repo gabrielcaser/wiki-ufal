@@ -616,10 +616,12 @@ where co_serie_ano not in (45, 48, 62, 63, 67,71,74)
 ## Criar a tabela sgp do mes no athena
 - sgp_emr_202409_raw.csv
 - colunas
-|atributo| tamanho|
-|---|---|
-| rede_co_matricula_sgp bigint,             |tamanho|
-| rede_co_serie_ano int,                    ||
+
+|atributo|tamanho|
+|---|----|
+|rede_co_matricula_sgp bigint,| |
+| rede_co_matricula_sgp bigint,||
+| rede_co_serie_ano int,  ||
 | rede_co_unidade_ensino bigint,            ||
 | rede_st_matricula_ativa boolean,          ||
 | rede_st_matricula_prazo_programa boolean, ||
