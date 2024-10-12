@@ -726,5 +726,5 @@ select
     nu_cpf_pessoa as mds_nu_cpf,
     qt_membro_familia as mds_qt_membro_familia, 
     vl_renda_media_fam as mds_vl_renda_media_fam
-from tuplas202409;
+from tuplas_emr_202409;
 ```
