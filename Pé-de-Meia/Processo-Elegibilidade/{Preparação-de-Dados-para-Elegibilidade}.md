@@ -16,6 +16,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -119,6 +120,13 @@ pg_dump -h host -U user -d postgres -t public.tb_estudante_202409 -t public.tb_m
 ```
 
 # 2. Banco PDM
+
+2.0 Limpeza das frequências virtuais
+
+```
+delete from sgp.tb_frequencia_mensal_matricula where co_tipo_status_consolidacao_frequencia = 2;
+delete from sgp.tb_frequencia_mensal_matricula where co_tipo_status_consolidacao_frequencia = 4;
+```
 
 # 2.1 Restore das tabelas temporárias
 
