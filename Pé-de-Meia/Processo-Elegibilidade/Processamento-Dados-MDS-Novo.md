@@ -728,3 +728,126 @@ select
     vl_renda_media_fam as mds_vl_renda_media_fam
 from tuplas_emr_202409;
 ```
+
+## Validação de TCIs
+
+```
+--8.083.898
+select count(1) from tuplas_emr_202409;
+
+--matriculas ativas 6.850.880
+select count(1) from tuplas_emr_202409 where rede_st_matricula_ativa = True;
+
+-- TCI 1101 idade
+select count(1) from tuplas_emr_202409 
+where rede_st_matricula_ativa = True 
+and rede_co_serie_ano between 25 and 38
+and rede_dt_nascimento not between date('1999-04-01') and date('2010-03-31') 
+
+-- TCI 1102 serie 128.996
+select count(1) from tuplas_emr_202409 
+where rede_st_matricula_ativa = True 
+and (rede_co_serie_ano < 25 or rede_co_serie_ano >38);
+
+--TCI 1108 prazo programa 165.116*
+select rede_st_matricula_prazo_programa,rede_dt_inicio_matricula,rede_dt_inicio_periodo_letivo from tuplas_emr_202409 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and ((rede_st_matricula_prazo_programa is null or rede_st_matricula_prazo_programa = False) and (rede_dt_inicio_periodo_letivo is null or date_diff('month', rede_dt_inicio_periodo_letivo,rede_dt_inicio_matricula) > 2)
+limit 10
+
+and ((rede_dt_inicio_periodo_letivo is not null and date_diff('month', rede_dt_inicio_periodo_letivo,rede_dt_inicio_matricula) > 2) or (rede_dt_inicio_periodo_letivo is null and rede_st_matricula_prazo_programa = False))
+
+--TCI 1201 3.304
+select count(1) from tuplas_emr_202409 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and rede_nu_cpf <> nu_cpf_pessoa;
+
+--TCI 1202 cpf não encontrado 3.843
+select count(1) from tuplas_emr_202409 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and rede_nu_cpf is null and nu_cpf_pessoa is null
+
+--TCI 1206 nome 60.974
+select count(1) from tuplas_emr_202409 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null  and
+LOWER(
+            regexp_replace(
+                regexp_replace(
+                    regexp_replace(
+                        regexp_replace(
+                            regexp_replace(
+                                regexp_replace(
+                                    regexp_replace(
+                                        regexp_replace(
+                                            split(rede_no_pessoa, ' ')[1],
+                                            '[áàãâäåæÁÀÃÂÄ]', 'a'
+                                        ),
+                                        '[éèêëÉÈÊË]', 'e'
+                                    ),
+                                    '[íìîïÍÌÎÏ]', 'i'
+                                ),
+                                '[óòõôöøœÓÒÕÔÖ]', 'o'
+                            ),
+                            '[úùûüÚÙÛÜ]', 'u'
+                        ),
+                        '[çÇ]', 'c'
+                    ),
+                    '[ñÑ]', 'n'
+                ),
+                '[ýÝÿ]', 'y'
+            )
+        ) <>
+LOWER(
+            regexp_replace(
+                regexp_replace(
+                    regexp_replace(
+                        regexp_replace(
+                            regexp_replace(
+                                regexp_replace(
+                                    regexp_replace(
+                                        regexp_replace(
+                                            split(no_pessoa, ' ')[1],
+                                            '[áàãâäåæÁÀÃÂÄ]', 'a'
+                                        ),
+                                        '[éèêëÉÈÊË]', 'e'
+                                    ),
+                                    '[íìîïÍÌÎÏ]', 'i'
+                                ),
+                                '[óòõôöøœÓÒÕÔÖ]', 'o'
+                            ),
+                            '[úùûüÚÙÛÜ]', 'u'
+                        ),
+                        '[çÇ]', 'c'
+                    ),
+                    '[ñÑ]', 'n'
+                ),
+                '[ýÝÿ]', 'y'
+            )
+        )
+
+--TCI 1207 dt_nascimento 42.409
+select count(1) from tuplas_emr_202409 
+where  rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and rede_dt_nascimento <> dt_nasc_pessoa
+
+--TCI 1209 não encontrado 2.192.405
+select count(1) from tuplas_emr_202409 where 
+rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is null
+
+--TCI 1210 nis divergente 31.859
+select count(1) from tuplas_emr_202409 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and rede_nu_nis <> nu_nis_pessoa
+
+--TCI 1212 renda superior
+select count(1) from tuplas_emr_202409 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and vl_renda_media_fam > 706
+
+--TCI 1213 312
+select count(1) from tuplas_emr_202409 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and marc_pbf = 1 and qt_membro_familia < 2 
+```
