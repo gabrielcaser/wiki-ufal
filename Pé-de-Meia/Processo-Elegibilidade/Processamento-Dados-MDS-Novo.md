@@ -619,7 +619,6 @@ where co_serie_ano not in (45, 48, 62, 63, 67,71,74)
 
 |atributo|tamanho|
 |---|----|
-|rede_co_matricula_sgp bigint,| |
 | rede_co_matricula_sgp bigint,||
 | rede_co_serie_ano int,  ||
 | rede_co_unidade_ensino bigint,            ||
