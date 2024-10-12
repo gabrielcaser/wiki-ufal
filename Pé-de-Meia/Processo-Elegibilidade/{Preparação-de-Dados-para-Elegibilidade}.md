@@ -2,6 +2,7 @@
 title: Preparação de Dados para Elegibilidade
 ---
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -293,6 +294,7 @@ INSERT INTO sgp.tb_matricula_sgp
     tp_estudante_integral,
     co_local_prisional_socioeducativo,
     dt_processamento,
+    co_matricula_rede,
     created_at,
     updated_at,
     deleted_at)
@@ -315,6 +317,7 @@ SELECT
     mt.tp_estudante_integral,
     mt.co_local_prisional_socioeducativo,
     NOW(),
+    co_matricula_rede,
     mt.created_at,
     mt.updated_at,
     mt.deleted_at
@@ -337,6 +340,7 @@ WHERE
       m.nu_estudante_eja_ano_periodo is distinct from mt.nu_estudante_eja_ano_periodo or
       m.tp_estudante_integral is distinct from mt.tp_estudante_integral or
       m.co_local_prisional_socioeducativo is distinct from mt.co_local_prisional_socioeducativo OR
+      m.co_matricula_rede is distinct from mt.co_matricula_rede OR
       m.deleted_at is distinct from mt.deleted_at)
 ON CONFLICT (co_matricula_sgp) DO UPDATE
    SET co_pessoa = excluded.co_pessoa,
@@ -356,6 +360,7 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
        tp_estudante_integral = excluded.tp_estudante_integral,
        co_local_prisional_socioeducativo = excluded.co_local_prisional_socioeducativo,
        dt_processamento = NOW(),
+       co_matricula_rede = excluded.co_matricula_rede,
        created_at = excluded.created_at,
        updated_at = excluded.updated_at,
        deleted_at = excluded.deleted_at;   
