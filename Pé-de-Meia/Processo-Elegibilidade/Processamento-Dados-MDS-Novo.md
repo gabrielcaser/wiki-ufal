@@ -305,10 +305,10 @@ ds_checksum varchar
 ## Tratar os dados do sgp
 
 ```
-create table sgp_emr_202409
+create table sgp_emr_2024XX
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivossgp/202409/emr'
+    external_location = 's3://pdm-dados/arquivossgp/2024XX/emr'
 ) AS 
 select 
     rede_co_matricula_sgp,
@@ -328,7 +328,7 @@ select
     case when rede_nu_nis <> '' then replace(rede_nu_nis, '"','') else null end as rede_nu_nis,
     rede_dt_nascimento,
     ds_checksum
-from sgp_emr_202409_raw;
+from sgp_emr_2024XX_raw;
 ```
 
 ## Fazer o left join entre a tabela sgp e a tabela de referência
@@ -399,28 +399,28 @@ from tuplas202408;
 ## Processar atualização do MDS do mês
 
 - Criar pasta para o mês
- - pdm-dados/arquivosmds/202409/pessoa
- - pdm-dados/arquivosmds/202409/familia
+ - pdm-dados/arquivosmds/2024XX/pessoa
+ - pdm-dados/arquivosmds/2024XX/familia
 - Subir arquivo csv de pessoa do mes 
   - delimitador ';' 
-- Criar tabela pessoa202409 no Athena
-- Criar tabela familia202409 no Athena
-- Analisar pessoa202409
+- Criar tabela pessoa2024XX no Athena
+- Criar tabela familia2024XX no Athena
+- Analisar pessoa2024XX
 
 ```
 --número de registros 91.549.301
-select count(1) from pessoa202409;
+select count(1) from pessoa2024XX;
 
 --registros com nome nulo 0
-select count(1) from pessoa202409 where no_pessoa is null;
+select count(1) from pessoa2024XX where no_pessoa is null;
 
 --registros com dt_nasc nulo 0
-select count(1) from pessoa202409 where dt_nasc_pessoa is null;
+select count(1) from pessoa2024XX where dt_nasc_pessoa is null;
 
 --analise de cpf
-select count(1) from pessoa202409 where nu_cpf_pessoa is null; -- 0
-select count(1) from pessoa202409 where nu_cpf_pessoa = ''; --1
-select length(nu_cpf_pessoa),count(1) from pessoa202409 group by length(nu_cpf_pessoa) order by length(nu_cpf_pessoa) desc;
+select count(1) from pessoa2024XX where nu_cpf_pessoa is null; -- 0
+select count(1) from pessoa2024XX where nu_cpf_pessoa = ''; --1
+select length(nu_cpf_pessoa),count(1) from pessoa2024XX group by length(nu_cpf_pessoa) order by length(nu_cpf_pessoa) desc;
 -- 11 57.948.785
 -- 10 30.748.546
 -- 9 2.550.366
@@ -432,74 +432,74 @@ select length(nu_cpf_pessoa),count(1) from pessoa202409 group by length(nu_cpf_p
 -- 0 1
 
 --cpfs repetidos 1.686
-select nu_cpf_pessoa,count(1) from pessoa202409 group by nu_cpf_pessoa having count(1)>1;
+select nu_cpf_pessoa,count(1) from pessoa2024XX group by nu_cpf_pessoa having count(1)>1;
 
 --analise de nis
-select count(1) from pessoa202409 where nu_nis_pessoa is null; -- 0
-select count(1) from pessoa202409 where nu_nis_pessoa = ''; --1.877
-select count(1) from pessoa202409 where nu_nis_pessoa <> '' and length(nu_nis_pessoa)<11; --0
+select count(1) from pessoa2024XX where nu_nis_pessoa is null; -- 0
+select count(1) from pessoa2024XX where nu_nis_pessoa = ''; --1.877
+select count(1) from pessoa2024XX where nu_nis_pessoa <> '' and length(nu_nis_pessoa)<11; --0
 
 --cpfs repetidos 1
-select nu_nis_pessoa,count(1) from pessoa202409 group by nu_nis_pessoa having count(1)>1;
+select nu_nis_pessoa,count(1) from pessoa2024XX group by nu_nis_pessoa having count(1)>1;
 
 --analise de divergencias no nome
 select ref.co_chv_natural_pessoa, ref.no_pessoa,atu.no_pessoa from referencia_anual_2024 ref 
-join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+join pessoa2024XX atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.no_pessoa <> atu.no_pessoa limit 10;
 
 --analise de divergencias na data de nascimento
 select ref.co_chv_natural_pessoa, ref.dt_nasc_pessoa,atu.dt_nasc_pessoa from referencia_anual_2024 ref 
-join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+join pessoa2024XX atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.dt_nasc_pessoa <> atu.dt_nasc_pessoa limit 10;
 
 
 --analise de divergencias no cpf
 select ref.co_chv_natural_pessoa, ref.nu_cpf_pessoa,lpad(atu.nu_cpf_pessoa,11,'0') from referencia_anual_2024 ref 
-join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+join pessoa2024XX atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_cpf_pessoa <> lpad(atu.nu_cpf_pessoa,11,'0') limit 10;
 
 --analise de cpf adicionado
 select ref.co_chv_natural_pessoa, ref.nu_cpf_pessoa,lpad(atu.nu_cpf_pessoa,11,'0') from referencia_anual_2024 ref 
-join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+join pessoa2024XX atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_cpf_pessoa is null and atu.nu_cpf_pessoa <> '' limit 10
 
 
 --analise de cpf removido
 select ref.co_chv_natural_pessoa, ref.nu_cpf_pessoa,lpad(atu.nu_cpf_pessoa,11,'0') from referencia_anual_2024 ref 
-join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+join pessoa2024XX atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_cpf_pessoa is not null and atu.nu_cpf_pessoa = '' limit 10
 
 --analise de divergencias no nis
 select ref.co_chv_natural_pessoa, ref.nu_nis_pessoa,atu.nu_nis_pessoa from referencia_anual_2024 ref 
-join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+join pessoa2024XX atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_nis_pessoa <> atu.nu_nis_pessoa limit 10;
 
 
 --analise de nis adicionado
 select ref.co_chv_natural_pessoa, ref.nu_nis_pessoa,atu.nu_nis_pessoa from referencia_anual_2024 ref 
-join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+join pessoa2024XX atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_nis_pessoa is null and atu.nu_nis_pessoa <> '' limit 10;
 
 --analise de nis removido
 select ref.co_chv_natural_pessoa, ref.nu_nis_pessoa,atu.nu_nis_pessoa from referencia_anual_2024 ref 
-join pessoa202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+join pessoa2024XX atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 where ref.nu_nis_pessoa is not null and atu.nu_nis_pessoa = '' limit 10;
 
 --analise de cpf duplicado 470
-select nu_cpf_pessoa,count(1) from referencia_mensal_202409 group by nu_cpf_pessoa having count(1)>1;
+select nu_cpf_pessoa,count(1) from referencia_mensal_2024XX group by nu_cpf_pessoa having count(1)>1;
 
 --analise de nis duplicado 433
-select nu_nis_pessoa,count(1) from referencia_mensal_202409 group by nu_nis_pessoa having count(1)>1;
+select nu_nis_pessoa,count(1) from referencia_mensal_2024XX group by nu_nis_pessoa having count(1)>1;
 
 ```
 
 - Criar tabela pessoa-familia para o mes
 
 ```
-create table pessoa_fam202409
+create table pessoa_fam2024XX
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/202409/pessoa_fam/'
+    external_location = 's3://pdm-dados/arquivosmds/2024XX/pessoa_fam/'
 ) AS 
 select 
     distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.NO_PESSOA,
@@ -516,8 +516,8 @@ select
     f.dt_atualizacao_fam,
     vl_renda_media_fam,
     dt_cadastramento_memb
-from familia202409 f
-join pessoa202409 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
+from familia2024XX f
+join pessoa2024XX p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 ```
 
 - Criar tabela de referencia para o mes (com repetição)
@@ -525,10 +525,10 @@ join pessoa202409 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
  - com a data de atualização da familia mais recente 
 
 ```
-create table referencia_mensal_202409_repet_cpf_nis
+create table referencia_mensal_2024XX_repet_cpf_nis
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/202409/referencia_repet_cpf_nis'
+    external_location = 's3://pdm-dados/arquivosmds/2024XX/referencia_repet_cpf_nis'
 ) AS 
 select 
     ref.co_chv_natural_pessoa,
@@ -544,20 +544,20 @@ select
     ref.dt_cadastramento_memb,
     ref.vl_renda_media_fam
 from referencia_anual_2024 ref 
-left join pessoa_fam202409 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa;
+left join pessoa_fam2024XX atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa;
 ```
 
 - Eliminar repetição de cpf
 
 ```
-create table referencia_mensal_202409_repet_nis
+create table referencia_mensal_2024XX_repet_nis
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/202409/referencia_repet_nis/'
+    external_location = 's3://pdm-dados/arquivosmds/2024XX/referencia_repet_nis/'
 ) AS 
 with
 pessoas_rankeadas as(
-    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam desc) as row_num from referencia_mensal_202409_repet_cpf_nis p
+    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam desc) as row_num from referencia_mensal_2024XX_repet_cpf_nis p
 )
 select co_chv_natural_pessoa,cd_ibge_cadastro,co_familiar_fam,dt_atualizacao_fam,marc_pbf,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_cadastramento_memb,vl_renda_media_fam
 from pessoas_rankeadas where row_num = 1 or nu_cpf_pessoa is null;
@@ -566,14 +566,14 @@ from pessoas_rankeadas where row_num = 1 or nu_cpf_pessoa is null;
 - Eliminar nis repetidos
 
 ```
-create table referencia202409
+create table referencia2024XX
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/202409/referencia/'
+    external_location = 's3://pdm-dados/arquivosmds/2024XX/referencia/'
 ) AS 
 with
 pessoas_rankeadas as(
-    select p.*,row_number() over (partition by case when nu_nis_pessoa is null then 'null group' else nu_nis_pessoa end order by dt_atualizacao_fam desc) as row_num from referencia_mensal_202409_repet_nis p
+    select p.*,row_number() over (partition by case when nu_nis_pessoa is null then 'null group' else nu_nis_pessoa end order by dt_atualizacao_fam desc) as row_num from referencia_mensal_2024XX_repet_nis p
 )
 select co_chv_natural_pessoa,cd_ibge_cadastro,co_familiar_fam,dt_atualizacao_fam,marc_pbf,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_cadastramento_memb,vl_renda_media_fam
 from pessoas_rankeadas where row_num = 1 or nu_nis_pessoa is null;
@@ -582,7 +582,7 @@ from pessoas_rankeadas where row_num = 1 or nu_nis_pessoa is null;
 ## Gerar dados SGP
 
 - Criar pasta para o mês
- - pdm-dados/arquivossgp/202409
+ - pdm-dados/arquivossgp/2024XX
 - extrair dados do esquema sgp
 
 ```
@@ -614,7 +614,7 @@ where co_serie_ano not in (45, 48, 62, 63, 67,71,74)
 - exportar csv gerado para pasta do mês
 
 ## Criar a tabela sgp do mes no athena
-- sgp_emr_202409_raw.csv
+- sgp_emr_2024XX_raw.csv
 - colunas
 
 |atributo|tamanho|
@@ -669,21 +669,21 @@ from sgp_emr_202410_raw;
 ## Fazer o left join entre a tabela sgp e a tabela de referência
 
 ```
-create table tuplas_emr_202409
+create table tuplas_emr_2024XX
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/elegibilidade/202409/emr'
+    external_location = 's3://pdm-dados/elegibilidade/2024XX/emr'
 ) AS 
 with 
 match_cpf as (
-    select * from sgp_emr_202409 s join referencia202409 r on (s.rede_nu_cpf = r.nu_cpf_pessoa)
+    select * from sgp_emr_2024XX s join referencia2024XX r on (s.rede_nu_cpf = r.nu_cpf_pessoa)
 ),
 match_nis as (
-    select s.*,r.* from sgp_emr_202409 s join referencia202409 r on (s.rede_nu_nis = r.nu_nis_pessoa) 
+    select s.*,r.* from sgp_emr_2024XX s join referencia2024XX r on (s.rede_nu_nis = r.nu_nis_pessoa) 
     left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp where mc.rede_co_matricula_sgp is null 
 ),
 sem_match as (
-    select s.*,null,null,null,null,null,null,null,null,null,null,null,null from sgp_emr_202409 s 
+    select s.*,null,null,null,null,null,null,null,null,null,null,null,null from sgp_emr_2024XX s 
     left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp
     left join match_nis mn on s.rede_co_matricula_sgp = mn.rede_co_matricula_sgp 
     where mc.rede_co_matricula_sgp is null and mn.rede_co_matricula_sgp is null
@@ -726,31 +726,31 @@ select
     nu_cpf_pessoa as mds_nu_cpf,
     qt_membro_familia as mds_qt_membro_familia, 
     vl_renda_media_fam as mds_vl_renda_media_fam
-from tuplas_emr_202409;
+from tuplas_emr_2024XX;
 ```
 
 ## Validação de TCIs
 
 ```
 --8.083.898
-select count(1) from tuplas_emr_202409;
+select count(1) from tuplas_emr_2024XX;
 
 --matriculas ativas 6.850.880
-select count(1) from tuplas_emr_202409 where rede_st_matricula_ativa = True;
+select count(1) from tuplas_emr_2024XX where rede_st_matricula_ativa = True;
 
 -- TCI 1101 idade
-select count(1) from tuplas_emr_202409 
+select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True 
 and rede_co_serie_ano between 25 and 38
 and rede_dt_nascimento not between date('1999-04-01') and date('2010-03-31') 
 
 -- TCI 1102 serie 128.996
-select count(1) from tuplas_emr_202409 
+select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True 
 and (rede_co_serie_ano < 25 or rede_co_serie_ano >38);
 
 --TCI 1108 prazo programa 165.116*
-select rede_st_matricula_prazo_programa,rede_dt_inicio_matricula,rede_dt_inicio_periodo_letivo from tuplas_emr_202409 
+select rede_st_matricula_prazo_programa,rede_dt_inicio_matricula,rede_dt_inicio_periodo_letivo from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and ((rede_st_matricula_prazo_programa is null or rede_st_matricula_prazo_programa = False) and (rede_dt_inicio_periodo_letivo is null or date_diff('month', rede_dt_inicio_periodo_letivo,rede_dt_inicio_matricula) > 2)
 limit 10
@@ -758,17 +758,17 @@ limit 10
 and ((rede_dt_inicio_periodo_letivo is not null and date_diff('month', rede_dt_inicio_periodo_letivo,rede_dt_inicio_matricula) > 2) or (rede_dt_inicio_periodo_letivo is null and rede_st_matricula_prazo_programa = False))
 
 --TCI 1201 3.304
-select count(1) from tuplas_emr_202409 
+select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and rede_nu_cpf <> nu_cpf_pessoa;
 
 --TCI 1202 cpf não encontrado 3.843
-select count(1) from tuplas_emr_202409 
+select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and rede_nu_cpf is null and nu_cpf_pessoa is null
 
 --TCI 1206 nome 60.974
-select count(1) from tuplas_emr_202409 
+select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null  and
 LOWER(
@@ -827,27 +827,27 @@ LOWER(
         )
 
 --TCI 1207 dt_nascimento 42.409
-select count(1) from tuplas_emr_202409 
+select count(1) from tuplas_emr_2024XX 
 where  rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and rede_dt_nascimento <> dt_nasc_pessoa
 
 --TCI 1209 não encontrado 2.192.405
-select count(1) from tuplas_emr_202409 where 
+select count(1) from tuplas_emr_2024XX where 
 rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is null
 
 --TCI 1210 nis divergente 31.859
-select count(1) from tuplas_emr_202409 
+select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and rede_nu_nis <> nu_nis_pessoa
 
 --TCI 1212 renda superior
-select count(1) from tuplas_emr_202409 
+select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and vl_renda_media_fam > 706
 
 --TCI 1213 312
-select count(1) from tuplas_emr_202409 
+select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and marc_pbf = 1 and qt_membro_familia < 2 
 ```
