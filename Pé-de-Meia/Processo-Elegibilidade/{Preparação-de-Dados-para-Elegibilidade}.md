@@ -4,6 +4,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -86,7 +87,7 @@ from academico.tb_frequencia_mensal_matricula tfmm;
 -public.tb_unidade_ensino_temp
 
 ```
-create table tb_unidade_ensino_temp202409 as
+create table tb_unidade_ensino_temp2024XX as
 select 
 	ti.co_instituicao as co_unidade_ensino, 
 	ti.no_instituicao as no_unidade_ensino, 
@@ -104,7 +105,7 @@ join institucional.tb_unidade_ensino tue using(co_instituicao)
 ## 1.2. Fazer dump das tabelas de interesse no banco do SGP
 
 ```
-pg_dump -h host -U user -d postgres -t public.tb_estudante_202409 -t public.tb_matricula_202409 -t public.tb_frequencia_mensal_matricula_202409 -F c -b -v -f sgp202409.backup
+pg_dump -h host -U user -d postgres -t public.tb_estudante_2024XX -t public.tb_matricula_2024XX -t public.tb_frequencia_mensal_matricula_2024XX -F c -b -v -f sgp2024XX.backup
 ```
 
 # 2. Banco PDM
@@ -122,13 +123,13 @@ delete from sgp.tb_frequencia_mensal_matricula where co_tipo_status_consolidacao
 - realizar o restore das tabelas
 
 ```
-pg_restore -h host -U user -d pdm -v sgp202409.backup
+pg_restore -h host -U user -d pdm -v sgp2024XX.backup
 ```
 
 - criar index para frequencias
 
 ```
-create index tb_frequencia_mensal_temp_co_frequencia_idx on tb_frequencia_mensal_matricula_202409(co_frequencia_mensal_matricula);
+create index tb_frequencia_mensal_temp_co_frequencia_idx on tb_frequencia_mensal_matricula_2024XX(co_frequencia_mensal_matricula);
 ```
 
 # 2.2 Verificação de unicidade de chaves
@@ -141,7 +142,7 @@ SELECT
 	tm.co_pessoa AS co_sgp,
 	tm.no_pessoa,
 	tm.nu_cpf AS cpf_sgp
-FROM sgp.tb_estudante t, tb_estudante_202409 tm
+FROM sgp.tb_estudante t, tb_estudante_2024XX tm
 WHERE t.co_pessoa <> tm.co_pessoa AND  
       t.nu_cpf = tm.nu_cpf;
 ```
@@ -154,7 +155,7 @@ SELECT
 	tm.co_pessoa AS co_sgp,
 	tm.no_pessoa,
 	tm.nu_nis AS nis_sgp  
-FROM sgp.tb_estudante t, tb_estudante_202409 tm
+FROM sgp.tb_estudante t, tb_estudante_2024XX tm
 WHERE t.co_pessoa <> tm.co_pessoa AND  
       t.nu_nis = tm.nu_nis;
 ```
@@ -179,7 +180,7 @@ SELECT
     et.updated_at,
     et.deleted_at,
     et.st_impedimento
-FROM tb_estudante_202409 et left join sgp.tb_estudante t USING (co_pessoa)
+FROM tb_estudante_2024XX et left join sgp.tb_estudante t USING (co_pessoa)
 WHERE et.co_pessoa NOT IN (10599515,3534058,10555300,213938,10555298,215495,279842,5012384,10555299,262796) AND 
     ( t.no_pessoa  is distinct from et.no_pessoa OR 
       t.nu_cpf is distinct from et.nu_cpf OR 
@@ -212,7 +213,7 @@ SELECT
     et.updated_at,
     et.deleted_at,
     et.st_impedimento
-FROM tb_estudante_202409 et left join sgp.tb_estudante t USING (co_pessoa)
+FROM tb_estudante_2024XX et left join sgp.tb_estudante t USING (co_pessoa)
 WHERE et.co_pessoa IN (10599515,3534058,10555300,213938,10555298,215495,279842,5012384,10555299,262796) AND 
     ( t.no_pessoa  is distinct from et.no_pessoa OR 
       t.nu_cpf is distinct from et.nu_cpf OR 
@@ -251,7 +252,7 @@ select
 	uet.created_at, 
 	uet.updated_at, 
 	uet.deleted_at
-from tb_unidade_ensino_202409 uet left join sgp.tb_unidade_ensino ue using (co_unidade_ensino)
+from tb_unidade_ensino_2024XX uet left join sgp.tb_unidade_ensino ue using (co_unidade_ensino)
 where 
 	uet.no_unidade_ensino not like '%teste%' and (
 	ue.no_unidade_ensino is distinct from uet.no_unidade_ensino OR
@@ -322,7 +323,7 @@ SELECT
     mt.created_at,
     mt.updated_at,
     mt.deleted_at
-FROM tb_matricula_202409 mt
+FROM tb_matricula_2024XX mt
      left JOIN sgp.tb_matricula_sgp m USING (co_matricula_sgp)
 WHERE 
       mt.co_unidade_ensino <> 223335 AND
@@ -371,7 +372,7 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
  - criar index para a chave
 
 ```
-CREATE INDEX tb_freq_men_mat_co_freq_idx ON tb_frequencia_mensal_matricula_202409 USING btree (co_frequencia_mensal_matricula);
+CREATE INDEX tb_freq_men_mat_co_freq_idx ON tb_frequencia_mensal_matricula_2024XX USING btree (co_frequencia_mensal_matricula);
 ```
 
 ```
@@ -405,7 +406,7 @@ SELECT
     fm.created_at,
     fm.updated_at,
     fm.deleted_at
-from tb_frequencia_mensal_matricula_202409 fm 
+from tb_frequencia_mensal_matricula_2024XX fm 
 left join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
 WHERE (f.co_matricula_sgp is distinct from fm.co_matricula_sgp OR 
       f.nu_ano_mes_referencia is distinct from fm.nu_ano_mes_referencia OR
