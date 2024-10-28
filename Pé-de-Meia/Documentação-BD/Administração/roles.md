@@ -285,7 +285,21 @@ Esse grupo de permissão de rds_superuser
 <td>X</td>
 <td>X</td>
 <td>X</td>
+<td>
+
+</td>
 <td>X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>dev_keyllyeyglys</td>
+<td>pdm_readonly_group</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>
+
+</td>
 <td>X</td>
 <td>X</td>
 </tr>
@@ -302,9 +316,7 @@ Esse grupo de permissão de rds_superuser
 <td>
 
 </td>
-<td>
-
-</td>
+<td>X</td>
 <td>
 
 </td>
