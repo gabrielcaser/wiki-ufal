@@ -5,6 +5,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 # 1. Banco SGP
 
 ## 1.1 Criar tabelas temporárias no SGP
@@ -18,9 +19,11 @@ SELECT
 	no_pessoa,
 	nu_cpf,
 	nu_nis,
-    dt_nascimento,
+	dt_nascimento,
 	null as st_cpf_validado,
 	null as dt_validacao_cpf,
+	co_genero,
+	co_etnia,
 	tp.created_at,
 	tp.updated_at,
 	tp.deleted_at,
@@ -167,7 +170,7 @@ WHERE t.co_pessoa <> tm.co_pessoa AND
 
 ```
 INSERT INTO sgp.tb_estudante 
-(co_pessoa,no_pessoa,nu_cpf, nu_nis,dt_nascimento,st_cpf_validado,dt_validacao_cpf,created_at, updated_at,deleted_at,st_impedimento)
+(co_pessoa,no_pessoa,nu_cpf, nu_nis,dt_nascimento,st_cpf_validado,dt_validacao_cpf,created_at, updated_at,deleted_at,st_impedimento,co_genero,co_etnia)
 SELECT
     et.co_pessoa,
     et.no_pessoa,
@@ -179,19 +182,26 @@ SELECT
     et.created_at,
     et.updated_at,
     et.deleted_at,
-    et.st_impedimento
+    et.st_impedimento,
+    et.co_genero,
+    et.co_etnia
 FROM tb_estudante_2024XX et left join sgp.tb_estudante t USING (co_pessoa)
-WHERE et.co_pessoa NOT IN (10599515,3534058,10555300,213938,10555298,215495,279842,5012384,10555299,262796) AND 
+WHERE et.co_pessoa not IN (10849593,10876313,10849587,10869081,9781267,9849889,10033945,2797055,3585585,10864674,10864712,1223132,1968363) 
+AND 
     ( t.no_pessoa  is distinct from et.no_pessoa OR 
       t.nu_cpf is distinct from et.nu_cpf OR 
       t.nu_nis is distinct from et.nu_nis OR 
       t.dt_nascimento is distinct from et.dt_nascimento OR 
+      t.co_genero is distinct from et.co_genero or
+      t.co_etnia is distinct from et.co_etnia OR
       t.deleted_at is distinct from et.deleted_at )  
 ON CONFLICT (co_pessoa) DO UPDATE
     SET no_pessoa = excluded.no_pessoa,
         nu_cpf = excluded.nu_cpf,
         nu_nis = excluded.nu_nis,
         dt_nascimento = excluded.dt_nascimento,
+        co_genero = excluded.co_genero,
+        co_etnia = excluded.co_etnia,
         created_at = excluded.created_at,
         updated_at = excluded.updated_at,
         deleted_at = excluded.deleted_at;
