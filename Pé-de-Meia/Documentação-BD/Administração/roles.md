@@ -30,15 +30,24 @@ GRANT pdm_readonly_group to mec_group
 Para esse grupo foram atribuídas permissões de leitura ao banco pdm apenas as views elegibilidade.mv_status_elegibilidade_matricula e pagamento.mv_status_pagamento.
 
 ```
-GRANT SELECT ON  
-elegibilidade.mv_status_elegibilidade_matricula,
-pagamento.mv_status_pagamento
-TO segape_group;
+GRANT pdm_readonly_group TO segape_group; 
 ```
 
 ### dba
 
 Esse grupo de permissão de rds_superuser
+
+### pdm_etl
+
+```
+REVOKE ALL PRIVILEGES ON SCHEMA admin_usuario,bkp,elegibilidade,pagamento,programa,public,rds_tools,sgp,sgp_remoto,sgp_usuario FROM pdm_etl;
+
+GRANT USAGE ON SCHEMA sgp,sgp_remoto,elegibilidade,pagamento TO pdm_etl;
+
+GRANT ALL PRIVILEGES ON SCHEMA sgp_remoto TO pdm_etl;
+
+GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
+```
 
 ## Usuários
 
