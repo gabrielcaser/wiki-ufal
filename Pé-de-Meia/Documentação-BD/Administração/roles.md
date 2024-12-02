@@ -81,10 +81,10 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>X</td>
 <td>
 
 </td>
+<td>X</td>
 </tr>
 <tr>
 <td>pdm_api</td>
@@ -97,10 +97,10 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>X</td>
 <td>
 
 </td>
+<td>X</td>
 </tr>
 <tr>
 <td>pdm_portal_usuario_api</td>
@@ -113,10 +113,10 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>X</td>
 <td>
 
 </td>
+<td>X</td>
 </tr>
 <tr>
 <td>pdm_consulta_estudante</td>
@@ -126,6 +126,26 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 
 </td>
 <td>X</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+</tr>
+<tr>
+<td>pdm_consulta_publica_estudante</td>
+<td>pdm_readonly_group</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>
+
+</td>
 <td>
 
 </td>
@@ -145,10 +165,28 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
+<td>
+
+</td>
+<td>X</td>
+</tr>
+<tr>
+<td>pdm_gerador_planilha</td>
+<td>pdm_readonly_group</td>
+<td>
+
+</td>
+<td>
+
+</td>
 <td>X</td>
 <td>
 
 </td>
+<td>
+
+</td>
+<td>X</td>
 </tr>
 <tr>
 <td>pdm_elegibilidade</td>
@@ -321,7 +359,9 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>X</td>
+<td>
+
+</td>
 <td>X</td>
 </tr>
 <tr>
@@ -333,7 +373,9 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>X</td>
+<td>
+
+</td>
 <td>X</td>
 </tr>
 <tr>
@@ -349,7 +391,9 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>X</td>
+<td>
+
+</td>
 <td>
 
 </td>
@@ -445,7 +489,9 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>X</td>
+<td>
+
+</td>
 <td>X</td>
 </tr>
 <tr>
@@ -459,7 +505,9 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>X</td>
+<td>
+
+</td>
 <td>X</td>
 </tr>
 <tr>
@@ -473,7 +521,9 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>X</td>
+<td>
+
+</td>
 <td>X</td>
 </tr>
 <tr>
@@ -487,7 +537,9 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>X</td>
+<td>
+
+</td>
 <td>X</td>
 </tr>
 <tr>
