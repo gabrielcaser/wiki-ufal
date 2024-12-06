@@ -123,7 +123,39 @@ from juncao;
 
 <h1> Atualização Mensal </h1>
 
--Criação da referência mensal
+- Subir arquivos de referência no S3
+  - ARQ_FAMILIA_2024XX.csv
+  - ARQ_PESSOA_2024XX.csv
+- Criar tabelas no Athena
+  - pessoa2024XX
+  - familia2024XX
+  - importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
+- Gerar tabela pessoa_fam2024XX
+
+```
+create table pessoa_fam2024XX
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/2024XX/pessoa_fam/'
+) AS 
+select 
+    distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.NO_PESSOA,
+    case 
+        when p.NU_NIS_PESSOA =  '' then null
+        else p.nu_nis_pessoa
+    end as NU_NIS_PESSOA,
+    p.DT_NASC_PESSOA,
+    case 
+        when NU_CPF_PESSOA = '' then null 
+        else lpad(p.NU_CPF_PESSOA,11,'0')
+    end as NU_CPF_PESSOA, 
+    f.qt_membro_familia,
+    f.dt_atualizacao_fam
+from familia2024XX f
+join pessoa2024XX p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
+```
+
+- Criação da referência mensal
 
 ```
 create table mds202411_rep_cpf_nis
