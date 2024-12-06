@@ -433,13 +433,9 @@ select * from sem_match;
 <h3> Validação das TCIs </h3>
 
 ```
-## Validação de TCIs
-
-```
---8.083.898
 select count(1) from tuplas_emr_2024XX;
 
---matriculas ativas 6.850.880
+--matriculas ativas
 select count(1) from tuplas_emr_2024XX where rede_st_matricula_ativa = True;
 
 -- TCI 1101 idade
@@ -448,30 +444,22 @@ where rede_st_matricula_ativa = True
 and rede_co_serie_ano between 25 and 38
 and rede_dt_nascimento not between date('1999-04-01') and date('2010-03-31') 
 
--- TCI 1102 serie 128.996
+-- TCI 1102 serie 
 select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True 
 and (rede_co_serie_ano < 25 or rede_co_serie_ano >38);
 
---TCI 1108 prazo programa 165.116*
-select rede_st_matricula_prazo_programa,rede_dt_inicio_matricula,rede_dt_inicio_periodo_letivo from tuplas_emr_2024XX 
-where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
-and ((rede_st_matricula_prazo_programa is null or rede_st_matricula_prazo_programa = False) and (rede_dt_inicio_periodo_letivo is null or date_diff('month', rede_dt_inicio_periodo_letivo,rede_dt_inicio_matricula) > 2)
-limit 10
-
-and ((rede_dt_inicio_periodo_letivo is not null and date_diff('month', rede_dt_inicio_periodo_letivo,rede_dt_inicio_matricula) > 2) or (rede_dt_inicio_periodo_letivo is null and rede_st_matricula_prazo_programa = False))
-
---TCI 1201 3.304
+--TCI 1201 
 select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and rede_nu_cpf <> nu_cpf_pessoa;
 
---TCI 1202 cpf não encontrado 3.843
+--TCI 1202 cpf não encontrado
 select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and rede_nu_cpf is null and nu_cpf_pessoa is null
 
---TCI 1206 nome 60.974
+--TCI 1206 nome 
 select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null  and
@@ -530,17 +518,17 @@ LOWER(
             )
         )
 
---TCI 1207 dt_nascimento 42.409
+--TCI 1207 dt_nascimento
 select count(1) from tuplas_emr_2024XX 
 where  rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and rede_dt_nascimento <> dt_nasc_pessoa
 
---TCI 1209 não encontrado 2.192.405
+--TCI 1209 não encontrado
 select count(1) from tuplas_emr_2024XX where 
 rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is null
 
---TCI 1210 nis divergente 31.859
+--TCI 1210 nis divergente
 select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and rede_nu_nis <> nu_nis_pessoa
@@ -550,7 +538,7 @@ select count(1) from tuplas_emr_2024XX
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and vl_renda_media_fam > 706
 
---TCI 1213 312
+--TCI 1213 
 select count(1) from tuplas_emr_2024XX 
 where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and marc_pbf = 1 and qt_membro_familia < 2 
