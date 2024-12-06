@@ -1,0 +1,370 @@
+<h1> Processamento da Base de Referencia Anual </h1>
+
+<h3> Base de Janeiro </h3>
+
+- Subir arquivos de referência no S3
+  - ARQ_FAMILIA_202402.csv
+  - ARQ_PESSOA_202402.csv
+- Criar tabelas no Athena
+  - pessoa202402
+  - familia202402
+  - importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
+- Gerar tabela pessoa_fam202402
+
+```
+create table pessoa_fam202402
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/202402/pessoa_fam/'
+) AS 
+select 
+    distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.NO_PESSOA,
+    case 
+        when p.NU_NIS_PESSOA =  '' then null
+        else p.nu_nis_pessoa
+    end as NU_NIS_PESSOA,
+    p.DT_NASC_PESSOA,
+    case 
+        when NU_CPF_PESSOA = '' then null 
+        else lpad(p.NU_CPF_PESSOA,11,'0')
+    end as NU_CPF_PESSOA, 
+    f.qt_membro_familia,
+    f.dt_atualizacao_fam
+from familia202402 f
+join pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
+```
+<h3> Base de Junho </h3>
+
+- Subir arquivos de referência no S3
+  - ARQ_FAMILIA_202407.csv
+  - ARQ_PESSOA_202407.csv
+- Criar tabelas no Athena
+  - pessoa202407
+  - familia202407
+  - importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
+- Gerar tabela pessoa_fam202402
+
+```
+create table pessoa_fam202407
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/202407/pessoa_fam/'
+) AS 
+select 
+    distinct p.CD_IBGE_CADASTRO,p.CO_FAMILIAR_FAM,p.MARC_PBF,p.CO_CHV_NATURAL_PESSOA,p.NO_PESSOA,
+    case 
+        when p.NU_NIS_PESSOA =  '' then null
+        else p.nu_nis_pessoa
+    end as NU_NIS_PESSOA,
+    p.DT_NASC_PESSOA,
+    case 
+        when NU_CPF_PESSOA = '' then null 
+        else lpad(p.NU_CPF_PESSOA,11,'0')
+    end as NU_CPF_PESSOA, 
+    f.qt_membro_familia,
+    f.dt_atualizacao_fam
+from familia202407 f
+join pessoa202407 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
+```
+
+<h3> Base de referencia anual </h3>
+
+```
+create table mds2024
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/mds2024/'
+) AS 
+with 
+juncao as (
+    select 
+        pjan.cd_ibge_cadastro as pjan_cd_ibge_cadastro,
+        pjan.co_familiar_fam as pjan_co_familiar_fam,
+        pjan.marc_pbf as pjan_marc_pbf,
+        pjan.co_chv_natural_pessoa as pjan_co_chv_natural_pessoa,
+        pjan.dt_atualizacao_fam as pjan_dt_atualizacao_fam,
+        pjan.no_pessoa as pjan_no_pessoa,
+        pjan.nu_nis_pessoa as pjan_nu_nis_pessoa,
+        pjan.dt_nasc_pessoa as pjan_dt_nasc_pessoa,
+        pjan.nu_cpf_pessoa as pjan_nu_cpf_pessoa,
+        pjan.qt_membro_familia as pjan_qt_membro_familia,
+        case when pjan.co_chv_natural_pessoa is not null then 1 else null end as pjan_mes,
+        pjun.cd_ibge_cadastro as pjun_cd_ibge_cadastro,
+        pjun.co_familiar_fam as pjun_co_familiar_fam,
+        pjun.marc_pbf as pjun_marc_pbf,
+        pjun.co_chv_natural_pessoa as pjun_co_chv_natural_pessoa,
+        pjun.dt_atualizacao_fam as pjun_dt_atualizacao_fam,
+        pjun.no_pessoa as pjun_no_pessoa,
+        pjun.nu_nis_pessoa as pjun_nu_nis_pessoa,
+        pjun.dt_nasc_pessoa as pjun_dt_nasc_pessoa,
+        pjun.nu_cpf_pessoa as pjun_nu_cpf_pessoa,
+        pjun.qt_membro_familia as pjun_qt_membro_familia,
+        vl_renda_media_fam,
+        dt_cadastramento_memb,
+        case when pjun.co_chv_natural_pessoa is not null then 2 else null end as pjun_mes
+    from pessoa_fam202402 pjan full outer join pessoa_fam202407 pjun on pjan.co_chv_natural_pessoa = pjun.co_chv_natural_pessoa
+)
+select 
+    coalesce(pjun_cd_ibge_cadastro, pjan_cd_ibge_cadastro) as cd_ibge_cadastro,
+    coalesce(pjun_co_familiar_fam, pjan_co_familiar_fam) as co_familiar_fam,
+    coalesce(pjan_marc_pbf,pjun_marc_pbf) as marc_pbf, --janeiro prevalece para o MARC_PBF
+    coalesce(pjun_co_chv_natural_pessoa,pjan_co_chv_natural_pessoa) as co_chv_natural_pessoa,
+    coalesce(pjun_dt_atualizacao_fam,pjan_dt_atualizacao_fam) as dt_atualizacao_fam,
+    coalesce(pjun_no_pessoa,pjan_no_pessoa) as no_pessoa,
+    coalesce(pjun_nu_nis_pessoa,pjan_nu_nis_pessoa) as nu_nis_pessoa,
+    coalesce(pjun_dt_nasc_pessoa,pjan_dt_nasc_pessoa) as dt_nasc_pessoa,
+    coalesce(pjun_nu_cpf_pessoa,pjan_nu_cpf_pessoa) as nu_cpf_pessoa,
+    coalesce(pjan_qt_membro_familia,pjun_qt_membro_familia) as qt_membro_familia, -- janeiro prevalece para QT_MEMBRO_FAM
+    dt_cadastramento_memb,
+    vl_renda_media_fam,
+    coalesce(pjun_mes,pjan_mes) as mes_origem
+from juncao;
+```
+
+<h1> Atualização Mensal </h1>
+
+-Criação da referência mensal
+
+```
+create table mds202411_rep_cpf_nis
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/mds202411/rep_cpf_nis/'
+) AS
+select 
+    coalesce(atu.co_chv_natural_pessoa,ref.co_chv_natural_pessoa) as co_chv_natural_pessoa,
+    coalesce(atu.cd_ibge_cadastro,ref.cd_ibge_cadastro) as cd_ibge_cadastro,
+    coalesce(atu.co_familiar_fam,ref.co_familiar_fam) as co_familiar_fam,
+    ref.marc_pbf,
+    coalesce(atu.dt_atualizacao_fam,ref.dt_atualizacao_fam) as dt_atualizacao_fam,
+    coalesce(atu.no_pessoa,ref.no_pessoa) as no_pessoa,
+    coalesce(atu.nu_nis_pessoa,ref.nu_nis_pessoa) as nu_nis_pessoa,
+    coalesce(atu.dt_nasc_pessoa,ref.dt_nasc_pessoa) as dt_nasc_pessoa,
+    coalesce(atu.nu_cpf_pessoa,ref.nu_cpf_pessoa) as nu_cpf_pessoa,
+    ref.qt_membro_familia,
+    ref.dt_cadastramento_memb,
+    ref.vl_renda_media_fam,
+    case when atu.co_chv_natural_pessoa is not null then 3 else mes_origem end as mes_origem
+from mds2024 ref left join pessoa_fam202411 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+union
+select 
+    coalesce(atu.co_chv_natural_pessoa,ref.co_chv_natural_pessoa) as co_chv_natural_pessoa,
+    coalesce(atu.cd_ibge_cadastro,ref.cd_ibge_cadastro) as cd_ibge_cadastro,
+    coalesce(atu.co_familiar_fam,ref.co_familiar_fam) as co_familiar_fam,
+    ref.marc_pbf,
+    coalesce(atu.dt_atualizacao_fam,ref.dt_atualizacao_fam) as dt_atualizacao_fam,
+    coalesce(atu.no_pessoa,ref.no_pessoa) as no_pessoa,
+    coalesce(atu.nu_nis_pessoa,ref.nu_nis_pessoa) as nu_nis_pessoa,
+    coalesce(atu.dt_nasc_pessoa,ref.dt_nasc_pessoa) as dt_nasc_pessoa,
+    coalesce(atu.nu_cpf_pessoa,ref.nu_cpf_pessoa) as nu_cpf_pessoa,
+    ref.qt_membro_familia,
+    ref.dt_cadastramento_memb,
+    ref.vl_renda_media_fam,
+    case when atu.co_chv_natural_pessoa is not null then 3 else mes_origem end as mes_origem
+from mds2024 ref left join pessoa_fam202411 atu on ref.nu_cpf_pessoa=atu.nu_cpf_pessoa
+union
+select 
+    coalesce(atu.co_chv_natural_pessoa,ref.co_chv_natural_pessoa) as co_chv_natural_pessoa,
+    coalesce(atu.cd_ibge_cadastro,ref.cd_ibge_cadastro) as cd_ibge_cadastro,
+    coalesce(atu.co_familiar_fam,ref.co_familiar_fam) as co_familiar_fam,
+    ref.marc_pbf,
+    coalesce(atu.dt_atualizacao_fam,ref.dt_atualizacao_fam) as dt_atualizacao_fam,
+    coalesce(atu.no_pessoa,ref.no_pessoa) as no_pessoa,
+    coalesce(atu.nu_nis_pessoa,ref.nu_nis_pessoa) as nu_nis_pessoa,
+    coalesce(atu.dt_nasc_pessoa,ref.dt_nasc_pessoa) as dt_nasc_pessoa,
+    coalesce(atu.nu_cpf_pessoa,ref.nu_cpf_pessoa) as nu_cpf_pessoa,
+    ref.qt_membro_familia,
+    ref.dt_cadastramento_memb,
+    ref.vl_renda_media_fam,
+    case when atu.co_chv_natural_pessoa is not null then 3 else mes_origem end as mes_origem
+from mds2024 ref left join pessoa_fam202411 atu on ref.nu_nis_pessoa=atu.nu_nis_pessoa;
+```
+
+<h3> Remoção de duplicações </h3>
+
+- Remoção de CPF duplicado
+
+```
+create table mds202411_rep_nis
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/mds202411/rep_nis/'
+) AS
+with
+pessoas_rankeadas as(
+    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam desc, mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds202411_rep_cpf_nis p
+)
+select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_atualizacao_fam,vl_renda_media_fam,dt_cadastramento_memb,mes_origem
+from pessoas_rankeadas where row_num = 1 or nu_cpf_pessoa is null;
+```
+
+- Remoção de NIS duplicado
+
+```
+create table mds202411
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/mds202411/mds/'
+) AS
+with
+pessoas_rankeadas as(
+    select p.*,row_number() over (partition by case when nu_nis_pessoa is null then 'null group' else nu_nis_pessoa end order by dt_atualizacao_fam desc,mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds202411_rep_nis p
+)
+select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_atualizacao_fam,vl_renda_media_fam,dt_cadastramento_memb
+from pessoas_rankeadas where row_num = 1 or nu_nis_pessoa is null;
+```
+
+<h1> Geração das Tuplas do Mês </h1>
+
+```
+create table temp_tuplas_emr_202411
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/mds202411/tuplas_emr/'
+) AS 
+with 
+match_cpf as (
+    select * from sgp_emr_202411 s join mds202411 r on (s.rede_nu_cpf = r.nu_cpf_pessoa)
+),
+match_nis as (
+    select s.*,r.* from sgp_emr_202411 s join mds202411 r on (s.rede_nu_nis = r.nu_nis_pessoa) 
+    left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp where mc.rede_co_matricula_sgp is null 
+),
+sem_match as (
+    select s.*,null,null,null,null,null,null,null,null,null,null,null,null from sgp_emr_202411 s 
+    left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp
+    left join match_nis mn on s.rede_co_matricula_sgp = mn.rede_co_matricula_sgp 
+    where mc.rede_co_matricula_sgp is null and mn.rede_co_matricula_sgp is null
+)
+select * from match_cpf 
+union
+select * from match_nis
+union
+select * from sem_match;
+```
+
+<h3> Validação das TCIs </h3>
+
+```
+## Validação de TCIs
+
+```
+--8.083.898
+select count(1) from tuplas_emr_2024XX;
+
+--matriculas ativas 6.850.880
+select count(1) from tuplas_emr_2024XX where rede_st_matricula_ativa = True;
+
+-- TCI 1101 idade
+select count(1) from tuplas_emr_2024XX 
+where rede_st_matricula_ativa = True 
+and rede_co_serie_ano between 25 and 38
+and rede_dt_nascimento not between date('1999-04-01') and date('2010-03-31') 
+
+-- TCI 1102 serie 128.996
+select count(1) from tuplas_emr_2024XX 
+where rede_st_matricula_ativa = True 
+and (rede_co_serie_ano < 25 or rede_co_serie_ano >38);
+
+--TCI 1108 prazo programa 165.116*
+select rede_st_matricula_prazo_programa,rede_dt_inicio_matricula,rede_dt_inicio_periodo_letivo from tuplas_emr_2024XX 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and ((rede_st_matricula_prazo_programa is null or rede_st_matricula_prazo_programa = False) and (rede_dt_inicio_periodo_letivo is null or date_diff('month', rede_dt_inicio_periodo_letivo,rede_dt_inicio_matricula) > 2)
+limit 10
+
+and ((rede_dt_inicio_periodo_letivo is not null and date_diff('month', rede_dt_inicio_periodo_letivo,rede_dt_inicio_matricula) > 2) or (rede_dt_inicio_periodo_letivo is null and rede_st_matricula_prazo_programa = False))
+
+--TCI 1201 3.304
+select count(1) from tuplas_emr_2024XX 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and rede_nu_cpf <> nu_cpf_pessoa;
+
+--TCI 1202 cpf não encontrado 3.843
+select count(1) from tuplas_emr_2024XX 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and rede_nu_cpf is null and nu_cpf_pessoa is null
+
+--TCI 1206 nome 60.974
+select count(1) from tuplas_emr_2024XX 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null  and
+LOWER(
+            regexp_replace(
+                regexp_replace(
+                    regexp_replace(
+                        regexp_replace(
+                            regexp_replace(
+                                regexp_replace(
+                                    regexp_replace(
+                                        regexp_replace(
+                                            split(rede_no_pessoa, ' ')[1],
+                                            '[áàãâäåæÁÀÃÂÄ]', 'a'
+                                        ),
+                                        '[éèêëÉÈÊË]', 'e'
+                                    ),
+                                    '[íìîïÍÌÎÏ]', 'i'
+                                ),
+                                '[óòõôöøœÓÒÕÔÖ]', 'o'
+                            ),
+                            '[úùûüÚÙÛÜ]', 'u'
+                        ),
+                        '[çÇ]', 'c'
+                    ),
+                    '[ñÑ]', 'n'
+                ),
+                '[ýÝÿ]', 'y'
+            )
+        ) <>
+LOWER(
+            regexp_replace(
+                regexp_replace(
+                    regexp_replace(
+                        regexp_replace(
+                            regexp_replace(
+                                regexp_replace(
+                                    regexp_replace(
+                                        regexp_replace(
+                                            split(no_pessoa, ' ')[1],
+                                            '[áàãâäåæÁÀÃÂÄ]', 'a'
+                                        ),
+                                        '[éèêëÉÈÊË]', 'e'
+                                    ),
+                                    '[íìîïÍÌÎÏ]', 'i'
+                                ),
+                                '[óòõôöøœÓÒÕÔÖ]', 'o'
+                            ),
+                            '[úùûüÚÙÛÜ]', 'u'
+                        ),
+                        '[çÇ]', 'c'
+                    ),
+                    '[ñÑ]', 'n'
+                ),
+                '[ýÝÿ]', 'y'
+            )
+        )
+
+--TCI 1207 dt_nascimento 42.409
+select count(1) from tuplas_emr_2024XX 
+where  rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and rede_dt_nascimento <> dt_nasc_pessoa
+
+--TCI 1209 não encontrado 2.192.405
+select count(1) from tuplas_emr_2024XX where 
+rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is null
+
+--TCI 1210 nis divergente 31.859
+select count(1) from tuplas_emr_2024XX 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and rede_nu_nis <> nu_nis_pessoa
+
+--TCI 1212 renda superior
+select count(1) from tuplas_emr_2024XX 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and vl_renda_media_fam > 706
+
+--TCI 1213 312
+select count(1) from tuplas_emr_2024XX 
+where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and marc_pbf = 1 and qt_membro_familia < 2 
+```
