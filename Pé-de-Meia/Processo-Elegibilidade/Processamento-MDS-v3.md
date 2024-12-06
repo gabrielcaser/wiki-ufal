@@ -253,10 +253,10 @@ join pessoa2024XX p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 - Criação da referência mensal
 
 ```
-create table mds202411_rep_cpf_nis
+create table mds2024XX_rep_cpf_nis
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/mds202411/rep_cpf_nis/'
+    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/rep_cpf_nis/'
 ) AS
 select 
     coalesce(atu.co_chv_natural_pessoa,ref.co_chv_natural_pessoa) as co_chv_natural_pessoa,
@@ -272,7 +272,7 @@ select
     ref.dt_cadastramento_memb,
     ref.vl_renda_media_fam,
     case when atu.co_chv_natural_pessoa is not null then 3 else mes_origem end as mes_origem
-from mds2024 ref left join pessoa_fam202411 atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
+from mds2024 ref left join pessoa_fam2024XX atu on ref.co_chv_natural_pessoa=atu.co_chv_natural_pessoa
 union
 select 
     coalesce(atu.co_chv_natural_pessoa,ref.co_chv_natural_pessoa) as co_chv_natural_pessoa,
@@ -288,7 +288,7 @@ select
     ref.dt_cadastramento_memb,
     ref.vl_renda_media_fam,
     case when atu.co_chv_natural_pessoa is not null then 3 else mes_origem end as mes_origem
-from mds2024 ref left join pessoa_fam202411 atu on ref.nu_cpf_pessoa=atu.nu_cpf_pessoa
+from mds2024 ref left join pessoa_fam2024XX atu on ref.nu_cpf_pessoa=atu.nu_cpf_pessoa
 union
 select 
     coalesce(atu.co_chv_natural_pessoa,ref.co_chv_natural_pessoa) as co_chv_natural_pessoa,
@@ -304,7 +304,7 @@ select
     ref.dt_cadastramento_memb,
     ref.vl_renda_media_fam,
     case when atu.co_chv_natural_pessoa is not null then 3 else mes_origem end as mes_origem
-from mds2024 ref left join pessoa_fam202411 atu on ref.nu_nis_pessoa=atu.nu_nis_pessoa;
+from mds2024 ref left join pessoa_fam2024XX atu on ref.nu_nis_pessoa=atu.nu_nis_pessoa;
 ```
 
 <h3> Remoção de duplicações </h3>
@@ -312,14 +312,14 @@ from mds2024 ref left join pessoa_fam202411 atu on ref.nu_nis_pessoa=atu.nu_nis_
 - Remoção de CPF duplicado
 
 ```
-create table mds202411_rep_nis
+create table mds2024XX_rep_nis
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/mds202411/rep_nis/'
+    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/rep_nis/'
 ) AS
 with
 pessoas_rankeadas as(
-    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam desc, mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds202411_rep_cpf_nis p
+    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam desc, mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds2024XX_rep_cpf_nis p
 )
 select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_atualizacao_fam,vl_renda_media_fam,dt_cadastramento_memb,mes_origem
 from pessoas_rankeadas where row_num = 1 or nu_cpf_pessoa is null;
@@ -328,14 +328,14 @@ from pessoas_rankeadas where row_num = 1 or nu_cpf_pessoa is null;
 - Remoção de NIS duplicado
 
 ```
-create table mds202411
+create table mds2024XX
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/mds202411/mds/'
+    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/mds/'
 ) AS
 with
 pessoas_rankeadas as(
-    select p.*,row_number() over (partition by case when nu_nis_pessoa is null then 'null group' else nu_nis_pessoa end order by dt_atualizacao_fam desc,mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds202411_rep_nis p
+    select p.*,row_number() over (partition by case when nu_nis_pessoa is null then 'null group' else nu_nis_pessoa end order by dt_atualizacao_fam desc,mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds2024XX_rep_nis p
 )
 select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_atualizacao_fam,vl_renda_media_fam,dt_cadastramento_memb
 from pessoas_rankeadas where row_num = 1 or nu_nis_pessoa is null;
@@ -344,21 +344,21 @@ from pessoas_rankeadas where row_num = 1 or nu_nis_pessoa is null;
 <h1> Geração das Tuplas do Mês </h1>
 
 ```
-create table temp_tuplas_emr_202411
+create table temp_tuplas_emr_2024XX
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/mds202411/tuplas_emr/'
+    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/tuplas_emr/'
 ) AS 
 with 
 match_cpf as (
-    select * from sgp_emr_202411 s join mds202411 r on (s.rede_nu_cpf = r.nu_cpf_pessoa)
+    select * from sgp_emr_2024XX s join mds2024XX r on (s.rede_nu_cpf = r.nu_cpf_pessoa)
 ),
 match_nis as (
-    select s.*,r.* from sgp_emr_202411 s join mds202411 r on (s.rede_nu_nis = r.nu_nis_pessoa) 
+    select s.*,r.* from sgp_emr_2024XX s join mds2024XX r on (s.rede_nu_nis = r.nu_nis_pessoa) 
     left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp where mc.rede_co_matricula_sgp is null 
 ),
 sem_match as (
-    select s.*,null,null,null,null,null,null,null,null,null,null,null,null from sgp_emr_202411 s 
+    select s.*,null,null,null,null,null,null,null,null,null,null,null,null from sgp_emr_2024XX s 
     left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp
     left join match_nis mn on s.rede_co_matricula_sgp = mn.rede_co_matricula_sgp 
     where mc.rede_co_matricula_sgp is null and mn.rede_co_matricula_sgp is null
