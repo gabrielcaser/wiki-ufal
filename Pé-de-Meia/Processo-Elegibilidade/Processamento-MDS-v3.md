@@ -72,6 +72,37 @@ TBLPROPERTIES (
 );
 ```
   - familia202402
+
+```
+CREATE EXTERNAL TABLE IF NOT EXISTS pedemeia_db.familia2024XX (
+  cd_ibge_cadastro varchar(7),
+  co_familiar_fam varchar(11),
+  marc_pbf tinyint,
+  dt_atualizacao_fam date,
+  no_localidade_fam varchar(76),
+  no_tip_logradouro_fam varchar(38),
+  no_tit_logradouro_fam varchar(38),
+  no_logradouro_fam varchar(76),
+  nu_logradouro_fam varchar(16),
+  ds_complemento_fam varchar(22),
+  ds_complemento_adic_fam varchar(75),
+  nu_cep_logradouro_fam varchar(8),
+  no_centro_assist_fam varchar(70),
+  co_centro_assist_fam varchar(12),
+  qt_membro_familia tinyint,
+  vl_renda_media_fam float,
+  vl_renda_total_fam float,
+  marc_bpc tinyint
+)
+ROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe'
+WITH SERDEPROPERTIES ('field.delim' = ';')
+STORED AS INPUTFORMAT 'org.apache.hadoop.mapred.TextInputFormat' OUTPUTFORMAT 'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
+LOCATION 's3://pdm-dados/arquivosmds/2024XX/familia/'
+TBLPROPERTIES (
+  'classification' = 'csv',
+  'skip.header.line.count' = '1'
+);
+```
   - importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
 - Gerar tabela pessoa_fam202402
 
