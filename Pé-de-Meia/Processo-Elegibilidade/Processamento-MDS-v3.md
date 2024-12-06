@@ -341,6 +341,66 @@ select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa
 from pessoas_rankeadas where row_num = 1 or nu_nis_pessoa is null;
 ```
 
+<h1> Extração de Dados do SGP </h1>
+
+- Tuplas EMR
+
+```
+select 
+	co_matricula_sgp as rede_co_matricula_sgp, 
+	co_serie_ano as rede_co_serie_ano, 
+	co_unidade_ensino as rede_co_unidade_ensino,
+	st_matricula_ativa as rede_st_matricula_ativa, 
+	st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
+	dt_inicio_matricula as rede_dt_inicio_matricula, 
+	dt_fim_matricula as rede_dt_fim_matricula,
+	tms.created_at as rede_dt_criacao_matricula, 
+	extract (year from tms.created_at)as nu_ano_matricula,
+	co_tipo_justificativa_desmatricula, 
+	dt_inicio_periodo_letivo as rede_dt_inicio_periodo_letivo,
+	te.co_pessoa as rede_co_pessoa,
+	case 
+		when no_pessoa ~ '[,;\n"]' then regexp_replace(replace(replace(replace(no_pessoa,',',''),';',''),'"',''),'\n|\r',' ','g')
+		else no_pessoa
+	end as rede_no_pessoa, 
+	nu_cpf as rede_nu_cpf, 
+	nu_nis as rede_nu_nis, 
+	dt_nascimento as rede_dt_nascimento,
+	ds_hash_matricula as ds_checksum
+from sgp.tb_estudante te
+join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
+where co_serie_ano not in (45, 48, 62, 63, 67,71,74);
+```
+
+- Tuplas EJA
+
+```
+select 
+	co_matricula_sgp as rede_co_matricula_sgp, 
+	co_serie_ano as rede_co_serie_ano, 
+	co_unidade_ensino as rede_co_unidade_ensino,
+	st_matricula_ativa as rede_st_matricula_ativa, 
+	st_matricula_prazo_programa as rede_st_matricula_prazo_programa,
+	dt_inicio_matricula as rede_dt_inicio_matricula, 
+	dt_fim_matricula as rede_dt_fim_matricula,
+	tms.created_at as rede_dt_criacao_matricula, 
+	extract (year from tms.created_at)as nu_ano_matricula,
+	co_tipo_justificativa_desmatricula, 
+	dt_inicio_periodo_letivo as rede_dt_inicio_periodo_letivo,
+	te.co_pessoa as rede_co_pessoa,
+	case 
+		when no_pessoa ~ '[,;\n"]' then regexp_replace(replace(replace(replace(no_pessoa,',',''),';',''),'"',''),'\n|\r',' ','g')
+		else no_pessoa
+	end as rede_no_pessoa, 
+	nu_cpf as rede_nu_cpf, 
+	nu_nis as rede_nu_nis, 
+	dt_nascimento as rede_dt_nascimento,
+	ds_hash_matricula as ds_checksum
+from sgp.tb_estudante te
+join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
+where co_serie_ano in (45, 48, 62, 63, 67,71,74);
+```
+
 <h1> Geração das Tuplas do Mês </h1>
 
 ```
