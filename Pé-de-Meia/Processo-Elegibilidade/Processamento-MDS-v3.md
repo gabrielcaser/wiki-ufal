@@ -7,6 +7,70 @@
   - ARQ_PESSOA_202402.csv
 - Criar tabelas no Athena
   - pessoa202402
+
+```
+CREATE EXTERNAL TABLE IF NOT EXISTS pedemeia_db.pessoa2024XX (
+  cd_ibge_cadastro varchar(7),
+  co_familiar_fam varchar(11),
+  marc_pbf tinyint,
+  co_chv_natural_pessoa varchar(11),
+  dt_cadastramento_memb date,
+  co_est_cadastral_memb tinyint,
+  no_pessoa varchar(70),
+  nu_nis_pessoa varchar(11),
+  no_apelido_pessoa varchar(34),
+  co_sexo_pessoa tinyint,
+  dt_nasc_pessoa date,
+  co_parentesco_rf_pessoa tinyint,
+  co_raca_cor_pessoa tinyint,
+  no_completo_mae_pessoa varchar(70),
+  no_completo_pai_pessoa varchar(70),
+  co_certidao_civil_pessoa tinyint,
+  co_livro_certidao varchar(8),
+  co_folha_certidao varchar(4),
+  co_matricula_certidao varchar(32),
+  dt_emissao_certidao date,
+  sg_uf_certidao char(2),
+  nu_cpf_pessoa varchar(11),
+  nu_identidade_pessoa varchar(20),
+  co_complemento_pessoa varchar(5),
+  dt_emissao_ident_pessoa date,
+  sg_uf_ident_pessoa char(2),
+  sg_orgao_emissor_pessoa char(8),
+  co_deficiencia_memb tinyint,
+  in_def_cegueira_memb tinyint,
+  in_def_baixa_visao_memb tinyint,
+  in_def_surdez_profunda_memb tinyint,
+  in_def_surdez_leve_memb tinyint,
+  in_def_fisica_memb tinyint,
+  in_def_mental_memb tinyint,
+  in_def_sindrome_down_memb tinyint,
+  in_def_transtorno_mental_memb tinyint,
+  in_frequenta_escola_memb tinyint,
+  no_escola_memb varchar(70),
+  co_ibge_munic_escola_memb varchar(7),
+  co_censo_inep_memb varchar(8),
+  co_curso_frequenta_memb tinyint,
+  co_ano_serie_frequenta_memb tinyint,
+  in_pmig_rf_cpf_inv_memb tinyint,
+  in_pmig_rf_cpf_titular_memb tinyint,
+  in_pmig_memb_cpf_titular_memb tinyint,
+  in_pmig_memb_cpf_inv_memb tinyint,
+  in_paud_rf_cpf_inv_memb tinyint,
+  in_paud_rf_cpf_titular_memb tinyint,
+  in_paud_memb_cpf_titular_memb tinyint,
+  in_paud_memb_cpf_inv_memb tinyint,
+  marc_bpc tinyint
+)
+ROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe'
+WITH SERDEPROPERTIES ('field.delim' = ';')
+STORED AS INPUTFORMAT 'org.apache.hadoop.mapred.TextInputFormat' OUTPUTFORMAT 'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
+LOCATION 's3://pdm-dados/arquivosmds/2024XX/pessoa/'
+TBLPROPERTIES (
+  'classification' = 'csv',
+  'skip.header.line.count' = '1'
+);
+```
   - familia202402
   - importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
 - Gerar tabela pessoa_fam202402
