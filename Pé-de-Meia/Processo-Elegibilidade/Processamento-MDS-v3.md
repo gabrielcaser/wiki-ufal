@@ -468,6 +468,37 @@ select
 from sgp_emr_2024XX_raw;
 ```
 
+- sgp_eja_2024XX_raw
+
+```
+CREATE EXTERNAL TABLE IF NOT EXISTS `pedemeia_db`.`sgp_eja_2024XX_raw` (
+  `rede_co_matricula_sgp` bigint,
+  `rede_co_serie_ano` int,
+  `rede_co_unidade_ensino` bigint,
+  `rede_st_matricula_ativa` boolean,
+  `rede_st_matricula_prazo_programa` boolean,
+  `rede_dt_inicio_matricula` date,
+  `rede_dt_fim_matricula` date,
+  `rede_dt_criacao_matricula` timestamp,
+  `nu_ano_matricula` int,
+  `co_tipo_justificativa_desmatricula` int,
+  `rede_dt_inicio_periodo_letivo` date,
+  `rede_co_pessoa` bigint,
+  `rede_no_pessoa` varchar(200),
+  `rede_nu_cpf` varchar(13),
+  `rede_nu_nis` varchar(13),
+  `rede_dt_nascimento` date,
+  `ds_checksum` varchar(34)
+)
+ROW FORMAT SERDE 'org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe'
+WITH SERDEPROPERTIES ('field.delim' = ';')
+STORED AS INPUTFORMAT 'org.apache.hadoop.mapred.TextInputFormat' OUTPUTFORMAT 'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
+LOCATION 's3://pdm-dados/arquivossgp/2024XX/eja_raw/'
+TBLPROPERTIES (
+  'classification' = 'csv',
+  'skip.header.line.count' = '1'
+);
+```
 - sgp_eja_2024XX
 
 ```
@@ -493,7 +524,7 @@ select
     case when rede_nu_cpf <> '' then replace(rede_nu_cpf, '"','') else null end as rede_nu_cpf,
     case when rede_nu_nis <> '' then replace(rede_nu_nis, '"','') else null end as rede_nu_nis,
     rede_dt_nascimento,
-    ds_checksum
+    case when ds_checksum <> '' then replace(ds_checksum, '"','') else null end as ds_checksum
 from sgp_eja_2024XX_raw;
 ```
 
