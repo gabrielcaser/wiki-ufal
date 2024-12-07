@@ -530,11 +530,12 @@ from sgp_eja_2024XX_raw;
 
 <h1> Geração das Tuplas do Mês </h1>
 
+<h3> Tuplas EMR </h3>
 ```
-create table temp_tuplas_emr_2024XX
+create table tuplas_emr_2024XX
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/tuplas_emr/'
+    external_location = 's3://pdm-dados/elegibilidade/2024XX/tuplas_emr/'
 ) AS 
 with 
 match_cpf as (
@@ -557,7 +558,36 @@ union
 select * from sem_match;
 ```
 
-<h3> Validação das TCIs </h3>
+<h3> Tuplas EJA </h3>
+
+```
+create table tuplas_eja_2024XX
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/elegibilidade/2024XX/tuplas_eja/'
+) AS 
+with 
+match_cpf as (
+    select * from sgp_eja_2024XX s join mds2024XX r on (s.rede_nu_cpf = r.nu_cpf_pessoa)
+),
+match_nis as (
+    select s.*,r.* from sgp_eja_2024XX s join mds2024XX r on (s.rede_nu_nis = r.nu_nis_pessoa) 
+    left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp where mc.rede_co_matricula_sgp is null 
+),
+sem_match as (
+    select s.*,null,null,null,null,null,null,null,null,null,null,null,null from sgp_eja_2024XX s 
+    left join match_cpf mc on s.rede_co_matricula_sgp = mc.rede_co_matricula_sgp
+    left join match_nis mn on s.rede_co_matricula_sgp = mn.rede_co_matricula_sgp 
+    where mc.rede_co_matricula_sgp is null and mn.rede_co_matricula_sgp is null
+)
+select * from match_cpf 
+union
+select * from match_nis
+union
+select * from sem_match;
+```
+
+<h1> Validação das TCIs </h1>
 
 ```
 select count(1) from tuplas_emr_2024XX;
