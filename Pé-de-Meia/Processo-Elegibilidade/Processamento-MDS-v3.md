@@ -531,6 +531,7 @@ from sgp_eja_2024XX_raw;
 <h1> Geração das Tuplas do Mês </h1>
 
 <h3> Tuplas EMR </h3>
+
 ```
 create table tuplas_emr_2024XX
 WITH (
@@ -556,6 +557,40 @@ union
 select * from match_nis
 union
 select * from sem_match;
+```
+
+- Exportar CSV de tuplas_emr para EC2
+
+```
+select 
+    rede_co_matricula_sgp, 
+    rede_co_serie_ano, 
+    rede_co_unidade_ensino,
+    rede_st_matricula_ativa,
+    rede_st_matricula_prazo_programa,
+    rede_dt_inicio_matricula, 
+    rede_dt_fim_matricula,
+    rede_dt_criacao_matricula, 
+    rede_dt_inicio_periodo_letivo,
+    nu_ano_matricula,
+    co_tipo_justificativa_desmatricula,
+    rede_co_pessoa,
+    rede_no_pessoa,
+    rede_nu_cpf,
+    rede_nu_nis,
+    rede_dt_nascimento,
+    ds_checksum, 
+    cd_ibge_cadastro as mds_cd_ibge_cadastro,
+    co_familiar_fam as mds_co_familiar_fam,
+    marc_pbf as mds_marc_pbf, 
+    co_chv_natural_pessoa as mds_co_chv_natural_pessoa,
+    no_pessoa as mds_no_pessoa_mds,
+    nu_nis_pessoa as mds_nu_nis, 
+    dt_nasc_pessoa as mds_dt_nascimento, 
+    nu_cpf_pessoa as mds_nu_cpf,
+    qt_membro_familia as mds_qt_membro_familia, 
+    vl_renda_media_fam as mds_vl_renda_media_fam
+from tuplas_emr_2024XX;
 ```
 
 <h3> Tuplas EJA </h3>
@@ -585,6 +620,40 @@ union
 select * from match_nis
 union
 select * from sem_match;
+```
+
+- Exportar CSV de tuplas_eja para EC2
+
+```
+select 
+    rede_co_matricula_sgp, 
+    rede_co_serie_ano, 
+    rede_co_unidade_ensino,
+    rede_st_matricula_ativa,
+    rede_st_matricula_prazo_programa,
+    rede_dt_inicio_matricula, 
+    rede_dt_fim_matricula,
+    rede_dt_criacao_matricula, 
+    rede_dt_inicio_periodo_letivo,
+    nu_ano_matricula,
+    co_tipo_justificativa_desmatricula,
+    rede_co_pessoa,
+    rede_no_pessoa,
+    rede_nu_cpf,
+    rede_nu_nis,
+    rede_dt_nascimento,
+    ds_checksum, 
+    cd_ibge_cadastro as mds_cd_ibge_cadastro,
+    co_familiar_fam as mds_co_familiar_fam,
+    marc_pbf as mds_marc_pbf, 
+    co_chv_natural_pessoa as mds_co_chv_natural_pessoa,
+    no_pessoa as mds_no_pessoa_mds,
+    nu_nis_pessoa as mds_nu_nis, 
+    dt_nasc_pessoa as mds_dt_nascimento, 
+    nu_cpf_pessoa as mds_nu_cpf,
+    qt_membro_familia as mds_qt_membro_familia, 
+    vl_renda_media_fam as mds_vl_renda_media_fam
+from tuplas_eja_2024XX;
 ```
 
 <h1> Validação das TCIs </h1>
