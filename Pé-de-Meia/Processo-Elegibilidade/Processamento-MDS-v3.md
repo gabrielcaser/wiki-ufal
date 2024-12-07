@@ -343,6 +343,7 @@ from pessoas_rankeadas where row_num = 1 or nu_nis_pessoa is null;
 
 <h1> Extração de Dados do SGP </h1>
 
+<h3> Exportação dos dados para CSV </h3>
 - Tuplas EMR
 
 ```
@@ -399,6 +400,70 @@ select
 from sgp.tb_estudante te
 join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
 where co_serie_ano in (45, 48, 62, 63, 67,71,74);
+```
+
+<h3> Criação das tabelas no Athena </h3>
+
+- Subir os dados no S3
+  - arquivossgp/2024XX/emr_raw
+  - arquivossgp/2024XX/eja_raw
+- Importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
+- sgp_emr_2024XX
+
+```
+create table sgp_emr_2024XX
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivossgp/2024XX/emr'
+) AS 
+select 
+    rede_co_matricula_sgp,
+    rede_co_serie_ano,
+    rede_co_unidade_ensino,
+    rede_st_matricula_ativa,
+    rede_st_matricula_prazo_programa,
+    rede_dt_inicio_matricula,
+    rede_dt_fim_matricula,
+    rede_dt_criacao_matricula,
+    nu_ano_matricula,
+    co_tipo_justificativa_desmatricula,
+    rede_dt_inicio_periodo_letivo,
+    rede_co_pessoa,
+    rede_no_pessoa,
+    case when rede_nu_cpf <> '' then replace(rede_nu_cpf, '"','') else null end as rede_nu_cpf,
+    case when rede_nu_nis <> '' then replace(rede_nu_nis, '"','') else null end as rede_nu_nis,
+    rede_dt_nascimento,
+    ds_checksum
+from sgp_emr_2024XX_raw;
+```
+
+- sgp_eja_2024XX
+
+```
+create table sgp_eja_2024XX
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivossgp/2024XX/eja'
+) AS 
+select 
+    rede_co_matricula_sgp,
+    rede_co_serie_ano,
+    rede_co_unidade_ensino,
+    rede_st_matricula_ativa,
+    rede_st_matricula_prazo_programa,
+    rede_dt_inicio_matricula,
+    rede_dt_fim_matricula,
+    rede_dt_criacao_matricula,
+    nu_ano_matricula,
+    co_tipo_justificativa_desmatricula,
+    rede_dt_inicio_periodo_letivo,
+    rede_co_pessoa,
+    rede_no_pessoa,
+    case when rede_nu_cpf <> '' then replace(rede_nu_cpf, '"','') else null end as rede_nu_cpf,
+    case when rede_nu_nis <> '' then replace(rede_nu_nis, '"','') else null end as rede_nu_nis,
+    rede_dt_nascimento,
+    ds_checksum
+from sgp_eja_2024XX_raw;
 ```
 
 <h1> Geração das Tuplas do Mês </h1>
