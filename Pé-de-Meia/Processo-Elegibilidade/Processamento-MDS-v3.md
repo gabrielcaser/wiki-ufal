@@ -309,6 +309,8 @@ from mds2024 ref left join pessoa_fam2024XX atu on ref.nu_nis_pessoa=atu.nu_nis_
 
 <h3> Remoção de duplicações </h3>
 
+!!!!TODO REMOVER CO CHV NATURAL PESSOA DUPLICADO!!!!
+
 - Remoção de CPF duplicado
 
 ```
