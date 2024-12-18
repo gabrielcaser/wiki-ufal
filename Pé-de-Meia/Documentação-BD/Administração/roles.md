@@ -27,10 +27,18 @@ GRANT pdm_readonly_group to mec_group
 
 ### segape_group
 
-Para esse grupo foram atribuídas permissões de leitura ao banco pdm apenas as views elegibilidade.mv_status_elegibilidade_matricula e pagamento.mv_status_pagamento.
+Para esse grupo foram atribuídas permissões de leitura ao banco pdm.
 
 ```
 GRANT pdm_readonly_group TO segape_group; 
+```
+
+### sgp_group
+
+Para esse grupo foram atribuídas permissões de leitura ao banco pdm.
+
+```
+GRANT pdm_readonly_group TO sgp_group;
 ```
 
 ### dba
@@ -558,9 +566,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>
-
-</td>
+<td>X</td>
 </tr>
 <tr>
 <td>mec_williamcorrea</td>
@@ -578,9 +584,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
-<td>
-
-</td>
+<td>X</td>
 </tr>
 <tr>
 <td>mec_manoelavilela</td>
@@ -598,9 +602,43 @@ GRANT SELECT ON ALL TABLES IN SCHEMA sgp,elegibilidade,pagamento TO pdm_etl;
 <td>
 
 </td>
+<td>X</td>
+</tr>
+<tr>
+<td>sgp_andrelima</td>
+<td>sgp_group</td>
 <td>
 
 </td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>X</td>
+</tr>
+<tr>
+<td>sgp_emanuelqueiroga</td>
+<td>sgp_group</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>X</td>
+<td>
+
+</td>
+<td>
+
+</td>
+<td>X</td>
 </tr>
 <tr>
 <td>segape_caiorogerio</td>
