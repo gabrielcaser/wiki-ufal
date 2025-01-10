@@ -317,7 +317,7 @@ from mds2024 ref left join pessoa_fam2024XX atu on ref.nu_nis_pessoa=atu.nu_nis_
 - Remoção de CPF duplicado
 
 ```
-create table mds2024XX_rep_nis
+create table mds2024XX_rep_nis_chv
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
     external_location = 's3://pdm-dados/arquivosmds/mds2024XX/rep_nis/'
@@ -330,17 +330,17 @@ select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa
 from pessoas_rankeadas where row_num = 1 or nu_cpf_pessoa is null;
 ```
 
-- Remoção de NIS duplicado
+- Remoção de NIS duplicado (**Precisa de revisão**)
 
 ```
-create table mds2024XX
+create table mds2024XX_rep_chv
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
     external_location = 's3://pdm-dados/arquivosmds/mds2024XX/mds/'
 ) AS
 with
 pessoas_rankeadas as(
-    select p.*,row_number() over (partition by case when nu_nis_pessoa is null then 'null group' else nu_nis_pessoa end order by dt_atualizacao_fam desc,mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds2024XX_rep_nis p
+    select p.*,row_number() over (partition by case when nu_nis_pessoa is null then 'null group' else nu_nis_pessoa end order by dt_atualizacao_fam desc,mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds2024XX_rep_nis_chv p
 )
 select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_atualizacao_fam,vl_renda_media_fam,dt_cadastramento_memb
 from pessoas_rankeadas where row_num = 1 or nu_nis_pessoa is null;
@@ -356,7 +356,7 @@ WITH (
 ) AS
 with
 pessoas_rankeadas as(
-    select p.*,row_number() over (partition by case when co_chv_natural_pessoa is null then 'null group' else co_chv_natural_pessoa end order by dt_atualizacao_fam desc,mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds2024XX_rep_nis p
+    select p.*,row_number() over (partition by case when co_chv_natural_pessoa is null then 'null group' else co_chv_natural_pessoa end order by dt_atualizacao_fam desc,mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds2024XX_rep_chv p
 )
 select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_atualizacao_fam,vl_renda_media_fam,dt_cadastramento_memb
 from pessoas_rankeadas where row_num = 1 or co_chv_natural_pessoa is null;
@@ -366,7 +366,7 @@ from pessoas_rankeadas where row_num = 1 or co_chv_natural_pessoa is null;
 
 ### Exportação dos dados para CSV
 
- - Tuplas EMR
+- Tuplas EMR
 
 ```
 select 
