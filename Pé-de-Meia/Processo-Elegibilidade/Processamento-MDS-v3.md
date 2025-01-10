@@ -253,13 +253,13 @@ from familia2024XX f
 join pessoa2024XX p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 ```
 
-- Criação da referência mensal
+- Criação da referência mensal (**Precisa de revisão**)
 
 ```
-create table mds2024XX_rep_cpf_nis
+create table mds2024XX_rep_cpf_nis_chv
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/rep_cpf_nis/'
+    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/rep_cpf_nis_chv/'
 ) AS
 select 
     coalesce(atu.co_chv_natural_pessoa,ref.co_chv_natural_pessoa) as co_chv_natural_pessoa,
@@ -314,7 +314,7 @@ from mds2024 ref left join pessoa_fam2024XX atu on ref.nu_nis_pessoa=atu.nu_nis_
 
 !!!!TODO REMOVER CO CHV NATURAL PESSOA DUPLICADO!!!!
 
-- Remoção de CPF duplicado
+- Remoção de CPF duplicado (**Precisa de revisão**)
 
 ```
 create table mds2024XX_rep_nis_chv
@@ -324,7 +324,7 @@ WITH (
 ) AS
 with
 pessoas_rankeadas as(
-    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam desc, mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds2024XX_rep_cpf_nis p
+    select p.*,row_number() over (partition by case when nu_cpf_pessoa is null then 'null group' else nu_cpf_pessoa end order by dt_atualizacao_fam desc, mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds2024XX_rep_cpf_nis_chv p
 )
 select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_atualizacao_fam,vl_renda_media_fam,dt_cadastramento_memb,mes_origem
 from pessoas_rankeadas where row_num = 1 or nu_cpf_pessoa is null;
