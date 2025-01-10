@@ -320,7 +320,7 @@ from mds2024 ref left join pessoa_fam2024XX atu on ref.nu_nis_pessoa=atu.nu_nis_
 create table mds2024XX_rep_nis_chv
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/rep_nis/'
+    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/rep_nis_chv/'
 ) AS
 with
 pessoas_rankeadas as(
@@ -336,7 +336,7 @@ from pessoas_rankeadas where row_num = 1 or nu_cpf_pessoa is null;
 create table mds2024XX_rep_chv
 WITH (
     format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
-    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/mds/'
+    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/rep_chv/'
 ) AS
 with
 pessoas_rankeadas as(
