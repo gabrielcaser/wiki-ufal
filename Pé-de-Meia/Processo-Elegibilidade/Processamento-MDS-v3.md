@@ -1,6 +1,6 @@
-<h1> Processamento da Base de Referencia Anual </h1>
+# Processamento da Base de Referencia Anual
 
-<h3> Base de Janeiro </h3>
+### Base de Janeiro
 
 - Subir arquivos de referência no S3
   - ARQ_FAMILIA_202402.csv
@@ -71,7 +71,8 @@ TBLPROPERTIES (
   'skip.header.line.count' = '1'
 );
 ```
-  - familia202402
+
+- familia202402
 
 ```
 CREATE EXTERNAL TABLE IF NOT EXISTS pedemeia_db.familia2024XX (
@@ -103,7 +104,8 @@ TBLPROPERTIES (
   'skip.header.line.count' = '1'
 );
 ```
-  - importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
+
+- importação de colunas em massa [aqui](https://docs.google.com/spreadsheets/d/15-CNrAFtaEWihpYcpLIZO0zP0JQNcREH5J9-oCnsXrc/edit?usp=sharing).
 - Gerar tabela pessoa_fam202402
 
 ```
@@ -128,7 +130,8 @@ select
 from familia202402 f
 join pessoa202402 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 ```
-<h3> Base de Junho </h3>
+
+### Base de Junho
 
 - Subir arquivos de referência no S3
   - ARQ_FAMILIA_202407.csv
@@ -162,7 +165,7 @@ from familia202407 f
 join pessoa202407 p on p.CO_FAMILIAR_FAM = f.CO_FAMILIAR_FAM;
 ```
 
-<h3> Base de referencia anual </h3>
+### Base de referencia anual
 
 ```
 create table mds2024
@@ -216,7 +219,7 @@ select
 from juncao;
 ```
 
-<h1> Atualização Mensal </h1>
+# Atualização Mensal
 
 - Subir arquivos de referência no S3
   - ARQ_FAMILIA_2024XX.csv
@@ -307,7 +310,7 @@ select
 from mds2024 ref left join pessoa_fam2024XX atu on ref.nu_nis_pessoa=atu.nu_nis_pessoa;
 ```
 
-<h3> Remoção de duplicações </h3>
+### Remoção de duplicações
 
 !!!!TODO REMOVER CO CHV NATURAL PESSOA DUPLICADO!!!!
 
@@ -343,10 +346,27 @@ select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa
 from pessoas_rankeadas where row_num = 1 or nu_nis_pessoa is null;
 ```
 
-<h1> Extração de Dados do SGP </h1>
+- Remoção de co_chv_natural_pessoa duplicado (**Precisa de revisão**)
 
-<h3> Exportação dos dados para CSV </h3>
-- Tuplas EMR
+```
+create table mds2024XX
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/mds2024XX/mds/'
+) AS
+with
+pessoas_rankeadas as(
+    select p.*,row_number() over (partition by case when co_chv_natural_pessoa is null then 'null group' else co_chv_natural_pessoa end order by dt_atualizacao_fam desc,mes_origem desc,vl_renda_media_fam asc nulls last) as row_num from mds2024XX_rep_nis p
+)
+select cd_ibge_cadastro,co_familiar_fam,marc_pbf,co_chv_natural_pessoa,no_pessoa,nu_nis_pessoa,dt_nasc_pessoa,nu_cpf_pessoa,qt_membro_familia,dt_atualizacao_fam,vl_renda_media_fam,dt_cadastramento_memb
+from pessoas_rankeadas where row_num = 1 or co_chv_natural_pessoa is null;
+```
+
+# Extração de Dados do SGP
+
+### Exportação dos dados para CSV
+
+ - Tuplas EMR
 
 ```
 select 
@@ -404,7 +424,7 @@ join sgp.tb_matricula_sgp tms on te.co_pessoa = tms.co_pessoa
 where co_serie_ano in (45, 48, 62, 63, 67,71,74);
 ```
 
-<h3> Criação das tabelas no Athena </h3>
+### Criação das tabelas no Athena
 
 - Subir os dados no S3
   - arquivossgp/2024XX/emr_raw
@@ -441,6 +461,7 @@ TBLPROPERTIES (
   'skip.header.line.count' = '1'
 );
 ```
+
 - sgp_emr_2024XX
 
 ```
@@ -501,6 +522,7 @@ TBLPROPERTIES (
   'skip.header.line.count' = '1'
 );
 ```
+
 - sgp_eja_2024XX
 
 ```
@@ -530,9 +552,9 @@ select
 from sgp_eja_2024XX_raw;
 ```
 
-<h1> Geração das Tuplas do Mês </h1>
+# Geração das Tuplas do Mês
 
-<h3> Tuplas EMR </h3>
+### Tuplas EMR
 
 ```
 create table tuplas_emr_2024XX
@@ -595,7 +617,7 @@ select
 from tuplas_emr_2024XX;
 ```
 
-<h3> Tuplas EJA </h3>
+### Tuplas EJA
 
 ```
 create table tuplas_eja_2024XX
@@ -658,8 +680,9 @@ select
 from tuplas_eja_2024XX;
 ```
 
-<h1> Validação das TCIs </h1>
-<h3> Tuplas EMR </h3>
+# Validação das TCIs
+
+### Tuplas EMR
 
 ```
 select count(1) from tuplas_emr_2024XX;
@@ -773,7 +796,7 @@ where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and marc_pbf = 1 and qt_membro_familia < 2 
 ```
 
-<h3> Tuplas EJA </h3>
+### Tuplas EJA
 
 ```
 --714.243
