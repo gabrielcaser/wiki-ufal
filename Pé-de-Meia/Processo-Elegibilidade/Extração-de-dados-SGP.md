@@ -2,6 +2,7 @@
 title: Preparação de Dados para Elegibilidade
 ---
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -29,13 +30,13 @@ pg_dump -h localhost -d postgres -U usuario -t institucional.tb_instituicao -t i
 
 <h3> Restore no banco PDM </h3>
 
-``
+```
 pg_restore -h localhost -U usuario -d pdm -v /mnt/d/Pé-de-Meia/AtualizaçãoMensal/202501/validacao_cadastro.backup
 pg_restore -h localhost -U usuario -d pdm -v /local/de/destino/dump/2025XX/pessoa.backup
 pg_restore -h localhost -U usuario -d pdm -v /local/de/destino/dump/2025XX/matricula.backup
 pg_restore -h localhost -U usuario -d pdm -v /local/de/destino/dump/2025XX/frequencia.backup
 pg_restore -h localhost -U usuario -d pdm -v /local/de/destino/dump/2025XX/unidade_ensino.backup
-``
+```
 
 
 <h3> Backups das tabelas do SGP </h3>
@@ -487,6 +488,7 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
 ```
 
 <h3> Frequencia </h3>
+
 - criar indice para a referencia
 
 ```
@@ -576,6 +578,7 @@ ON CONFLICT (co_frequencia_mensal_matricula) DO UPDATE
 ```
 
 <h3> Tabela de validação de cadastro </h3>
+
 - verificação de atualizações
 
 ```
@@ -663,7 +666,8 @@ on conflict (co_validacao_cadastro) do update set
 ```
 
 
-<h3> Exportação de dados para Athena </h3>
+<h3> Exportação de dados para Athena </h3> 
+
 - EMR
 
 ```
