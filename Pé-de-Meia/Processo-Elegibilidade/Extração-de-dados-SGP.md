@@ -3,6 +3,7 @@ title: Preparação de Dados para Elegibilidade
 ---
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -31,7 +32,7 @@ pg_dump -h localhost -d postgres -U usuario -t institucional.tb_instituicao -t i
 <h3> Restore no banco PDM </h3>
 
 ```
-pg_restore -h localhost -U usuario -d pdm -v /mnt/d/Pé-de-Meia/AtualizaçãoMensal/202501/validacao_cadastro.backup
+pg_restore -h localhost -U usuario -d pdm -v /local/de/destino/dump/2025XX/validacao_cadastro.backup
 pg_restore -h localhost -U usuario -d pdm -v /local/de/destino/dump/2025XX/pessoa.backup
 pg_restore -h localhost -U usuario -d pdm -v /local/de/destino/dump/2025XX/matricula.backup
 pg_restore -h localhost -U usuario -d pdm -v /local/de/destino/dump/2025XX/frequencia.backup
