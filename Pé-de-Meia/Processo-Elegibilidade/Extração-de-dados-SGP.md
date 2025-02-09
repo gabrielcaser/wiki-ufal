@@ -7,6 +7,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -172,36 +173,24 @@ select count(1) from log_sgp.tb_unidade_ensino_2025XX where no_unidade_ensino no
 
 <h3> Atualização de estudante </h3>
 
-- verificar mudança de cpf entre uma pessoa e outra
-  - anotar co_pessoa do log_sgp para ignorar na primeira alteração
+- fazendo update em CPF e NIS conflutuoso
 
-```
-SELECT
-	t.co_pessoa AS co_pdm,
-	t.no_pessoa,
-	t.nu_cpf AS cpf_pdm,
-	tm.co_pessoa AS co_sgp,
-	tm.no_pessoa,
-	tm.nu_cpf AS cpf_sgp
-FROM sgp.tb_estudante t, log_sgp.tb_estudante_2025XX tm
-WHERE t.co_pessoa is distinct from tm.co_pessoa AND 
-     t.nu_cpf = tm.nu_cpf;
-```
+```sql
+update sgp.tb_estudante set nu_cpf = null WHERE co_pessoa IN (
+	SELECT
+		t.co_pessoa 
+	FROM sgp.tb_estudante t, log_sgp.tb_estudante_202502 tm
+	WHERE t.co_pessoa is distinct from tm.co_pessoa AND 
+	     t.nu_cpf = tm.nu_cpf
+);
 
-- verificar mudança de nis entre uma pessoa e outra
-  - anotar co_pessoa do log_sgp para ignorar na primeira alteração
-
-```
-SELECT
-	t.co_pessoa AS co_pdm,
-	t.no_pessoa,
-	t.nu_nis AS nis_pdm,
-	tm.co_pessoa AS co_sgp,
-	tm.no_pessoa,
-	tm.nu_nis AS nis_sgp 
-FROM sgp.tb_estudante t, log_sgp.tb_estudante_2025XX tm
-WHERE t.co_pessoa is distinct from  tm.co_pessoa AND 
-     t.nu_nis = tm.nu_nis;
+update sgp.tb_estudante set nu_nis = null WHERE co_pessoa IN (
+	SELECT
+		t.co_pessoa 
+	FROM sgp.tb_estudante t, log_sgp.tb_estudante_202502 tm
+	WHERE t.co_pessoa is distinct from tm.co_pessoa AND 
+	     t.nu_nis = tm.nu_nis
+);
 ```
 
 - validar quantidade de updates
@@ -221,7 +210,7 @@ WHERE
      t.deleted_at is distinct from et.deleted_at );
 ```
 
-- upsert de pessoas sem conflito
+- upsert de todos os estudantes
 
 ```
 INSERT INTO sgp.tb_estudante
@@ -234,15 +223,14 @@ SELECT
    et.dt_nascimento,
    null,--et.st_cpf_validado,
    null,--et.dt_validacao_cpf,
-   et.created_at,
+   coalesce(et.created_at,et.updated_at,now()),
    et.updated_at,
    et.deleted_at,
    et.st_impedimento,
    et.co_genero,
    et.co_etnia
-FROM log_sgp.tb_estudante_2025XX et left join sgp.tb_estudante t USING (co_pessoa)
-WHERE et.co_pessoa not IN (#codigos com conlito#)
-AND
+FROM log_sgp.tb_estudante_202502 et left join sgp.tb_estudante t USING (co_pessoa)
+WHERE 
    ( t.no_pessoa  is distinct from et.no_pessoa OR
      t.nu_cpf is distinct from et.nu_cpf OR
      t.nu_nis is distinct from et.nu_nis OR
@@ -257,51 +245,11 @@ ON CONFLICT (co_pessoa) DO UPDATE
        dt_nascimento = excluded.dt_nascimento,
        co_genero = excluded.co_genero,
        co_etnia = excluded.co_etnia,
-       created_at = excluded.created_at,
+       created_at = coalesce(excluded.created_at,excluded.updated_at,now()),
        updated_at = excluded.updated_at,
        deleted_at = excluded.deleted_at;
 ```
 
-- upsert de pessoas com conflito
-
-```
-INSERT INTO sgp.tb_estudante
-(co_pessoa,no_pessoa,nu_cpf, nu_nis,dt_nascimento,st_cpf_validado,dt_validacao_cpf,created_at, updated_at,deleted_at,st_impedimento,co_genero,co_etnia)
-SELECT
-   et.co_pessoa,
-   et.no_pessoa,
-   et.nu_cpf,
-   et.nu_nis,
-   et.dt_nascimento,
-   null,--et.st_cpf_validado,
-   null,--et.dt_validacao_cpf,
-   et.created_at,
-   et.updated_at,
-   et.deleted_at,
-   et.st_impedimento,
-   et.co_genero,
-   et.co_etnia
-FROM log_sgp.tb_estudante_2025XX et left join sgp.tb_estudante t USING (co_pessoa)
-WHERE et.co_pessoa IN (#codigos com conlito#)
-AND
-   ( t.no_pessoa  is distinct from et.no_pessoa OR
-     t.nu_cpf is distinct from et.nu_cpf OR
-     t.nu_nis is distinct from et.nu_nis OR
-     t.dt_nascimento is distinct from et.dt_nascimento OR
-     t.co_genero is distinct from et.co_genero or
-     t.co_etnia is distinct from et.co_etnia OR
-     t.deleted_at is distinct from et.deleted_at ) 
-ON CONFLICT (co_pessoa) DO UPDATE
-   SET no_pessoa = excluded.no_pessoa,
-       nu_cpf = excluded.nu_cpf,
-       nu_nis = excluded.nu_nis,
-       dt_nascimento = excluded.dt_nascimento,
-       co_genero = excluded.co_genero,
-       co_etnia = excluded.co_etnia,
-       created_at = excluded.created_at,
-       updated_at = excluded.updated_at,
-       deleted_at = excluded.deleted_at;
-```
 
 <h3> Atualização de unidade de ensino </h3>
 
