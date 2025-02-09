@@ -14,6 +14,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -1101,6 +1102,15 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
 ```
 CREATE INDEX tb_freq_men_mat_co_freq_idx ON tb_frequencia_mensal_matricula_2024XX USING btree (co_frequencia_mensal_matricula);
 ```
+
+- Encontrar os valores mínimo e máximo para realizar o upsert em blocos
+
+```sql
+-- encontrar os valores mínimos e máximo para realizar o upsert
+select MIN(co_frequencia_mensal_matricula), max(co_frequencia_mensal_matricula) from sgp.tb_frequencia_mensal_matricula
+```
+
+- Separar os upserts em blocos de 10 milhões
 
 ```
 INSERT INTO sgp.tb_frequencia_mensal_matricula
