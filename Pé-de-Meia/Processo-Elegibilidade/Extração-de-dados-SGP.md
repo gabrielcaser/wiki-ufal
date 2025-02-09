@@ -8,6 +8,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -173,7 +174,7 @@ select count(1) from log_sgp.tb_unidade_ensino_2025XX where no_unidade_ensino no
 
 <h3> Atualização de estudante </h3>
 
-- fazendo update em CPF e NIS conflutuoso
+- fazendo update em CPF e NIS conflituoso
 
 ```sql
 update sgp.tb_estudante set nu_cpf = null WHERE co_pessoa IN (
