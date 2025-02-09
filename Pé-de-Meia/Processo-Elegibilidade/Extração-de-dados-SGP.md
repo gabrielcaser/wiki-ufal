@@ -12,6 +12,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -207,7 +208,7 @@ SELECT
 	tm.nu_cpf AS cpf_sgp,
 	tm.created_at ,
 	tm.updated_at 
-FROM sgp.tb_estudante t, log_sgp.tb_estudante_202502 tm
+FROM sgp.tb_estudante t, log_sgp.tb_estudante_2025XX tm
 WHERE t.co_pessoa is distinct from tm.co_pessoa AND 
      t.nu_cpf = tm.nu_cpf
 ```
@@ -223,7 +224,7 @@ SELECT
 	tm.nu_nis AS nis_sgp,
 	tm.created_at ,
 	tm.updated_at 
-FROM sgp.tb_estudante t, log_sgp.tb_estudante_202502 tm
+FROM sgp.tb_estudante t, log_sgp.tb_estudante_2025XX tm
 WHERE t.co_pessoa is distinct from  tm.co_pessoa AND 
      t.nu_nis = tm.nu_nis;
 ```
@@ -234,7 +235,7 @@ WHERE t.co_pessoa is distinct from  tm.co_pessoa AND
 update sgp.tb_estudante set nu_cpf = null WHERE co_pessoa IN (
 	SELECT
 		t.co_pessoa 
-	FROM sgp.tb_estudante t, log_sgp.tb_estudante_202502 tm
+	FROM sgp.tb_estudante t, log_sgp.tb_estudante_2025XX tm
 	WHERE t.co_pessoa is distinct from tm.co_pessoa AND 
 	     t.nu_cpf = tm.nu_cpf
 );
@@ -242,7 +243,7 @@ update sgp.tb_estudante set nu_cpf = null WHERE co_pessoa IN (
 update sgp.tb_estudante set nu_nis = null WHERE co_pessoa IN (
 	SELECT
 		t.co_pessoa 
-	FROM sgp.tb_estudante t, log_sgp.tb_estudante_202502 tm
+	FROM sgp.tb_estudante t, log_sgp.tb_estudante_2025XX tm
 	WHERE t.co_pessoa is distinct from tm.co_pessoa AND 
 	     t.nu_nis = tm.nu_nis
 );
@@ -269,7 +270,7 @@ SELECT
    et.st_impedimento,
    et.co_genero,
    et.co_etnia
-FROM log_sgp.tb_estudante_202502 et left join sgp.tb_estudante t USING (co_pessoa)
+FROM log_sgp.tb_estudante_2025XX et left join sgp.tb_estudante t USING (co_pessoa)
 WHERE 
    ( t.no_pessoa  is distinct from et.no_pessoa OR
      t.nu_cpf is distinct from et.nu_cpf OR
@@ -482,10 +483,10 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
 
 <h3> Frequencia </h3>
 
-- criar chave primária na friquência
+- criar chave primária na frequência
 
 ```
-alter table log_sgp.tb_frequencia_mensal_matricula_202502 add primary key (co_frequencia_mensal_matricula);
+alter table log_sgp.tb_frequencia_mensal_matricula_2025XX add primary key (co_frequencia_mensal_matricula);
 ```
 
 - verificar quantidade de alterações
