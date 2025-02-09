@@ -16,6 +16,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -527,7 +528,7 @@ INSERT INTO sgp.tb_frequencia_mensal_matricula
        updated_at,
        deleted_at,
        co_oficio_justificativa_suspensao_aula,
-       st_justificativa_suspencao_aula_aceita)
+       st_justificativa_suspensao_aula_aceita)
 SELECT
    fm.co_frequencia_mensal_matricula,
    fm.co_matricula_sgp,
@@ -544,7 +545,7 @@ SELECT
    fm.updated_at,
    fm.deleted_at,
    null, -- co_oficio_justificativa_suspensao_aula
-   null -- st_justificativa_suspencao_aula_aceita
+   null -- st_justificativa_suspensao_aula_aceita
 from log_sgp.tb_frequencia_mensal_matricula_2025XX fm
 left join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
 WHERE --fm.nu_ano_mes_referencia = '2024XX' and
@@ -571,7 +572,7 @@ ON CONFLICT (co_frequencia_mensal_matricula) DO UPDATE
       updated_at = excluded.updated_at,
       deleted_at = excluded.deleted_at,
       co_oficio_justificativa_suspensao_aula = null,
-      st_justificativa_suspencao_aula_aceita = null;
+      st_justificativa_suspensao_aula_aceita = null;
 ```
 
 <h3> Tabela de validação de cadastro </h3>
@@ -1146,7 +1147,7 @@ INSERT INTO sgp.tb_frequencia_mensal_matricula
        updated_at,
        deleted_at,
        co_oficio_justificativa_suspensao_aula,
-       st_justificativa_suspencao_aula_aceita)
+       st_justificativa_suspensao_aula_aceita)
 SELECT
    fm.co_frequencia_mensal_matricula,
    fm.co_matricula_sgp,
@@ -1163,7 +1164,7 @@ SELECT
    fm.updated_at,
    fm.deleted_at,
    null, -- co_oficio_justificativa_suspensao_aula
-   null -- st_justificativa_suspencao_aula_aceita
+   null -- st_justificativa_suspensao_aula_aceita
 from log_sgp.tb_frequencia_mensal_matricula_2025XX fm
 left join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
 WHERE (co_frequencia_mensal_matricula between INICIO_BLOCO and FIM_BLOCO) and
@@ -1190,7 +1191,7 @@ ON CONFLICT (co_frequencia_mensal_matricula) DO UPDATE
       updated_at = excluded.updated_at,
       deleted_at = excluded.deleted_at,
       co_oficio_justificativa_suspensao_aula = null,
-      st_justificativa_suspencao_aula_aceita = null;
+      st_justificativa_suspensao_aula_aceita = null;
 ```
 
 # 2.4 Gerar CSV para Athena
