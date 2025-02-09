@@ -17,6 +17,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -415,6 +416,7 @@ INSERT INTO sgp.tb_matricula_sgp
    co_local_prisional_socioeducativo,
    dt_processamento,
    co_matricula_rede,
+   nu_ciclo,
    created_at,
    updated_at,
    deleted_at)
@@ -438,6 +440,7 @@ SELECT
    mt.co_local_prisional_socioeducativo,
    NOW(),
    mt.co_matricula_rede,
+   202X,
    mt.created_at,
    mt.updated_at,
    mt.deleted_at
@@ -582,7 +585,7 @@ ON CONFLICT (co_frequencia_mensal_matricula) DO UPDATE
 - verificação de atualizações
 
 ```
-select count(1) from pessoa.tb_validacao_cadastro vt
+select count(1) from log_sgp.tb_validacao_cadastro_2025XX vt
 join sgp.tb_validacao_cadastro t using(co_validacao_cadastro)
 where
 	vt.co_pessoa is distinct from t.co_pessoa
