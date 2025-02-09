@@ -4,6 +4,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -196,7 +197,7 @@ SELECT
 	tm.co_pessoa AS co_sgp,
 	tm.no_pessoa,
 	tm.nu_nis AS nis_sgp 
-FROM sgp.tb_estudante t, log.sgp.tb_estudante_2025XX tm
+FROM sgp.tb_estudante t, log_sgp.tb_estudante_2025XX tm
 WHERE t.co_pessoa is distinct from  tm.co_pessoa AND 
      t.nu_nis = tm.nu_nis;
 ```
