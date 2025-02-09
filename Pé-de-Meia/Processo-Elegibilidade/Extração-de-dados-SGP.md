@@ -10,6 +10,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -190,6 +191,40 @@ WHERE
      t.co_genero is distinct from et.co_genero or
      t.co_etnia is distinct from et.co_etnia OR
      t.deleted_at is distinct from et.deleted_at );
+```
+
+- Identificando CPF e NIS conflituosos:
+
+CPF
+```sql
+SELECT
+	t.co_pessoa AS co_pdm,
+	t.no_pessoa,
+	t.nu_cpf AS cpf_pdm,
+	tm.co_pessoa AS co_sgp,
+	tm.no_pessoa,
+	tm.nu_cpf AS cpf_sgp,
+	tm.created_at ,
+	tm.updated_at 
+FROM sgp.tb_estudante t, log_sgp.tb_estudante_202502 tm
+WHERE t.co_pessoa is distinct from tm.co_pessoa AND 
+     t.nu_cpf = tm.nu_cpf
+```
+
+NIS
+```sql
+SELECT
+	t.co_pessoa AS co_pdm,
+	t.no_pessoa,
+	t.nu_nis AS nis_pdm,
+	tm.co_pessoa AS co_sgp,
+	tm.no_pessoa,
+	tm.nu_nis AS nis_sgp,
+	tm.created_at ,
+	tm.updated_at 
+FROM sgp.tb_estudante t, log_sgp.tb_estudante_202502 tm
+WHERE t.co_pessoa is distinct from  tm.co_pessoa AND 
+     t.nu_nis = tm.nu_nis;
 ```
 
 - fazendo update em CPF e NIS conflituoso
