@@ -6,6 +6,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -374,7 +375,7 @@ set
 
 ```
 select count(1)
-FROM log_sgp.tb_matricula_202501 mt JOIN sgp.tb_matricula_sgp m USING (co_matricula_sgp)
+FROM log_sgp.tb_matricula_2025XX mt JOIN sgp.tb_matricula_sgp m USING (co_matricula_sgp)
 WHERE
      mt.co_unidade_ensino <> 223335 AND
 	  (m.co_pessoa is distinct from mt.co_pessoa OR
@@ -446,7 +447,7 @@ SELECT
    mt.updated_at,
    mt.deleted_at
 FROM log_sgp.
-tb_matricula_202501 mt
+tb_matricula_2025XX mt
     left JOIN sgp.tb_matricula_sgp m USING (co_matricula_sgp)
 WHERE
      mt.co_unidade_ensino <> 223335 AND
@@ -496,14 +497,14 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
 - criar indice para a referencia
 
 ```
-CREATE INDEX tb_frequencia_mensal_matricula202501_nu_ano_mes_referencia_idx ON log_sgp.tb_frequencia_mensal_matricula_202501 USING btree (nu_ano_mes_referencia);
+CREATE INDEX tb_frequencia_mensal_matricula2025XX_nu_ano_mes_referencia_idx ON log_sgp.tb_frequencia_mensal_matricula_2025XX USING btree (nu_ano_mes_referencia);
 ```
 
 - verificar quantidade de alterações
 
 ```
 select count(1)
-from log_sgp.tb_frequencia_mensal_matricula_202501 fm
+from log_sgp.tb_frequencia_mensal_matricula_2025XX fm
 join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
 where --fm.nu_ano_mes_referencia = '202410' and
 	 (f.co_matricula_sgp is distinct from fm.co_matricula_sgp OR
@@ -552,7 +553,7 @@ SELECT
    fm.deleted_at,
    null, -- co_oficio_justificativa_suspensao_aula
    null -- st_justificativa_suspencao_aula_aceita
-from log_sgp.tb_frequencia_mensal_matricula_202501 fm
+from log_sgp.tb_frequencia_mensal_matricula_2025XX fm
 left join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
 WHERE --fm.nu_ano_mes_referencia = '2024XX' and
 	(f.co_matricula_sgp is distinct from fm.co_matricula_sgp OR
