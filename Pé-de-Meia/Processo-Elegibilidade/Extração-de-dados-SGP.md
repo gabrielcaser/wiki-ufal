@@ -9,6 +9,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -174,6 +175,23 @@ select count(1) from log_sgp.tb_unidade_ensino_2025XX where no_unidade_ensino no
 
 <h3> Atualização de estudante </h3>
 
+- validar quantidade de updates
+  - join para ver updates
+  - left join para total de alterações (inserts + updates)
+
+```
+select count(1)
+FROM log_sgp.tb_estudante_2025XX et join sgp.tb_estudante t USING (co_pessoa)
+WHERE
+   ( t.no_pessoa  is distinct from et.no_pessoa OR
+     t.nu_cpf is distinct from et.nu_cpf OR
+     t.nu_nis is distinct from et.nu_nis OR
+     t.dt_nascimento is distinct from et.dt_nascimento OR
+     t.co_genero is distinct from et.co_genero or
+     t.co_etnia is distinct from et.co_etnia OR
+     t.deleted_at is distinct from et.deleted_at );
+```
+
 - fazendo update em CPF e NIS conflituoso
 
 ```sql
@@ -194,22 +212,7 @@ update sgp.tb_estudante set nu_nis = null WHERE co_pessoa IN (
 );
 ```
 
-- validar quantidade de updates
-  - join para ver updates
-  - left join para total de alterações (inserts + updates)
 
-```
-select count(1)
-FROM log_sgp.tb_estudante_2025XX et join sgp.tb_estudante t USING (co_pessoa)
-WHERE
-   ( t.no_pessoa  is distinct from et.no_pessoa OR
-     t.nu_cpf is distinct from et.nu_cpf OR
-     t.nu_nis is distinct from et.nu_nis OR
-     t.dt_nascimento is distinct from et.dt_nascimento OR
-     t.co_genero is distinct from et.co_genero or
-     t.co_etnia is distinct from et.co_etnia OR
-     t.deleted_at is distinct from et.deleted_at );
-```
 
 - upsert de todos os estudantes
 
