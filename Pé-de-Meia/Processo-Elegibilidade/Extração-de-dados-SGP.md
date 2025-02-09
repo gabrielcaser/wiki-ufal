@@ -65,7 +65,7 @@ commit;
 create table bkp.tb_frequencia_mensal_matricula_2024XXbkp as select * from sgp.tb_frequencia_mensal_matricula tfmm;
 commit;
 
-create table bkp.tb_validacao_cadastro_2024XXbkp as select 8 from sgp.tb_validacao_cadastro;
+create table bkp.tb_validacao_cadastro_2024XXbkp as select * from sgp.tb_validacao_cadastro;
 commit;
 
 ```
@@ -159,6 +159,8 @@ select
 	ti.deleted_at
 from institucional.tb_instituicao ti
 join institucional.tb_unidade_ensino tue using(co_instituicao)
+
+create table log_sgp.tb_validacao_cadastro_2025XX as select * from pessoa.tb_validacao_cadastro;
 ```
 
 <h1> Atualizações </h1>
@@ -528,7 +530,7 @@ INSERT INTO sgp.tb_frequencia_mensal_matricula
        updated_at,
        deleted_at,
        co_oficio_justificativa_suspensao_aula,
-       st_justificativa_suspensao_aula_aceita)
+       st_justificativa_suspencao_aula_aceita)
 SELECT
    fm.co_frequencia_mensal_matricula,
    fm.co_matricula_sgp,
@@ -545,7 +547,7 @@ SELECT
    fm.updated_at,
    fm.deleted_at,
    null, -- co_oficio_justificativa_suspensao_aula
-   null -- st_justificativa_suspensao_aula_aceita
+   null -- st_justificativa_suspencao_aula_aceita
 from log_sgp.tb_frequencia_mensal_matricula_2025XX fm
 left join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
 WHERE --fm.nu_ano_mes_referencia = '2024XX' and
@@ -572,7 +574,7 @@ ON CONFLICT (co_frequencia_mensal_matricula) DO UPDATE
       updated_at = excluded.updated_at,
       deleted_at = excluded.deleted_at,
       co_oficio_justificativa_suspensao_aula = null,
-      st_justificativa_suspensao_aula_aceita = null;
+      st_justificativa_suspencao_aula_aceita = null;
 ```
 
 <h3> Tabela de validação de cadastro </h3>
@@ -632,7 +634,7 @@ select
 	vt.no_pessoa_receita,
 	vt.dt_nascimento_receita,
 	vt.no_mae_receita
-from pessoa.tb_validacao_cadastro vt left join sgp.tb_validacao_cadastro t using(co_validacao_cadastro)
+from log_sgp.tb_validacao_cadastro vt left join sgp.tb_validacao_cadastro t using(co_validacao_cadastro)
 where
 	vt.co_pessoa is distinct from t.co_pessoa
 	or vt.fl_no_pessoa_validado is distinct from t.fl_no_pessoa_validado
@@ -1102,8 +1104,7 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
  - criar index para a chave primária
 
 ```
-CREATE INDEX tb_frequencia_mensal_matricula2025xx_nu_ano_mes_referencia_idx ON log_sgp.tb_frequencia_mensal_matricula_2025xx USING btree (nu_ano_mes_referencia);
-alter table log_sgp.tb_frequencia_mensal_matricula_2025xx add primary key (co_frequencia_mensal_matricula);
+CREATE INDEX tb_freq_men_mat_co_freq_idx ON tb_frequencia_mensal_matricula_2024XX USING btree (co_frequencia_mensal_matricula);
 ```
 
 - Encontrar os valores mínimo e máximo para realizar o upsert em blocos
@@ -1111,21 +1112,6 @@ alter table log_sgp.tb_frequencia_mensal_matricula_2025xx add primary key (co_fr
 ```sql
 -- encontrar os valores mínimos e máximo para realizar o upsert
 select MIN(co_frequencia_mensal_matricula), max(co_frequencia_mensal_matricula) from sgp.tb_frequencia_mensal_matricula
-```
-
-- Contar as alterações em cada competência
-```
-select count(1)
-from log_sgp.tb_frequencia_mensal_matricula_2025XX fm
-join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
-where fm.nu_ano_mes_referencia = '2024xx' and
-	 (f.co_matricula_sgp is distinct from fm.co_matricula_sgp OR
-     f.nu_ano_mes_referencia is distinct from fm.nu_ano_mes_referencia OR
-     f.qt_horas_letivas_ofertadas_periodo is distinct from fm.qt_horas_letivas_ofertadas_periodo OR 
-     f.qt_horas_letivas_presentes_periodo is distinct from fm.qt_horas_letivas_presentes_periodo OR
-     f.co_tipo_justificativa_suspensao_aula is distinct from fm.co_tipo_justificativa_suspensao_aula OR
-     f.co_tipo_justificativa_edicao_frequencia is distinct from fm.co_tipo_justificativa_edicao_frequencia OR     
-     f.deleted_at is distinct from fm.deleted_at);
 ```
 
 - Separar os upserts em blocos de 10 milhões
@@ -1147,7 +1133,7 @@ INSERT INTO sgp.tb_frequencia_mensal_matricula
        updated_at,
        deleted_at,
        co_oficio_justificativa_suspensao_aula,
-       st_justificativa_suspensao_aula_aceita)
+       st_justificativa_suspencao_aula_aceita)
 SELECT
    fm.co_frequencia_mensal_matricula,
    fm.co_matricula_sgp,
@@ -1164,7 +1150,7 @@ SELECT
    fm.updated_at,
    fm.deleted_at,
    null, -- co_oficio_justificativa_suspensao_aula
-   null -- st_justificativa_suspensao_aula_aceita
+   null -- st_justificativa_suspencao_aula_aceita
 from log_sgp.tb_frequencia_mensal_matricula_2025XX fm
 left join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
 WHERE (co_frequencia_mensal_matricula between INICIO_BLOCO and FIM_BLOCO) and
@@ -1191,7 +1177,7 @@ ON CONFLICT (co_frequencia_mensal_matricula) DO UPDATE
       updated_at = excluded.updated_at,
       deleted_at = excluded.deleted_at,
       co_oficio_justificativa_suspensao_aula = null,
-      st_justificativa_suspensao_aula_aceita = null;
+      st_justificativa_suspencao_aula_aceita = null;
 ```
 
 # 2.4 Gerar CSV para Athena
