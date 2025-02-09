@@ -11,6 +11,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -481,10 +482,10 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
 
 <h3> Frequencia </h3>
 
-- criar indice para a referencia
+- criar chave primária na friquência
 
 ```
-CREATE INDEX tb_frequencia_mensal_matricula2025XX_nu_ano_mes_referencia_idx ON log_sgp.tb_frequencia_mensal_matricula_2025XX USING btree (nu_ano_mes_referencia);
+alter table log_sgp.tb_frequencia_mensal_matricula_202502 add primary key (co_frequencia_mensal_matricula);
 ```
 
 - verificar quantidade de alterações
