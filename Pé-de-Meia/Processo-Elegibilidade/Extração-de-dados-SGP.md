@@ -18,6 +18,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -1113,8 +1114,10 @@ CREATE INDEX tb_freq_men_mat_co_freq_idx ON tb_frequencia_mensal_matricula_2024X
 - Encontrar os valores mínimo e máximo para realizar o upsert em blocos
 
 ```sql
--- encontrar os valores mínimos e máximo para realizar o upsert
-select MIN(co_frequencia_mensal_matricula), max(co_frequencia_mensal_matricula) from sgp.tb_frequencia_mensal_matricula
+-- encontrar os valores mínimos e máximo para realizar o upsert (encontrar a primeira referência que acontece alteração)
+select MIN(tfma.co_frequencia_mensal_matricula), max(tfma.co_frequencia_mensal_matricula) 
+from log_sgp.tb_frequencia_mensal_matricula_2025XX  tfma
+where tfma.nu_ano_mes_referencia >= '2024XX'
 ```
 
 - Separar os upserts em blocos de 10 milhões
