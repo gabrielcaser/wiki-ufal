@@ -5,6 +5,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -304,10 +305,11 @@ ON CONFLICT (co_pessoa) DO UPDATE
 <h3> Atualização de unidade de ensino </h3>
 
 - quantidade de inserções e atualizações
+  - join para updates
+  - left join para alterações (insert e update)
 
 ```
-join para updates
-left join para alterações (insert e update)
+
 select *
 from log_sgp.tb_unidade_ensino_2025XX uet join sgp.tb_unidade_ensino ue using (co_unidade_ensino)
 where
