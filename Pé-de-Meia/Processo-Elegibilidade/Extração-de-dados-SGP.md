@@ -15,6 +15,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -1100,7 +1101,8 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
  - criar index para a chave primária
 
 ```
-CREATE INDEX tb_freq_men_mat_co_freq_idx ON tb_frequencia_mensal_matricula_2024XX USING btree (co_frequencia_mensal_matricula);
+CREATE INDEX tb_frequencia_mensal_matricula2025xx_nu_ano_mes_referencia_idx ON log_sgp.tb_frequencia_mensal_matricula_2025xx USING btree (nu_ano_mes_referencia);
+alter table log_sgp.tb_frequencia_mensal_matricula_2025xx add primary key (co_frequencia_mensal_matricula);
 ```
 
 - Encontrar os valores mínimo e máximo para realizar o upsert em blocos
@@ -1108,6 +1110,21 @@ CREATE INDEX tb_freq_men_mat_co_freq_idx ON tb_frequencia_mensal_matricula_2024X
 ```sql
 -- encontrar os valores mínimos e máximo para realizar o upsert
 select MIN(co_frequencia_mensal_matricula), max(co_frequencia_mensal_matricula) from sgp.tb_frequencia_mensal_matricula
+```
+
+- Contar as alterações em cada competência
+```
+select count(1)
+from log_sgp.tb_frequencia_mensal_matricula_2025XX fm
+join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
+where fm.nu_ano_mes_referencia = '2024xx' and
+	 (f.co_matricula_sgp is distinct from fm.co_matricula_sgp OR
+     f.nu_ano_mes_referencia is distinct from fm.nu_ano_mes_referencia OR
+     f.qt_horas_letivas_ofertadas_periodo is distinct from fm.qt_horas_letivas_ofertadas_periodo OR 
+     f.qt_horas_letivas_presentes_periodo is distinct from fm.qt_horas_letivas_presentes_periodo OR
+     f.co_tipo_justificativa_suspensao_aula is distinct from fm.co_tipo_justificativa_suspensao_aula OR
+     f.co_tipo_justificativa_edicao_frequencia is distinct from fm.co_tipo_justificativa_edicao_frequencia OR     
+     f.deleted_at is distinct from fm.deleted_at);
 ```
 
 - Separar os upserts em blocos de 10 milhões
