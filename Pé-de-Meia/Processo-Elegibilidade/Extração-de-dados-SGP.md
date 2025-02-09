@@ -13,6 +13,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -1095,69 +1096,74 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
 ```
 
 - Frequência
- - criar index para a chave
+ - criar index para a chave primária
 
 ```
 CREATE INDEX tb_freq_men_mat_co_freq_idx ON tb_frequencia_mensal_matricula_2024XX USING btree (co_frequencia_mensal_matricula);
 ```
 
 ```
-INSERT INTO sgp.tb_frequencia_mensal_matricula 
-        (co_frequencia_mensal_matricula,
-        co_matricula_sgp,
-        nu_ano_mes_referencia,
-        qt_horas_letivas_ofertadas_periodo,
-        qt_horas_letivas_presentes_periodo,
-        co_tipo_justificativa_suspensao_aula,       
-        co_tipo_justificativa_edicao_frequencia,
-        qt_hora_letiva_ofertada_periodo_transferencia,
-        qt_hora_letiva_presente_periodo_transferencia,
-        st_frequencia_transferencia,
-        dt_processamento,
-        created_at,
-        updated_at,
-        deleted_at)
+INSERT INTO sgp.tb_frequencia_mensal_matricula
+       (co_frequencia_mensal_matricula,
+       co_matricula_sgp,
+       nu_ano_mes_referencia,
+       qt_horas_letivas_ofertadas_periodo,
+       qt_horas_letivas_presentes_periodo,
+       co_tipo_justificativa_suspensao_aula,      
+       co_tipo_justificativa_edicao_frequencia,
+       qt_hora_letiva_ofertada_periodo_transferencia,
+       qt_hora_letiva_presente_periodo_transferencia,
+       st_frequencia_transferencia,
+       dt_processamento,
+       created_at,
+       updated_at,
+       deleted_at,
+       co_oficio_justificativa_suspensao_aula,
+       st_justificativa_suspencao_aula_aceita)
 SELECT
-    fm.co_frequencia_mensal_matricula,
-    fm.co_matricula_sgp,
-    fm.nu_ano_mes_referencia,
-    fm.qt_horas_letivas_ofertadas_periodo,
-    fm.qt_horas_letivas_presentes_periodo,
-    fm.co_tipo_justificativa_suspensao_aula,
-    fm.co_tipo_justificativa_edicao_frequencia,
-    null, --fm.qt_hora_letiva_ofertada_periodo_transferencia,
-    null, --fm.qt_hora_letiva_presente_periodo_transferencia,
-    false, --fm.st_frequencia_transferencia,
-    NOW(),--fm.dt_processamento    
-    fm.created_at,
-    fm.updated_at,
-    fm.deleted_at
-from tb_frequencia_mensal_matricula_2024XX fm 
+   fm.co_frequencia_mensal_matricula,
+   fm.co_matricula_sgp,
+   fm.nu_ano_mes_referencia,
+   fm.qt_horas_letivas_ofertadas_periodo,
+   fm.qt_horas_letivas_presentes_periodo,
+   fm.co_tipo_justificativa_suspensao_aula,
+   fm.co_tipo_justificativa_edicao_frequencia,
+   null, --fm.qt_hora_letiva_ofertada_periodo_transferencia,
+   null, --fm.qt_hora_letiva_presente_periodo_transferencia,
+   false, --fm.st_frequencia_transferencia,
+   NOW(),--fm.dt_processamento   
+   coalesce(fm.created_at,now()),
+   fm.updated_at,
+   fm.deleted_at,
+   null, -- co_oficio_justificativa_suspensao_aula
+   null -- st_justificativa_suspencao_aula_aceita
+from log_sgp.tb_frequencia_mensal_matricula_2025XX fm
 left join sgp.tb_frequencia_mensal_matricula f using (co_frequencia_mensal_matricula)
-WHERE (f.co_matricula_sgp is distinct from fm.co_matricula_sgp OR 
-      f.nu_ano_mes_referencia is distinct from fm.nu_ano_mes_referencia OR
-      f.qt_horas_letivas_ofertadas_periodo is distinct from fm.qt_horas_letivas_ofertadas_periodo OR  
-      f.qt_horas_letivas_presentes_periodo is distinct from fm.qt_horas_letivas_presentes_periodo OR 
-      f.co_tipo_justificativa_suspensao_aula is distinct from fm.co_tipo_justificativa_suspensao_aula OR 
-      f.co_tipo_justificativa_edicao_frequencia is distinct from fm.co_tipo_justificativa_edicao_frequencia OR      
---     f.created_at <> et.created_at OR 
---     f.updated_at <> et.updated_at OR 
-      f.deleted_at is distinct from fm.deleted_at)
+WHERE (co_frequencia_mensal_matricula between INICIO_BLOCO and FIM_BLOCO) and
+	(f.co_matricula_sgp is distinct from fm.co_matricula_sgp OR
+     f.nu_ano_mes_referencia is distinct from fm.nu_ano_mes_referencia OR
+     f.qt_horas_letivas_ofertadas_periodo is distinct from fm.qt_horas_letivas_ofertadas_periodo OR 
+     f.qt_horas_letivas_presentes_periodo is distinct from fm.qt_horas_letivas_presentes_periodo OR
+     f.co_tipo_justificativa_suspensao_aula is distinct from fm.co_tipo_justificativa_suspensao_aula OR
+     f.co_tipo_justificativa_edicao_frequencia is distinct from fm.co_tipo_justificativa_edicao_frequencia OR     
+     f.deleted_at is distinct from fm.deleted_at)
 ON CONFLICT (co_frequencia_mensal_matricula) DO UPDATE
-   SET co_matricula_sgp = excluded.co_matricula_sgp,
-       nu_ano_mes_referencia = excluded.nu_ano_mes_referencia,
-       qt_horas_letivas_ofertadas_periodo = excluded.qt_horas_letivas_ofertadas_periodo,
-       qt_horas_letivas_presentes_periodo = excluded.qt_horas_letivas_presentes_periodo,
-       co_tipo_justificativa_suspensao_aula = excluded.co_tipo_justificativa_suspensao_aula,
-       co_tipo_justificativa_edicao_frequencia = excluded.co_tipo_justificativa_edicao_frequencia,
-       pc_frequencia_mensal = null,
-       qt_hora_letiva_ofertada_periodo_transferencia = null,
-       qt_hora_letiva_presente_periodo_transferencia = null,
-       st_frequencia_transferencia = false,
-       dt_processamento = null,
-       created_at = excluded.created_at,
-       updated_at = excluded.updated_at,
-       deleted_at = excluded.deleted_at; 
+  SET co_matricula_sgp = excluded.co_matricula_sgp,
+      nu_ano_mes_referencia = excluded.nu_ano_mes_referencia,
+      qt_horas_letivas_ofertadas_periodo = excluded.qt_horas_letivas_ofertadas_periodo,
+      qt_horas_letivas_presentes_periodo = excluded.qt_horas_letivas_presentes_periodo,
+      co_tipo_justificativa_suspensao_aula = excluded.co_tipo_justificativa_suspensao_aula,
+      co_tipo_justificativa_edicao_frequencia = excluded.co_tipo_justificativa_edicao_frequencia,
+      pc_frequencia_mensal = null,
+      qt_hora_letiva_ofertada_periodo_transferencia = null,
+      qt_hora_letiva_presente_periodo_transferencia = null,
+      st_frequencia_transferencia = false,
+      dt_processamento = NOW(),
+      created_at = excluded.created_at,
+      updated_at = excluded.updated_at,
+      deleted_at = excluded.deleted_at,
+      co_oficio_justificativa_suspensao_aula = null,
+      st_justificativa_suspencao_aula_aceita = null;
 ```
 
 # 2.4 Gerar CSV para Athena
