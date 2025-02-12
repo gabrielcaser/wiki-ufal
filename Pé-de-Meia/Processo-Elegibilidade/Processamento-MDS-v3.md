@@ -684,36 +684,56 @@ from tuplas_eja_2024XX;
 
 ### Tuplas EMR
 
+**OBS:** onde aparece _2025-02-07_ deve ser substituido pela data de fechamento da janela de frequência.
+
 ```
 select count(1) from tuplas_emr_2024XX;
 
 --matriculas ativas
-select count(1) from tuplas_emr_2024XX where rede_st_matricula_ativa = True;
+select count(1) from tuplas_emr_2024XX where (rede_st_matricula_ativa = True);
 
 -- TCI 1101 idade
 select count(1) from tuplas_emr_2024XX 
-where rede_st_matricula_ativa = True 
+where (rede_st_matricula_ativa = True
+OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+OR rede_dt_fim_matricula > date '2025-02-07'))
 and rede_co_serie_ano between 25 and 38
-and rede_dt_nascimento not between date('1999-04-01') and date('2010-03-31') 
+and rede_dt_nascimento not between date '1999-04-01' and date '2010-03-31' 
 
 -- TCI 1102 serie 
 select count(1) from tuplas_emr_2024XX 
-where rede_st_matricula_ativa = True 
-and (rede_co_serie_ano < 25 or rede_co_serie_ano >38);
+where (rede_st_matricula_ativa = True
+OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+OR rede_dt_fim_matricula > date '2025-02-07'))
+and (rede_co_serie_ano < 25 or rede_co_serie_ano >38)
 
 --TCI 1201 
 select count(1) from tuplas_emr_2024XX 
-where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
-and co_chv_natural_pessoa is not null and rede_nu_cpf <> nu_cpf_pessoa;
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+)
+and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and rede_nu_cpf <> nu_cpf_pessoa
 
 --TCI 1202 cpf não encontrado
 select count(1) from tuplas_emr_2024XX 
-where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
-and co_chv_natural_pessoa is not null and rede_nu_cpf is null and nu_cpf_pessoa is null
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and nu_cpf_pessoa is null
 
 --TCI 1206 nome 
 select count(1) from tuplas_emr_2024XX 
-where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+)
+and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null  and
 LOWER(
             regexp_replace(
@@ -772,28 +792,48 @@ LOWER(
 
 --TCI 1207 dt_nascimento
 select count(1) from tuplas_emr_2024XX 
-where  rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+where  (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and rede_dt_nascimento <> dt_nasc_pessoa
 
 --TCI 1209 não encontrado
-select count(1) from tuplas_emr_2024XX where 
-rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+select count(1) from tuplas_emr_2024XX 
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is null
 
 --TCI 1210 nis divergente
 select count(1) from tuplas_emr_2024XX 
-where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and rede_nu_nis <> nu_nis_pessoa
 
 --TCI 1212 renda superior
 select count(1) from tuplas_emr_2024XX 
-where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano between 25 and 38
 and co_chv_natural_pessoa is not null and vl_renda_media_fam > 706
 
 --TCI 1213 
 select count(1) from tuplas_emr_2024XX 
-where rede_st_matricula_ativa = True and rede_co_serie_ano between 25 and 38
-and co_chv_natural_pessoa is not null and marc_pbf = 1 and qt_membro_familia < 2 
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano between 25 and 38
+and co_chv_natural_pessoa is not null and marc_pbf = 1 and qt_membro_familia < 2
 ```
 
 ### Tuplas EJA
@@ -807,31 +847,51 @@ select count(1) from tuplas_eja_2024XXwhere rede_st_matricula_ativa = True;
 
 -- TCI 2101 idade 268.873
 select count(1) from tuplas_eja_2024XX
-where rede_st_matricula_ativa = True 
+where (
+  rede_st_matricula_ativa = True
+  OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+  OR rede_dt_fim_matricula > date '2025-02-07')
+)
 and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
-and rede_dt_nascimento not between date('2000-01-01') and date('2005-12-31') 
+and rede_dt_nascimento not between date '2000-01-01'  and date '2005-12-31'
 
 -- TCI 2102 serie 0
 select count(1) from tuplas_eja_2024XX
-where rede_st_matricula_ativa = True 
-and rede_co_serie_ano not in (45, 48, 62, 63, 67,71,74);
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+)
+and rede_co_serie_ano not in (45, 48, 62, 63, 67,71,74)
 
 --TCI 1108 prazo programa 165.116*
 
 
 --TCI 2201 696
 select count(1) from tuplas_eja_2024XX
-where rede_st_matricula_ativa = True and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
-and rede_nu_cpf <> nu_cpf_pessoa;
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
+and co_chv_natural_pessoa is not null and rede_nu_cpf <> nu_cpf_pessoa
 
 --TCI 2202 cpf não encontrado 77
 select count(1) from tuplas_eja_2024XX
-where rede_st_matricula_ativa = True and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
-and co_chv_natural_pessoa is not null and rede_nu_cpf is null and nu_cpf_pessoa is null
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
+and co_chv_natural_pessoa is not null and nu_cpf_pessoa is null
 
 --TCI 2206 nome 7.245
 select count(1) from tuplas_eja_2024XX
-where rede_st_matricula_ativa = True and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
 and co_chv_natural_pessoa is not null  and
 LOWER(
             regexp_replace(
@@ -890,26 +950,46 @@ LOWER(
 
 --TCI 2207 dt_nascimento 7.534
 select count(1) from tuplas_eja_2024XX
-where  rede_st_matricula_ativa = True and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
+where  (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
 and co_chv_natural_pessoa is not null and rede_dt_nascimento <> dt_nasc_pessoa
 
 --TCI 2209 não encontrado 137.929
-select count(1) from tuplas_eja_2024XXwhere 
-rede_st_matricula_ativa = True and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
+select count(1) from tuplas_eja_2024XX
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
 and co_chv_natural_pessoa is null
 
 --TCI 2210 nis divergente 5.992
 select count(1) from tuplas_eja_2024XX
-where rede_st_matricula_ativa = True and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
 and co_chv_natural_pessoa is not null and rede_nu_nis <> nu_nis_pessoa
 
 --TCI 2212 renda superior 41.982
 select count(1) from tuplas_eja_2024XX
-where rede_st_matricula_ativa = True and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
 and co_chv_natural_pessoa is not null and vl_renda_media_fam > 706
 
 --TCI 2213 312
 select count(1) from tuplas_eja_2024XX
-where rede_st_matricula_ativa = True and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
-and co_chv_natural_pessoa is not null and marc_pbf = 1 and qt_membro_familia < 2 
+where (
+    rede_st_matricula_ativa = True
+    OR (co_tipo_justificativa_desmatricula IN (10, 11, 12, 13)
+    OR rede_dt_fim_matricula > date '2025-02-07')
+) and rede_co_serie_ano in (45, 48, 62, 63, 67,71,74)
+and co_chv_natural_pessoa is not null and marc_pbf = 1 and qt_membro_familia < 2
 ```
