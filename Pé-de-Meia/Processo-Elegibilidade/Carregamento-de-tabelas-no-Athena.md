@@ -2,7 +2,8 @@
 title: Carregamento de tabelas no Athena
 ---
 
-Após a execução do ETL do MDS, será necessário carregar as tabelas geradas no processo lá no Athena. Abaixo estão os DDL de criação das tabelas:
+
+Após a execução do ETL do MDS, será necessário carregar as tabelas, geradas durante o processo, no Athena. Abaixo estão os DDL de criação das tabelas:
 
 - Criar a tabela de pessoa_fam
 ```sql
