@@ -21,7 +21,7 @@ TBLPROPERTIES ("parquet.compression"="SNAPPY");
 
 - Criar a tabela de referência mensal
 ```sql
-CREATE EXTERNAL TABLE `mds202502`(
+CREATE EXTERNAL TABLE `mds2025XX`(
   `cd_ibge_cadastro` varchar(7), 
   `co_familiar_fam` varchar(11), 
   `marc_pbf` tinyint, 
@@ -35,6 +35,6 @@ CREATE EXTERNAL TABLE `mds202502`(
   `vl_renda_media_fam` double, 
   `dt_cadastramento_memb` date)
 STORED AS PARQUET
-LOCATION 's3://pdm-dados/arquivosmds/202502/etl_mds/referencia_mensal/'
+LOCATION 's3://pdm-dados/arquivosmds/2025XX/etl_mds/referencia_mensal/'
 TBLPROPERTIES ("parquet.compression"="SNAPPY");
 ```
