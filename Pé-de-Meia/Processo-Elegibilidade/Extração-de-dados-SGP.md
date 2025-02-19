@@ -20,6 +20,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -593,15 +594,11 @@ where
 	vt.co_pessoa is distinct from t.co_pessoa
 	or vt.fl_no_pessoa_validado is distinct from t.fl_no_pessoa_validado
 	or vt.fl_dt_nascimento_validado is distinct from t.fl_dt_nascimento_validado
-	or vt.fl_no_mae_validado is distinct from t.fl_no_mae_validado
 	or vt.st_situacao_cpf is distinct from t.st_situacao_cpf
 	or vt.dt_validacao_cadastral is distinct from t.dt_validacao_cadastral
 	or vt.deleted_at is distinct from t.deleted_at
 	or vt.vl_rate_no_pessoa_validado is distinct from t.vl_rate_no_pessoa_validado
-	or vt.vl_rate_no_mae_validado is distinct from t.vl_rate_no_mae_validado
-	or vt.no_pessoa_receita is distinct from t.no_pessoa_receita
-	or vt.dt_nascimento_receita is distinct from t.dt_nascimento_receita
-	or vt.no_mae_receita is distinct from t.no_mae_receita;
+	or vt.vl_rate_no_mae_validado is distinct from t.vl_rate_no_mae_validado;
 ```
 
 - upsert
@@ -612,62 +609,46 @@ insert into sgp.tb_validacao_cadastro(
 	co_pessoa,
 	fl_no_pessoa_validado,
 	fl_dt_nascimento_validado,
-	fl_no_mae_validado,
 	st_situacao_cpf,
 	dt_validacao_cadastral,
 	created_at,
 	updated_at,
 	deleted_at,
 	vl_rate_no_pessoa_validado,
-	vl_rate_no_mae_validado,
-	no_pessoa_receita,
-	dt_nascimento_receita,
-	no_mae_receita)
+	vl_rate_no_mae_validado)
 select
 	vt.co_validacao_cadastro,
 	vt.co_pessoa,
 	vt.fl_no_pessoa_validado,
 	vt.fl_dt_nascimento_validado,
-	vt.fl_no_mae_validado,
 	vt.st_situacao_cpf,
 	vt.dt_validacao_cadastral,
 	vt.created_at,
 	vt.updated_at,
 	vt.deleted_at,
 	vt.vl_rate_no_pessoa_validado,
-	vt.vl_rate_no_mae_validado,
-	vt.no_pessoa_receita,
-	vt.dt_nascimento_receita,
-	vt.no_mae_receita
+	vt.vl_rate_no_mae_validado
 from log_sgp.tb_validacao_cadastro vt left join sgp.tb_validacao_cadastro t using(co_validacao_cadastro)
 where
 	vt.co_pessoa is distinct from t.co_pessoa
 	or vt.fl_no_pessoa_validado is distinct from t.fl_no_pessoa_validado
 	or vt.fl_dt_nascimento_validado is distinct from t.fl_dt_nascimento_validado
-	or vt.fl_no_mae_validado is distinct from t.fl_no_mae_validado
 	or vt.st_situacao_cpf is distinct from t.st_situacao_cpf
 	or vt.dt_validacao_cadastral is distinct from t.dt_validacao_cadastral
 	or vt.deleted_at is distinct from t.deleted_at
 	or vt.vl_rate_no_pessoa_validado is distinct from t.vl_rate_no_pessoa_validado
 	or vt.vl_rate_no_mae_validado is distinct from t.vl_rate_no_mae_validado
-	or vt.no_pessoa_receita is distinct from t.no_pessoa_receita
-	or vt.dt_nascimento_receita is distinct from t.dt_nascimento_receita
-	or vt.no_mae_receita is distinct from t.no_mae_receita
 on conflict (co_validacao_cadastro) do update set
 	co_pessoa = excluded.co_pessoa,
 	fl_no_pessoa_validado = excluded.fl_no_pessoa_validado,
 	fl_dt_nascimento_validado = excluded.fl_dt_nascimento_validado,
-	fl_no_mae_validado = excluded.fl_no_mae_validado,
 	st_situacao_cpf = excluded.st_situacao_cpf,
 	dt_validacao_cadastral = excluded.dt_validacao_cadastral,
 	created_at = excluded.created_at,
 	updated_at = excluded.updated_at,
 	deleted_at = excluded.deleted_at,
 	vl_rate_no_pessoa_validado = excluded.vl_rate_no_pessoa_validado,
-	vl_rate_no_mae_validado = excluded.vl_rate_no_mae_validado,
-	no_pessoa_receita = excluded.no_pessoa_receita,
-	dt_nascimento_receita = excluded.dt_nascimento_receita,
-	no_mae_receita = excluded.no_mae_receita;
+	vl_rate_no_mae_validado = excluded.vl_rate_no_mae_validado;
 ```
 
 
