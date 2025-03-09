@@ -22,6 +22,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -470,6 +471,7 @@ WHERE
      m.tp_estudante_integral is distinct from mt.tp_estudante_integral or
      m.co_local_prisional_socioeducativo is distinct from mt.co_local_prisional_socioeducativo OR
      m.co_matricula_rede is distinct from mt.co_matricula_rede OR
+     m.nu_ciclo is distinct from mt.nu_ciclo OR
      m.deleted_at is distinct from mt.deleted_at)
 ON CONFLICT (co_matricula_sgp) DO UPDATE
   SET co_pessoa = excluded.co_pessoa,
