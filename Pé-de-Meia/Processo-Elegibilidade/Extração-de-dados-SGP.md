@@ -21,6 +21,7 @@ title: Preparação de Dados para Elegibilidade
 
 
 
+
 <h1> Dump e Restore </h1>
 
 <h3> Banco PDM </h3>
@@ -128,7 +129,8 @@ select
    null as dt_processamento,
 	created_at,
 	updated_at,
-	deleted_at
+	deleted_at,
+   nu_ano_matriculas as nu_ciclo
 from academico.tb_matricula tm;
 
 create table log_sgp.tb_frequencia_mensal_matricula_2025XX as
@@ -443,7 +445,7 @@ SELECT
    mt.co_local_prisional_socioeducativo,
    NOW(),
    mt.co_matricula_rede,
-   202X,
+   mt.nu_ciclo,
    mt.created_at,
    mt.updated_at,
    mt.deleted_at
@@ -488,6 +490,7 @@ ON CONFLICT (co_matricula_sgp) DO UPDATE
       co_local_prisional_socioeducativo = excluded.co_local_prisional_socioeducativo,
       dt_processamento = NOW(),
       co_matricula_rede = excluded.co_matricula_rede,
+      nu_ciclo = excluded.nu_ciclo,
       created_at = excluded.created_at,
       updated_at = excluded.updated_at,
       deleted_at = excluded.deleted_at;  
