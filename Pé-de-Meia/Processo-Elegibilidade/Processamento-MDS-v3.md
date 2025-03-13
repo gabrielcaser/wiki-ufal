@@ -219,6 +219,48 @@ select
 from juncao;
 ```
 
+### Base de referência anual 2025
+Criando a tabela de pessoa_fam202503
+```sql
+create table pessoa_fam202503
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/202503/pessoa_fam/'
+) AS 
+select 
+    distinct 
+    p.cd_ibge_cadastro,
+    p.co_familiar_fam,
+    p.marc_pbf,
+    p.co_chv_natural_pessoa,
+    f.dt_atualizacao_fam,
+    p.no_pessoa, 
+    case 
+        when p.nu_nis_pessoa =  '' then null
+        else p.nu_nis_pessoa
+    end as nu_nis_pessoa,
+    p.dt_nasc_pessoa,
+    case 
+        when nu_cpf_pessoa = '' then null 
+        else lpad(p.nu_cpf_pessoa,11,'0')
+    end as nu_cpf_pessoa, 
+    f.qt_membro_familia,
+    f.vl_renda_media_fam,
+    p.dt_cadastramento_memb
+from familia202503 f
+join pessoa202503 p on p.co_familiar_fam = f.co_familiar_fam;
+```
+
+Criando a referência anual 2025, acrescentando a coluna de `mes_origem`
+```sql
+create table mds2025
+WITH (
+    format = 'PARQUET', -- ou 'ORC', 'AVRO', 'TEXTFILE' etc., dependendo do formato desejado
+    external_location = 's3://pdm-dados/arquivosmds/mds2025/'
+) AS 
+select *, 1 as mes_origem from pessoa_fam202503
+```
+
 # Atualização Mensal
 
 - Subir arquivos de referência no S3
